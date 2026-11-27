@@ -17,6 +17,21 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-03 | Stack: Next.js (App Router) + React + TypeScript estricto + Tailwind; pnpm; Vitest + React Testing Library; Playwright; ESLint | Stack conocido por el usuario y suficiente para una landing | Tomada | 2026-11-27 |
 | D-04 | Exportación estática (`output: 'export'`): el build genera HTML, CSS y JS en `out/`, sin servidor en tiempo de ejecución | Una landing no necesita servidor; encaja con un alojamiento estático gratuito | Tomada | 2026-11-27 |
 
+### Herramientas (paso 0.2)
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-33 | Node 24 (LTS): `.nvmrc` con `24`, `engines.node` `>=24.15.0 <25` y `@types/node` en la línea 24.x | jsdom 31 exige Node ^24.15; se alinea el entorno local, el de CI y los tipos | Tomada | 2026-11-27 |
+| D-34 | TypeScript fijado en 6.0.3 (no 7) | typescript-eslint 8.x admite TypeScript `<6.1.0`; TypeScript 7 rompe el lint. Se revisará cuando typescript-eslint lo soporte | Tomada | 2026-11-27 |
+| D-35 | Todas las dependencias con versión exacta (sin `^` ni `~`), `save-exact=true` en `.npmrc` y `packageManager` `pnpm@12.23.0` | Compilaciones reproducibles; los futuros `pnpm add` también quedan exactos | Tomada | 2026-11-27 |
+| D-36 | Tailwind v4 configurado solo en CSS (`@import "tailwindcss"` en `globals.css` y `@tailwindcss/postcss`), sin `tailwind.config.*` | Es la configuración por defecto de v4; los tokens de diseño se definirán en el paso 1.2 | Tomada | 2026-11-27 |
+| D-37 | ESLint 10 con configuración plana (`next/core-web-vitals` y `next/typescript`); `pnpm lint` ejecuta `eslint . --max-warnings=0` y cualquier aviso falla; sin Prettier | `next lint` desapareció en Next 16; un aviso tolerado acaba ignorado. Los avisos inevitables se resuelven con una desactivación explícita y justificada | Tomada | 2026-11-27 |
+| D-38 | Vitest con jsdom, `globals: false`, tests junto al código (`*.test.ts(x)`), alias `@/*` a `src/*`; Vitest no recoge `tests/e2e/` | Estilo explícito y sin magia; los E2E son de Playwright | Tomada | 2026-11-27 |
+| D-39 | Playwright sobre el build estático `out/` servido con `serve` en el puerto 4173; proyectos Pixel 7 y Desktop Chrome; el build va fuera de `webServer` | El público llega sobre todo desde el móvil; `serve` imita a Cloudflare Pages y el build se hace una sola vez | Tomada | 2026-11-27 |
+| D-40 | `trailingSlash: false` en `next.config.ts` | Genera `about.html`, igual que Cloudflare Pages sirve `/about`; se mantienen las rutas D-30 sin barra final | Tomada | 2026-11-27 |
+| D-41 | `next-env.d.ts` fuera del repositorio; `pnpm typecheck` ejecuta `next typegen && tsc --noEmit` | Es un archivo generado; `typegen` permite tipar en un clon limpio | Tomada | 2026-11-27 |
+| D-42 | Las carpetas vacías del mapa de ARCHITECTURE se crean al usarse por primera vez, sin `.gitkeep` | Evita archivos de relleno; se registra como desviación del entregable literal del paso 0.2 | Tomada | 2026-11-27 |
+
 ### Alojamiento, dominio y medición
 
 | ID | Decisión | Motivo | Estado | Fecha |

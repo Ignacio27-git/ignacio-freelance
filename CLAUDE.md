@@ -26,12 +26,12 @@ Next.js (App Router) + React + TypeScript estricto + Tailwind, con exportación 
 
 | Comando | Estado |
 |---|---|
-| `pnpm dev` | pendiente (paso 0.2) |
-| `pnpm build` | pendiente (paso 0.2; genera `out/`) |
-| `pnpm lint` | pendiente (paso 0.2) |
-| `pnpm typecheck` | pendiente (paso 0.2) |
-| `pnpm test` | pendiente (paso 0.2) |
-| `pnpm test:e2e` | pendiente (paso 0.2) |
+| `pnpm dev` | disponible: servidor de desarrollo de Next.js |
+| `pnpm build` | disponible: genera la exportación estática en `out/` |
+| `pnpm lint` | disponible: `eslint . --max-warnings=0` (cualquier aviso falla) |
+| `pnpm typecheck` | disponible: `next typegen && tsc --noEmit` |
+| `pnpm test` | disponible: Vitest en una sola pasada (`src/**/*.test.ts(x)`) |
+| `pnpm test:e2e` | disponible: `next build` y Playwright sobre `out/` (puerto 4173) |
 
 ## Registro obligatorio
 

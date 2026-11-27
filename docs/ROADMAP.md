@@ -52,7 +52,7 @@ Rama: `feature-0-foundations`. Al terminar esta fase hay un esqueleto probado qu
 
 ---
 
-## [ ] 0.2 · Esqueleto Next.js y herramientas
+## [x] 0.2 · Esqueleto Next.js y herramientas
 
 **Objetivo.** Proyecto Next.js con exportación estática, TypeScript estricto, Tailwind, ESLint, Vitest y Playwright, sin contenido.
 
@@ -66,7 +66,14 @@ Rama: `feature-0-foundations`. Al terminar esta fase hay un esqueleto probado qu
 
 **Depende de.** 0.1.
 
-**Notas:**
+**Notas:** 2026-11-27 · Cambio SDD `app-skeleton` aplicado con Strict TDD. Las seis órdenes (`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`) pasan en limpio; `lint` con cero avisos.
+- Evidencia rojo → verde. Unitario: `src/app/page.test.tsx` falló primero con «Failed to resolve import "@/app/page"» y pasó (2 tests) al crear `page.tsx`. E2E: `tests/e2e/home.spec.ts` falló primero porque `next build` no encontraba un *root layout* y pasó (4 tests: Pixel 7 y Desktop Chrome) al crear `layout.tsx`.
+- Versiones fijadas exactas; `@types/node` en 24.19.4 (última 24.x). Node 24 y pnpm 12.23.0 (D-33, D-35).
+- ESLint 10.15.0 funciona con `eslint-config-next` 16.4.6 (no hizo falta bajar a ESLint 9). `pnpm peers check` avisa de que `eslint-plugin-import`, `jsx-a11y` y `react` (dependencias de la configuración de Next) declaran soporte solo hasta ESLint 9; el lint pasa y detecta errores y avisos (comprobado con un archivo temporal).
+- pnpm 12 no pidió aprobar ningún script de instalación: no se añadió `allowBuilds` ni `onlyBuiltDependencies`.
+- Se añadió `"type": "module"` a `package.json` para que Vite 8 cargue `vitest.config.ts` sin el aviso de CommonJS.
+- `next dev` genera un `AGENTS.md` propio de Next cuando detecta un agente de IA; no se versiona (no es un documento del proyecto).
+- Pendiente tras este paso: volver a ejecutar `/gentle-sdd-init` para refrescar el contexto de pruebas.
 
 **Prompt de arranque.**
 
@@ -464,3 +471,4 @@ Lista sin orden. Se priorizan más adelante.
 
 | Fecha | Paso | Qué cambió | Por qué |
 |---|---|---|---|
+| 2026-11-27 | 0.2 | No se crean las carpetas vacías de `docs/ARCHITECTURE.md` (`src/components/{atoms,molecules,sections}`, `src/content`, `src/config`, `src/lib`, `public/`) ni se añade ningún `.gitkeep`; solo existen `src/app/` y `tests/e2e/` | Evitar archivos de relleno que luego haya que borrar; el mapa de ARCHITECTURE sigue siendo el contrato y cada carpeta se crea al usarse por primera vez (D-42) |

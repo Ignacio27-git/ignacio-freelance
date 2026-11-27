@@ -2,18 +2,18 @@
 
 Landing estática de una sola página, servida por Cloudflare Pages, cuyo único objetivo es que el visitante escriba por WhatsApp o llame. Fuente de verdad del plan: `docs/ROADMAP.md`.
 
-> **Estado.** Planificado. Aún no hay código; cada apartado se confirma (o se corrige) en el paso que lo construye.
+> **Estado.** Esqueleto construido (paso 0.2): exportación estática, herramientas y una página provisional con su layout. Aún no hay contenido de producto; cada apartado restante se confirma (o se corrige) en el paso que lo construye.
 
 ## Stack
 
 | Pieza | Elección | Decisión |
 |---|---|---|
 | Framework | Next.js (App Router) + React + TypeScript estricto | D-03 |
-| Estilos | Tailwind | D-03 |
+| Estilos | Tailwind v4, configuración en CSS (sin `tailwind.config`) | D-03, D-36 |
 | Salida | Exportación estática (`output: 'export'`) a `out/` | D-04 |
-| Paquetes | pnpm | D-03 |
-| Pruebas | Vitest + React Testing Library; Playwright | D-03 |
-| Calidad | ESLint, `tsc --noEmit` | D-03 |
+| Paquetes | pnpm 12.23.0, versiones exactas, Node 24 | D-03, D-33, D-35 |
+| Pruebas | Vitest (jsdom) + React Testing Library; Playwright (Pixel 7 y Desktop Chrome) | D-03, D-38, D-39 |
+| Calidad | ESLint 10 (configuración plana, cero avisos), TypeScript 6.0.3 con `tsc --noEmit` | D-03, D-34, D-37 |
 | Alojamiento | Cloudflare Pages, plan gratuito | D-05 |
 | Analítica | Cloudflare Web Analytics (sin cookies) | D-07 |
 
@@ -117,7 +117,18 @@ Strict TDD en cada paso de código (D-01).
 | E2E | Playwright | Sobre el build estático servido localmente: la landing carga, los CTA llevan a las páginas intermedias y estas redirigen al destino correcto; botón fijo visible en un viewport móvil; páginas legales accesibles desde el pie |
 | Visual | MCP de Playwright y skills de diseño | Revisión en móvil y escritorio en los pasos de diseño y contenido |
 
-Cómo se sirve `out/` para Playwright se decide en el paso 0.2.
+### Cómo se sirve `out/` en las pruebas E2E
+
+- `pnpm test:e2e` ejecuta `next build` una sola vez y después `playwright test`.
+- Playwright arranca `serve` sobre `out/` en el puerto 4173 (`pnpm exec serve out -l 4173 --no-port-switching --no-clipboard`) y reutiliza un servidor ya activo salvo que exista la variable `CI`.
+- `serve` limpia las extensiones `.html` de las URL, como Cloudflare Pages; `trailingSlash` queda en `false` (D-40).
+- `next start` no sirve para esto: no es válido con `output: 'export'`.
+- Los proyectos son `mobile` (Pixel 7) y `desktop` (Desktop Chrome); los tests unitarios de Vitest no recogen `tests/e2e/` (D-38, D-39).
+- `next-env.d.ts` se genera y no se versiona; `pnpm typecheck` ejecuta antes `next typegen` (D-41).
+
+### Carpetas existentes
+
+Tras el paso 0.2 solo existen `src/app/` y `tests/e2e/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Secretos
 
