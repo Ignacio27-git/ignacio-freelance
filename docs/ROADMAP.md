@@ -90,7 +90,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 0.3 · Integración continua
+## [x] 0.3 · Integración continua
 
 **Objetivo.** Que cada PR ejecute lint, typecheck, tests y build de forma automática.
 
@@ -109,7 +109,9 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Artefacto de fallo: se sube `test-results/` (trazas) 7 días con `if: failure()`; `playwright.config.ts` no se modifica.
 - Evidencia rojo → verde: el test de contrato falló primero con 15 de 18 tests en rojo por falta de `ci.yml` y pasó (18 tests) al crearlo. El primer `pnpm typecheck` detectó un error de tipos del test (`noUncheckedIndexedAccess`), corregido en un commit aparte.
 - Resultado local: `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 archivos, 18 tests), `pnpm build` y `pnpm test:e2e` (4 tests) pasan.
-- **Ejecución remota en GitHub: PENDIENTE.** Requiere un push aprobado por el usuario. El paso NO se marca `[x]` hasta que ambos jobs (`checks` y `e2e`) pasen en verde en GitHub. Después, activar la protección de `main` (ver `docs/ARCHITECTURE.md`, «Integración continua»).
+- **Ejecución remota en GitHub: en verde.** 2026-11-28 · Tras el push aprobado de `feature-0-foundations` se abre el PR de la fase 0 contra `main` en borrador; `checks` y `e2e` pasan en verde (confirmado por el usuario en el PR; el repositorio es privado y no se consultó la API). Un push a una rama de trabajo no dispara el flujo: hace falta el PR contra `main`.
+- Pendiente manual: activar la protección de `main` con `checks` y `e2e` como comprobaciones obligatorias (ver `docs/ARCHITECTURE.md`, «Integración continua»).
+- Paso cerrado.
 
 **Prompt de arranque.**
 
