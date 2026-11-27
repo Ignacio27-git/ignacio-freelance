@@ -102,7 +102,14 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2.
 
-**Notas:**
+**Notas:** 2026-11-27 · Cambio SDD `ci-pipeline`, rama `feature-0-foundations`.
+- Archivos: `.github/workflows/ci.yml`, `tests/architecture/ci-workflow.contract.test.ts` y `vitest.config.ts` (incluye `tests/architecture/**`). Decisiones D-44 a D-47; D-29 queda partida (CI cerrada aquí, canal de despliegue abierto hasta 0.4).
+- Entregable «si se decide»: `test:e2e` se incluye, como job `e2e` paralelo.
+- Versiones de acciones verificadas con `git ls-remote --tags` el 2026-11-27: `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/cache@v6` y `actions/upload-artifact@v7`. El README de `pnpm/action-setup` v6 confirma que `version` puede omitirse si `packageManager` declara pnpm 11 o superior.
+- Artefacto de fallo: se sube `test-results/` (trazas) 7 días con `if: failure()`; `playwright.config.ts` no se modifica.
+- Evidencia rojo → verde: el test de contrato falló primero con 15 de 18 tests en rojo por falta de `ci.yml` y pasó (18 tests) al crearlo. El primer `pnpm typecheck` detectó un error de tipos del test (`noUncheckedIndexedAccess`), corregido en un commit aparte.
+- Resultado local: `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 archivos, 18 tests), `pnpm build` y `pnpm test:e2e` (4 tests) pasan.
+- **Ejecución remota en GitHub: PENDIENTE.** Requiere un push aprobado por el usuario. El paso NO se marca `[x]` hasta que ambos jobs (`checks` y `e2e`) pasen en verde en GitHub. Después, activar la protección de `main` (ver `docs/ARCHITECTURE.md`, «Integración continua»).
 
 **Prompt de arranque.**
 
@@ -474,3 +481,4 @@ Lista sin orden. Se priorizan más adelante.
 |---|---|---|---|
 | 2026-11-27 | 0.2 | No se crean las carpetas vacías de `docs/ARCHITECTURE.md` (`src/components/{atoms,molecules,sections}`, `src/content`, `src/config`, `src/lib`, `public/`) ni se añade ningún `.gitkeep`; solo existen `src/app/` y `tests/e2e/` | Evitar archivos de relleno que luego haya que borrar; el mapa de ARCHITECTURE sigue siendo el contrato y cada carpeta se crea al usarse por primera vez (D-42) |
 | 2026-11-27 | 0.2 | Tras cerrar el paso, las versiones de las herramientas se realinean con las de Worth4Team: Node 24 → 22, pnpm 12.23.0 → 11.25.0, TypeScript 6.0.3 → 5.9.3, ESLint 10.15.0 → 9.39.5, jsdom 31.0.1 → 30.1.3, `@testing-library/jest-dom` 8.0.0 → 7.0.1, `@types/node` 24.19.4 → 22.20.5, Vitest 5.1.2 → 5.1.1 y Vite 8.4.0 → 8.3.8 | Alineado con las versiones probadas en Worth4Team (D-33, D-34, D-35, D-37, D-38) |
+| 2026-11-27 | 0.3 | Las decisiones D-44 a D-47 van en una subsección propia «Integración continua (paso 0.3)» de `docs/DECISIONS.md` en lugar de «Método y stack». El paso no se marca `[x]` hasta una ejecución verde en GitHub | Coherencia con la subsección del paso 0.2; la verificación remota necesita un push que el usuario debe aprobar |

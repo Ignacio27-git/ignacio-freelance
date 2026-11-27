@@ -103,6 +103,8 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/lib/` | Funciones puras: construcción de enlaces `wa.me` y `tel:` |
 | `public/` | Imágenes, `_headers` y `_redirects` de Cloudflare Pages |
 | `tests/e2e/` | Pruebas E2E con Playwright |
+| `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47) |
+| `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
 
 Los tests unitarios viven junto al código (`*.test.ts(x)`).
 
@@ -128,7 +130,18 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 0.2 solo existen `src/app/` y `tests/e2e/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 0.3 solo existen `src/app/`, `tests/e2e/`, `tests/architecture/` y `.github/workflows/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+
+## Integración continua
+
+El flujo `.github/workflows/ci.yml` (D-44 a D-47) se ejecuta en `pull_request` hacia `main`, `push` a `main` y `workflow_dispatch`. Tiene dos jobs en `ubuntu-latest` que corren en paralelo:
+
+- `checks`: `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`, en ese orden.
+- `e2e`: instala Chromium con sus dependencias (`playwright install --with-deps chromium`), cachea `~/.cache/ms-playwright` por el hash de `pnpm-lock.yaml` y ejecuta `pnpm test:e2e`. Si falla, sube `test-results/` como artefacto 7 días.
+
+Node sale de `.nvmrc` y pnpm de `packageManager`; la instalación usa `--frozen-lockfile`. El despliegue no forma parte del flujo (D-29, paso 0.4).
+
+**Paso manual (no automatizado).** En GitHub, Settings > Branches (o Rulesets), crear una regla para `main` que exija PR, exija los checks `checks` y `e2e`, y exija la rama actualizada antes de fusionar.
 
 ## Secretos
 
@@ -139,7 +152,7 @@ Tras el paso 0.2 solo existen `src/app/` y `tests/e2e/`. El resto del mapa anter
 
 | Tema | Se decide en |
 |---|---|
-| Canal de despliegue y CI (D-29) | Pasos 0.3 y 0.4 |
+| Canal de despliegue (D-29) | Paso 0.4 |
 | Mecanismo de las páginas de redirección (D-28) | Paso 3.2 |
 | Dirección visual (D-20) | Paso 1.1 |
 

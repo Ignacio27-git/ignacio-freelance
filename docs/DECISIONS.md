@@ -33,6 +33,15 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-42 | Las carpetas vacías del mapa de ARCHITECTURE se crean al usarse por primera vez, sin `.gitkeep` | Evita archivos de relleno; se registra como desviación del entregable literal del paso 0.2 | Tomada | 2026-11-27 |
 | D-43 | `AGENTS.md`, generado por `next dev`, se versiona y `CLAUDE.md` lo importa con `@AGENTS.md` | Next lo recrea si falta; su bloque obliga a los agentes a leer la documentación de la versión instalada (`node_modules/next/dist/docs/`). Alternativa descartada: `agentRules: false` | Tomada | 2026-11-27 |
 
+### Integración continua (paso 0.3)
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-44 | Alcance de la CI: un flujo `.github/workflows/ci.yml` con dos jobs paralelos y sin `needs`: `checks` (`lint`, `typecheck`, `test`, `build`) y `e2e` (`test:e2e` con Chromium). Se ejecuta en `pull_request` hacia `main`, `push` a `main` y `workflow_dispatch`. Sin despliegue ni secretos | Cada PR pasa la misma puerta que se usa en local; los jobs independientes dan feedback rápido y cada uno informa de su resultado | Tomada | 2026-11-27 |
+| D-45 | Las versiones salen de los archivos del repositorio: Node de `.nvmrc` y pnpm de `packageManager` (sin literales en el flujo). Acciones fijadas por etiqueta mayor `@vN`, sin SHA ni Dependabot. Instalación con `pnpm install --frozen-lockfile`; la caché del almacén de pnpm la gestiona `actions/setup-node` | Una sola fuente de verdad para las versiones; un `lockfile` desalineado falla en lugar de reescribirse. Mismo enfoque que Worth4Team | Tomada | 2026-11-27 |
+| D-46 | Endurecimiento: `permissions: contents: read`, `concurrency` por flujo y rama con `cancel-in-progress`, y `timeout-minutes` en cada job (15 `checks`, 20 `e2e`). En fallo de `e2e` se sube `test-results/` (trazas) como artefacto 7 días, sin tocar `playwright.config.ts` | Mínimo privilegio y sin ejecuciones obsoletas; la CI ya usa `retries: 2` y `trace: on-first-retry`, así que las trazas existen sin cambiar la configuración | Tomada | 2026-11-27 |
+| D-47 | Test de contrato `tests/architecture/ci-workflow.contract.test.ts`: lee `ci.yml` como texto plano (sin dependencia YAML), entorno `node`, y `vitest.config.ts` incluye `tests/architecture/**`. La protección de la rama `main` (checks `checks` y `e2e` obligatorios) es un ajuste manual de GitHub, documentado en `docs/ARCHITECTURE.md` | Evita regresiones del flujo sin añadir dependencias; la protección no se automatiza | Tomada | 2026-11-27 |
+
 ### Alojamiento, dominio y medición
 
 | ID | Decisión | Motivo | Estado | Fecha |
@@ -81,4 +90,4 @@ Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta e
 | D-26 | Restricción comercial de Vercel Hobby | Confirmar en las directrices de uso justo de Vercel. Solo informativa: D-05 ya está tomada | Abierta | Sin paso (informativa) |
 | D-27 | Mensaje predefinido de WhatsApp | Si el enlace `wa.me` lleva un texto inicial (`?text=`) y cuál | Abierta | Paso 2.1 |
 | D-28 | Mecanismo exacto de las páginas de redirección | Cómo se garantiza que Web Analytics registre la visita antes de redirigir (inyección automática del panel o fragmento manual, retardo, enlace de respaldo sin JS) | Abierta | Paso 3.2 |
-| D-29 | Canal de despliegue | Integración Git de Cloudflare Pages o GitHub Actions con Wrangler; y si hay CI propia con lint, tests y build | Abierta | Pasos 0.3 y 0.4 |
+| D-29 | Canal de despliegue | Integración Git de Cloudflare Pages o GitHub Actions con Wrangler. La parte de CI se cerró en el paso 0.3 (D-44) | Abierta | Paso 0.4 |
