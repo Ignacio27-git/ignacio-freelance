@@ -11,9 +11,9 @@ Landing estática de una sola página, servida por Cloudflare Pages, cuyo único
 | Framework | Next.js (App Router) + React + TypeScript estricto | D-03 |
 | Estilos | Tailwind v4, configuración en CSS (sin `tailwind.config`) | D-03, D-36 |
 | Salida | Exportación estática (`output: 'export'`) a `out/` | D-04 |
-| Paquetes | pnpm 12.23.0, versiones exactas, Node 24 | D-03, D-33, D-35 |
-| Pruebas | Vitest (jsdom) + React Testing Library; Playwright (Pixel 7 y Desktop Chrome) | D-03, D-38, D-39 |
-| Calidad | ESLint 10 (configuración plana, cero avisos), TypeScript 6.0.3 con `tsc --noEmit` | D-03, D-34, D-37 |
+| Paquetes | pnpm 11.25.0, versiones exactas, Node 22 | D-03, D-33, D-35 |
+| Pruebas | Vitest 5.1.1 (jsdom 30.1.3) + React Testing Library; Playwright (Pixel 7 y Desktop Chrome) | D-03, D-38, D-39 |
+| Calidad | ESLint 9 (configuración plana, cero avisos), TypeScript 5.9.3 con `tsc --noEmit` | D-03, D-34, D-37 |
 | Alojamiento | Cloudflare Pages, plan gratuito | D-05 |
 | Analítica | Cloudflare Web Analytics (sin cookies) | D-07 |
 

@@ -6,6 +6,9 @@ Landing page de captación de clientes para los servicios freelance de Ignacio J
 
 1. Leer `docs/ROADMAP.md` (paso actual), `docs/ARCHITECTURE.md` y `docs/DECISIONS.md`.
 2. Un paso por sesión, salvo que sean triviales.
+3. Leer `AGENTS.md`, que genera `next dev` (D-43):
+
+@AGENTS.md
 
 ## Stack
 
