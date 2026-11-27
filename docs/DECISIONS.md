@@ -1,0 +1,68 @@
+# Decisiones
+
+Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: sesión de planificación del 2026-11-27 con el usuario.
+
+**Cómo añadir una decisión.** Añadir una fila con el siguiente ID (`D-NN`), la decisión, el motivo, el estado y la fecha (AAAA-MM-DD). Si una decisión sustituye a otra, indicarlo en el motivo. Al cerrar una decisión abierta, pasarla a «Tomadas» con su resultado y conservar el ID.
+
+**Estados:** `Tomada` · `Abierta` · `Sustituida`
+
+## Tomadas
+
+### Método y stack
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-01 | Cada paso de código es un ciclo SDD completo (`/gentle-sdd-new`) con Strict TDD y artefactos en Engram (sin carpeta `openspec/`). Ante una ambigüedad de producto se pregunta antes de la propuesta y después del diseño. Una rama por fase (`feature-N-nombre`) con un único PR, commits convencionales sin atribución a IA y sin `push` sin permiso. Ningún secreto en el repositorio | Mismo método que los proyectos anteriores del usuario; trazabilidad y revisión humana | Tomada | 2026-11-27 |
+| D-02 | Documentación del proyecto en español (neutro y profesional); código, nombres de archivo y cambios SDD en inglés | Convención del proyecto | Tomada | 2026-11-27 |
+| D-03 | Stack: Next.js (App Router) + React + TypeScript estricto + Tailwind; pnpm; Vitest + React Testing Library; Playwright; ESLint | Stack conocido por el usuario y suficiente para una landing | Tomada | 2026-11-27 |
+| D-04 | Exportación estática (`output: 'export'`): el build genera HTML, CSS y JS en `out/`, sin servidor en tiempo de ejecución | Una landing no necesita servidor; encaja con un alojamiento estático gratuito | Tomada | 2026-11-27 |
+
+### Alojamiento, dominio y medición
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-05 | Alojamiento en Cloudflare Pages, plan gratuito (permite uso comercial). Se descartan Vercel Hobby (entendido como solo uso no comercial; ver D-26) y Vercel Pro (unos 20 $/mes) | Coste cero con uso comercial permitido | Tomada | 2026-11-27 |
+| D-06 | El dominio `ignaciojimenezramirez.com` sigue registrado en Vercel. En el panel de Vercel se ponen los *nameservers* personalizados de Cloudflare y el dominio pasa a ser una zona de Cloudflare. Los registros DNS futuros (p. ej., correo) viven en Cloudflare | Cloudflare Pages exige que el dominio raíz sea una zona de Cloudflare; no hace falta transferir el registro | Tomada | 2026-11-27 |
+| D-07 | Analítica con Cloudflare Web Analytics (gratuita y sin cookies), por lo que no hace falta banner de cookies | Medición suficiente sin fricción ni consentimiento | Tomada | 2026-11-27 |
+| D-08 | Los clics en WhatsApp y llamada se cuentan con páginas intermedias de redirección (p. ej., `/whatsapp` → `wa.me`) que se registran como páginas vistas | Web Analytics no tiene eventos personalizados; una página vista por clic basta | Tomada | 2026-11-27 |
+
+### Producto
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-09 | Producto: landing de captación para dos servicios: (a) webs para negocios y (b) automatizaciones a medida de procesos repetitivos o tediosos | Oferta freelance del usuario | Tomada | 2026-11-27 |
+| D-10 | Captación principal por recomendación: el padre del usuario, que trata con muchos empresarios, comparte la URL; el usuario también vende en persona. Visitantes mayoritariamente desde el móvil. La web confirma la confianza prestada y hace el contacto trivial | Así llegarán los primeros clientes | Tomada | 2026-11-27 |
+| D-11 | Conversión: CTA principal WhatsApp directo (enlace `wa.me`); secundario, llamada directa (enlace `tel:`). Después el usuario concierta una reunión. Sin formulario de contacto ni reserva de calendario | El usuario considera el formulario tedioso e impersonal; WhatsApp es lo natural para este público | Tomada | 2026-11-27 |
+| D-12 | Sin precios en la web. Gancho: «primera consulta sin compromiso» | Cada proyecto es a medida; el precio se habla en la consulta | Tomada | 2026-11-27 |
+| D-13 | Prueba social con proyectos propios contados por el problema que resuelven, no por la tecnología: buscahogar (ingesta y deduplicación automáticas de anuncios; la mejor prueba de automatización), ignacioymaria (aplicación con importación de datos desde Excel) y Worth4Team (juego web interactivo) | El público son empresarios, no técnicos | Tomada | 2026-11-27 |
+| D-14 | Experiencia anterior en términos genéricos y traducida a resultados de negocio: 4 años como desarrollador frontend y full-stack (paneles de administración, herramientas de gestión de tarifas de envío, webs de control de catálogos de libros, pequeñas automatizaciones, webs de autoría de cursos online en formato libro e interactivo, recursos interactivos para cursos online). Sin detalles confidenciales. El nombre de la empresa queda abierto (D-24) | Credibilidad sin riesgo contractual | Tomada | 2026-11-27 |
+| D-15 | Marca personal con el nombre «Ignacio Jiménez» y el dominio `ignaciojimenezramirez.com` (ya en propiedad) | Se vende la persona recomendada, no una agencia | Tomada | 2026-11-27 |
+| D-16 | Web solo en español (supuesto comunicado al usuario) | El público es local e hispanohablante | Tomada | 2026-11-27 |
+| D-17 | Estructura de una sola página: 1 Hero (nombre, frase de valor, CTA de WhatsApp y llamada); 2 Problema; 3 Servicios (webs y automatizaciones con ejemplos concretos); 4 Cómo trabajo (consulta gratuita → propuesta a medida → desarrollo y entrega); 5 Proyectos; 6 Sobre mí (experiencia y foto); 7 CTA final; 8 Pie con enlaces legales. En móvil, botón fijo de WhatsApp en la parte inferior | Estructura aprobada por el usuario | Tomada | 2026-11-27 |
+| D-18 | Páginas obligatorias en España: Aviso legal (LSSI) y Política de privacidad | Requisito legal para una web con actividad económica | Tomada | 2026-11-27 |
+
+### Convenciones
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-25 | `.atl/` se añade a `.gitignore` y no se versiona | Contiene el índice de skills de la máquina del usuario, no del proyecto | Tomada | 2026-11-27 |
+| D-30 | Rutas públicas en español: `/whatsapp`, `/llamar`, `/aviso-legal`, `/politica-privacidad` | La web es solo en español (D-16) | Tomada | 2026-11-27 |
+| D-31 | `www` redirige al dominio raíz. La web lleva `noindex` hasta el paso 3.3 | Una sola URL canónica; no indexar una web a medio hacer | Tomada | 2026-11-27 |
+| D-32 | Nombres de rama en inglés (`feature-0-foundations`, …) | Coherencia con el código y los cambios SDD (D-02) | Tomada | 2026-11-27 |
+
+## Abiertas
+
+Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta en ningún documento.
+
+| ID | Tema | Detalle | Estado | Se decide en |
+|---|---|---|---|---|
+| D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.2 o antes de los primeros clientes |
+| D-20 | Dirección visual | Estilo, paleta y tipografía | Abierta | Paso 1.1 |
+| D-21 | Foto de «Sobre mí» | Qué foto se usa (existente o nueva) | Abierta | Paso 1.1 (estilo) y 2.4 (archivo final) |
+| D-22 | Número de WhatsApp | Personal o WhatsApp Business | Abierta | Antes del paso 2.1 |
+| D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar | Abierta | Paso 3.1 (alta: antes de la primera factura) |
+| D-24 | Nombrar la empresa anterior | Revisar el contrato (confidencialidad) antes de citarla | Abierta | Paso 2.4 |
+| D-26 | Restricción comercial de Vercel Hobby | Confirmar en las directrices de uso justo de Vercel. Solo informativa: D-05 ya está tomada | Abierta | Sin paso (informativa) |
+| D-27 | Mensaje predefinido de WhatsApp | Si el enlace `wa.me` lleva un texto inicial (`?text=`) y cuál | Abierta | Paso 2.1 |
+| D-28 | Mecanismo exacto de las páginas de redirección | Cómo se garantiza que Web Analytics registre la visita antes de redirigir (inyección automática del panel o fragmento manual, retardo, enlace de respaldo sin JS) | Abierta | Paso 3.2 |
+| D-29 | Canal de despliegue | Integración Git de Cloudflare Pages o GitHub Actions con Wrangler; y si hay CI propia con lint, tests y build | Abierta | Pasos 0.3 y 0.4 |
