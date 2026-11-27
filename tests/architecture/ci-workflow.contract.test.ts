@@ -20,7 +20,8 @@ function jobBlock(source: string, name: string): string {
   if (start === -1) return "";
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i += 1) {
-    if (/^ {0,2}\S/.test(lines[i]) && !lines[i].startsWith("   ")) {
+    const line = lines[i] ?? "";
+    if (/^ {0,2}\S/.test(line) && !line.startsWith("   ")) {
       end = i;
       break;
     }
