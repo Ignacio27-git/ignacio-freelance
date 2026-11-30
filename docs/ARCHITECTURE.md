@@ -106,6 +106,10 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
+| `docs/design/` | Referencia visual estática (`reference.html`, D-20, D-56); no se publica en la web |
+| `PRODUCT.md` | Verdad de producto para la skill `impeccable` (D-57) |
+| `DESIGN.md`, `.impeccable/design.json` | Sistema de diseño derivado de la referencia (D-57) |
+| `.impeccable/surfaces/` | Contrato de dirección de cada superficie; el de la landing es `src-app-page-tsx.md` (D-57) |
 
 Los tests unitarios viven junto al código (`*.test.ts(x)`).
 
@@ -131,7 +135,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 0.4 solo existen `src/app/`, `public/`, `tests/e2e/`, `tests/architecture/` y `.github/workflows/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 1.1 existen `src/app/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
@@ -203,6 +207,6 @@ Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota 
 | Tema | Se decide en |
 |---|---|
 | Mecanismo de las páginas de redirección (D-28) | Paso 3.2 |
-| Dirección visual (D-20) | Paso 1.1 |
+| Monograma «IJ» (D-58) | Paso 1.2 |
 
 Ver también `docs/DECISIONS.md`.

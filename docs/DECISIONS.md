@@ -55,6 +55,15 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-53 | Protección de `main` activada en 0.4 con el ruleset `protect-main`: PR obligatorio (0 aprobaciones), `checks` y `e2e` obligatorios y *force push* bloqueado. Cloudflare Web Analytics se activa desde Metrics del proyecto de Pages (inyección automática, sin código ni token en el repositorio) | Cierra el pendiente manual de D-47; la analítica no añade dependencias | Tomada | 2026-11-30 |
 | D-54 | El repositorio es PÚBLICO para que el ruleset de `main` se aplique (los rulesets no se aplican en repositorios privados del plan gratuito de GitHub). Consecuencias: el código, la documentación y los correos de autor de los commits son públicos; el test de contrato `cloudflare-deploy.contract.test.ts` vigila que no haya secretos en el repositorio | Sin la regla en vigor, `main` quedaría sin protección; el usuario aceptó la exposición de los metadatos de autor | Tomada | 2026-11-30 |
 
+### Dirección visual (paso 1.1)
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-20 | Dirección visual «La tarjeta de visita»: la página es la tarjeta que te pasa alguien de confianza, ampliada y funcional. Tarjeta de cartulina blanca (`#fbfbf8`) sobre una mesa de pizarra (`#2c3a35`), tinta casi negra (`#151515`) y un único verde profundo (`#1f5a46`) reservado al contacto. Una sola familia tipográfica (Hanken Grotesk) con saltos claros de peso; filetes finos en lugar de cajas; esquinas redondeadas y sombra suave de mesa. Primera pantalla en móvil: la tarjeta con monograma, nombre, oficio y el botón de WhatsApp dentro. Gesto propio: cuando el botón de la tarjeta sale de la pantalla, el borde superior de la tarjeta sube como botón fijo de WhatsApp; el CTA final es el reverso de la tarjeta. Referencia: `docs/design/reference.html`; contrato de dirección: `.impeccable/surfaces/src-app-page-tsx.md`. Alternativas presentadas: «La placa de azulejo» (asignada por el sorteo de la skill), «El cartel de fiestas» y el estándar de la categoría | El usuario la eligió entre las alternativas presentadas con `impeccable`. Responde a la primera creencia pedida («es una persona de fiar») y evita lo que el usuario descartó: aire de agencia, de startup tecnológica, amateur o llamativo. Riesgo asumido: es una dirección familiar en webs de profesionales | Tomada | 2026-11-30 |
+| D-55 | Voz de la web: tuteo cercano («Te ayudo a…»), claro y sin jerga técnica; respetuoso, nunca de colegueo | Natural para quien llega por recomendación y contacta por WhatsApp | Tomada | 2026-11-30 |
+| D-56 | El paso 1.1 no es un cambio SDD: su resultado es una referencia estática (`docs/design/reference.html`, página completa con textos provisionales, móvil y escritorio, `noindex`) más `PRODUCT.md`. No hay código en `src/`; los tokens y átomos llegan en 1.2 con SDD | Confirmado por el usuario al empezar el paso, como en el proyecto hermano | Tomada | 2026-11-30 |
+| D-57 | Se versionan los archivos de la skill `impeccable`: `PRODUCT.md` (verdad de producto, raíz), `DESIGN.md` y `.impeccable/design.json` (sistema de diseño, cuando existan) y `.impeccable/surfaces/` (contrato de dirección). Sus carpetas de trabajo (`mocks/`, `review/`, `questions/`) se ignoran solas | Las sesiones futuras y la skill cargan desde ahí la dirección elegida | Tomada | 2026-11-30 |
+
 ### Alojamiento, dominio y medición
 
 | ID | Decisión | Motivo | Estado | Fecha |
@@ -95,8 +104,8 @@ Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta e
 | ID | Tema | Detalle | Estado | Se decide en |
 |---|---|---|---|---|
 | D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.2 o antes de los primeros clientes |
-| D-20 | Dirección visual | Estilo, paleta y tipografía | Abierta | Paso 1.1 |
-| D-21 | Foto de «Sobre mí» | Qué foto se usa (existente o nueva) | Abierta | Paso 1.1 (estilo) y 2.4 (archivo final) |
+| D-21 | Foto de «Sobre mí» | Estilo decidido en 1.1: retrato nuevo, natural, en color, de medio cuerpo y con luz de día. Falta hacer la foto y elegir el archivo | Abierta | Paso 2.4 (archivo final) |
+| D-58 | Monograma «IJ» | La referencia propone un monograma «IJ» en un círculo verde como marca de la tarjeta; no existía ningún logo. Confirmar, cambiar o quitar | Abierta | Paso 1.2 |
 | D-22 | Número de WhatsApp | Personal o WhatsApp Business | Abierta | Antes del paso 2.1 |
 | D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar | Abierta | Paso 3.1 (alta: antes de la primera factura) |
 | D-24 | Nombrar la empresa anterior | Revisar el contrato (confidencialidad) antes de citarla | Abierta | Paso 2.4 |
