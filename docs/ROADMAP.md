@@ -218,7 +218,11 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2, 1.1.
 
-**Notas:**
+**Notas:** 2026-11-30 · Cambio SDD `design-system` implementado en la rama `feature-1-visual-direction` con Strict TDD; pendiente de verificación (`sdd-verify`), archivo y PR. D-58 resuelta (monograma «IJ» confirmado) y D-59 a D-65 tomadas.
+- Tokens en `src/app/globals.css` (`@theme`), fuente variable Hanken Grotesk con `next/font/google` y `viewport` en `src/app/layout.tsx`; átomos `Button`, `Link`, `Heading`, `Text`, `Icon` y `Monogram` en `src/components/atoms/`; ayudantes `contrast`, `cx` y `safe-rel` en `src/lib/`.
+- El contraste AA se comprueba en `src/app/design-tokens.test.ts` (14 parejas leídas de `globals.css`); `hygiene.test.ts` vigila que los átomos no usen hex, `outline-none` ni peso 600.
+- Entrega en un único PR con la etiqueta `size:exception` (el usuario lo aprobó): unas 1100 a 1400 líneas entre tests, CSS, átomos y documentación.
+- La comprobación visual con el MCP de Playwright sobre una ruta temporal (no versionada) queda pendiente para el orquestador.
 
 **Prompt de arranque.**
 
@@ -504,3 +508,8 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-11-30 | 0.4 | El cierre del paso 0.4 se entrega en un PR aparte, pequeño, desde la rama `feature-0-cloudflare-closeout`: `main` estaba vacía y la producción de Cloudflare construye desde `main`, así que el PR #1 de la fase 0 se fusionó antes del traspaso del dominio | El traspaso necesitaba un primer build de producción verde en `main`; el cierre documental solo se puede escribir tras verificar el procedimiento manual |
 | 2026-11-30 | 1.1 | Además de la dirección, el paso entrega `PRODUCT.md`, `DESIGN.md`, `.impeccable/` y una maqueta completa en `docs/design/reference.html`; el prompt de arranque del paso 1.2 apunta a esos archivos | La skill `impeccable` exige `PRODUCT.md` antes de diseñar y `DESIGN.md` al cerrar; el usuario eligió una referencia de página completa (D-56, D-57) |
 | 2026-11-30 | 0.4 | El repositorio pasa a ser PÚBLICO. El usuario aceptó que los commits muestren los metadatos de autor, incluido su correo personal | Los rulesets de GitHub no se aplican en repositorios privados del plan gratuito, y `protect-main` debe estar en vigor (D-54) |
+| 2026-11-30 | 1.2 | Se añade el átomo `Monogram`, que no figuraba en los entregables (botón, enlace, título e icono) | El usuario confirmó el monograma «IJ» (D-58) y la tarjeta de la fase 2 lo necesita; es una pieza tipográfica, no un logo |
+| 2026-11-30 | 1.2 | El peso 600 se elimina del sistema y un test vigila que no se use; los pesos son 400, 500, 700 y 800 | `DESIGN.md` solo contempla esos cuatro y la fuente variable no exige lista de pesos (D-60) |
+| 2026-11-30 | 1.2 | `--green-tint` de la referencia no se declara | `DESIGN.md` es la fuente de verdad y no incluye ese tono (D-65) |
+| 2026-11-30 | 1.2 | Los puntos de ruptura se declaran en `rem` (`47.5rem` y `64rem`) en lugar de `760px` y `1024px`; el aire entre secciones pasa a 128px desde `wide`, no desde `desktop` | Se reinician los puntos de ruptura de Tailwind para no mezclar unidades, y `DESIGN.md` fija los 128px desde 760px (D-59) |
+| 2026-11-30 | 1.2 | El cambio se entrega en un único PR con `size:exception` en lugar de PR encadenados | El usuario lo aprobó: las unidades dependen unas de otras y se revisan mejor juntas (D-62, D-63) |

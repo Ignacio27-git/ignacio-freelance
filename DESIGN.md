@@ -241,7 +241,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - No hay menú. El pie lleva los enlaces legales en `on-desk-muted` a 15px con 44px de alto táctil, sobre un filete superior `desk-line`.
 
 ### Monogram
-- Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una propuesta pendiente de confirmación (decisión abierta D-58), no un activo de marca establecido.
+- Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
 ### Dock (componente firma)
 El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con `translateY(calc(100% + 24px))` → `0` en 0.6s con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido. Mientras está oculto, su enlace sale del orden de tabulación. Solo por debajo de 1024px.
