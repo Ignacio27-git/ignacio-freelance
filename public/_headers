@@ -1,0 +1,11 @@
+# Cloudflare Pages headers (D-48, D-49). Copied to out/ by next build.
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
