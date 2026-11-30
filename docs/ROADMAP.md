@@ -205,7 +205,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 1.2 · Sistema de diseño base
+## [x] 1.2 · Sistema de diseño base
 
 **Objetivo.** Trasladar la dirección elegida a tokens de Tailwind y componentes base.
 
@@ -218,11 +218,13 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2, 1.1.
 
-**Notas:** 2026-11-30 · Cambio SDD `design-system` implementado en la rama `feature-1-visual-direction` con Strict TDD; pendiente de verificación (`sdd-verify`), archivo y PR. D-58 resuelta (monograma «IJ» confirmado) y D-59 a D-65 tomadas.
+**Notas:** 2026-11-30 · Cambio SDD `design-system` implementado en la rama `feature-1-visual-direction` con Strict TDD; verificado con `sdd-verify` (PASS WITH WARNINGS, sin CRITICAL) y archivado. **Cerrado.** D-58 resuelta (monograma «IJ» confirmado) y D-59 a D-65 tomadas.
 - Tokens en `src/app/globals.css` (`@theme`), fuente variable Hanken Grotesk con `next/font/google` y `viewport` en `src/app/layout.tsx`; átomos `Button`, `Link`, `Heading`, `Text`, `Icon` y `Monogram` en `src/components/atoms/`; ayudantes `contrast`, `cx` y `safe-rel` en `src/lib/`.
 - El contraste AA se comprueba en `src/app/design-tokens.test.ts` (14 parejas leídas de `globals.css`); `hygiene.test.ts` vigila que los átomos no usen hex, `outline-none` ni peso 600.
 - Entrega en un único PR con la etiqueta `size:exception` (el usuario lo aprobó): unas 1100 a 1400 líneas entre tests, CSS, átomos y documentación.
-- La comprobación visual con el MCP de Playwright sobre una ruta temporal (no versionada) queda pendiente para el orquestador.
+- La comprobación visual con el MCP de Playwright sobre una ruta temporal (no versionada, eliminada antes del commit) está hecha: a 412 px y 1280 px los estilos calculados coinciden con DESIGN.md y el anillo de foco es `focus-on-desk` sobre el escritorio y `green` dentro de `data-surface="card"`.
+- Verificación final (`sdd-verify`, PASS WITH WARNINGS, sin CRITICAL): lint sin avisos, typecheck, 104 tests, build, 4 e2e y ninguna petición a fuentes externas en `out/`; las 14 parejas de contraste AA cumplen.
+- Desviación UA-1.f: Enter se comprueba con el elemento nativo y el foco, sin simular la pulsación (no hay `user-event` como dependencia).
 
 **Prompt de arranque.**
 
