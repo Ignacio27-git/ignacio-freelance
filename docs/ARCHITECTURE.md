@@ -2,7 +2,7 @@
 
 Landing estática de una sola página, servida por Cloudflare Pages, cuyo único objetivo es que el visitante escriba por WhatsApp o llame. Fuente de verdad del plan: `docs/ROADMAP.md`.
 
-> **Estado.** Esqueleto construido (paso 0.2): exportación estática, herramientas y una página provisional con su layout. Aún no hay contenido de producto; cada apartado restante se confirma (o se corrige) en el paso que lo construye.
+> **Estado.** Esqueleto construido (paso 0.2): exportación estática, herramientas y una página provisional con su layout. El paso 0.4 añade `public/_headers` y el procedimiento manual de despliegue (sección «Despliegue»). Aún no hay contenido de producto; cada apartado restante se confirma (o se corrige) en el paso que lo construye.
 
 ## Stack
 
@@ -23,7 +23,7 @@ Landing estática de una sola página, servida por Cloudflare Pages, cuyo único
 - Quedan fuera: rutas de API, *server actions*, middleware, ISR y cabeceras o redirecciones definidas en `next.config`.
 - `next/image` no optimiza en el servidor: se usa `images.unoptimized: true` o imágenes ya optimizadas en el build.
 - Fuentes con `next/font` (autoalojadas en el build).
-- Lo que necesite configuración del servidor (cabeceras, redirecciones) se hace con los archivos `_headers` y `_redirects` de Cloudflare Pages en `public/`.
+- Las cabeceras HTTP se definen en `public/_headers` (Cloudflare Pages), que `next build` copia a `out/`. `_redirects` no se usa: las redirecciones de dominio (`www` a la raíz, HTTP a HTTPS) son reglas de Cloudflare (Redirect Rules y «Always Use HTTPS»), no del repositorio.
 
 ## Alojamiento y DNS
 
@@ -31,15 +31,15 @@ Landing estática de una sola página, servida por Cloudflare Pages, cuyo único
 Registrador: Vercel ──(nameservers personalizados)──▶ Zona DNS en Cloudflare
                                                          │
                                                          ├─ ignaciojimenezramirez.com ─▶ Cloudflare Pages (out/)
-                                                         ├─ www ─▶ redirección al dominio raíz
-                                                         └─ registros de correo (futuro)
+                                                         ├─ www ─▶ 301 al dominio raíz (Redirect Rule)
+                                                         └─ registros conservados de Vercel (correo, TXT)
 ```
 
 - El dominio sigue registrado en Vercel; solo se cambian los *nameservers* a los que asigne Cloudflare (D-06).
 - Cloudflare Pages exige que el dominio raíz sea una zona de Cloudflare.
 - Antes de cambiar los *nameservers*, revisar los registros DNS existentes en Vercel para no perder ninguno.
-- `www` redirige al dominio raíz (D-31); se configura en el paso 0.4.
-- Cada PR puede tener una URL de vista previa `*.pages.dev`. El canal de despliegue está abierto (D-29).
+- `www` redirige al dominio raíz con una Single Redirect de Cloudflare (301, conserva ruta y consulta) (D-31, D-50).
+- El despliegue lo hace la integración Git de Cloudflare Pages (D-29); cada PR tiene una URL de vista previa `*.pages.dev` pública y con `noindex`.
 
 ## Estructura de la página
 
@@ -76,6 +76,7 @@ Las rutas públicas van en español porque el sitio es en español; los nombres 
 CTA (href="/whatsapp") ─▶ /whatsapp (página estática + baliza de Web Analytics) ─▶ wa.me/<número>
 ```
 
+- En Cloudflare Pages, Web Analytics se activa en Metrics del proyecto y Cloudflare inyecta la baliza en el HTML servido: no hay código ni token en el repositorio (D-53). El mecanismo definitivo para las páginas intermedias se decide en el paso 3.2 (D-28).
 - Web Analytics cuenta páginas vistas, no eventos; cada visita a `/whatsapp` o `/llamar` equivale a un clic (D-08).
 - La redirección es del lado del cliente: una redirección de servidor (`_redirects`) no ejecutaría la baliza y no contaría.
 - Riesgo: la baliza debe enviarse antes de salir de la página. El mecanismo exacto, el retardo y el enlace de respaldo sin JavaScript se deciden en el paso 3.2 (D-28).
@@ -101,9 +102,9 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio |
 | `src/lib/` | Funciones puras: construcción de enlaces `wa.me` y `tel:` |
-| `public/` | Imágenes, `_headers` y `_redirects` de Cloudflare Pages |
+| `public/` | Imágenes y `_headers` de Cloudflare Pages |
 | `tests/e2e/` | Pruebas E2E con Playwright |
-| `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47) |
+| `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
 
 Los tests unitarios viven junto al código (`*.test.ts(x)`).
@@ -130,7 +131,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 0.3 solo existen `src/app/`, `tests/e2e/`, `tests/architecture/` y `.github/workflows/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 0.4 solo existen `src/app/`, `public/`, `tests/e2e/`, `tests/architecture/` y `.github/workflows/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
@@ -139,20 +140,68 @@ El flujo `.github/workflows/ci.yml` (D-44 a D-47) se ejecuta en `pull_request` h
 - `checks`: `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`, en ese orden.
 - `e2e`: instala Chromium con sus dependencias (`playwright install --with-deps chromium`), cachea `~/.cache/ms-playwright` por el hash de `pnpm-lock.yaml` y ejecuta `pnpm test:e2e`. Si falla, sube `test-results/` como artefacto 7 días.
 
-Node sale de `.nvmrc` y pnpm de `packageManager`; la instalación usa `--frozen-lockfile`. El despliegue no forma parte del flujo (D-29, paso 0.4).
+Node sale de `.nvmrc` y pnpm de `packageManager`; la instalación usa `--frozen-lockfile`. El despliegue no forma parte del flujo: lo hace la integración Git de Cloudflare Pages (D-29), así que no hay `wrangler` ni secretos de Cloudflare en GitHub.
 
-**Paso manual (no automatizado).** En GitHub, Settings > Branches (o Rulesets), crear una regla para `main` que exija PR, exija los checks `checks` y `e2e`, y exija la rama actualizada antes de fusionar.
+**Paso manual (no automatizado).** En GitHub, Settings > Branches (o Rulesets), crear una regla para `main` que exija PR, exija los checks `checks` y `e2e`, y exija la rama actualizada antes de fusionar. Se activa en el paso 0.4 (D-53); ver «Despliegue».
+
+## Despliegue
+
+Cloudflare Pages construye y publica el repositorio con su integración Git (D-29). No hay despliegue desde GitHub Actions.
+
+| Ajuste | Valor |
+|---|---|
+| Proyecto | `ignacio-freelance` |
+| Rama de producción | `main` |
+| Comando de build | `pnpm build` |
+| Directorio de salida | `out` |
+| Node | Se lee de `.nvmrc` (22) |
+| pnpm | Se resuelve desde `packageManager` (11.25.0); `PNPM_VERSION` solo como alternativa si el log no lo respeta (D-51) |
+| Variables de entorno | Ninguna |
+| Vistas previas | Todas las ramas que no son de producción |
+
+### Cabeceras
+
+`public/_headers` se copia a `out/_headers` en cada build (D-48, D-49):
+
+- `/*`: `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` y `Permissions-Policy` con cámara, micrófono, geolocalización, pagos y USB desactivados.
+- `/_next/static/*`: `Cache-Control: public, max-age=31536000, immutable` (los archivos llevan hash en el nombre).
+- Sin HSTS y sin CSP completa: la CSP se limita a `frame-ancestors` para no interferir con la baliza de Web Analytics.
+- El `noindex` se mantiene hasta el paso 3.3. Entonces se elimina la línea de `/*` y se añade una regla `https://ignacio-freelance.pages.dev/*` con `X-Robots-Tag: noindex` para que el alias de producción de `pages.dev` siga sin indexarse (las vistas previas ya lo reciben de Pages).
+- El test `tests/architecture/cloudflare-deploy.contract.test.ts` valida estos valores, las exclusiones, los límites de Cloudflare (100 reglas, 2000 caracteres por línea) y que no haya secretos ni despliegue en la CI.
+
+### Puesta en marcha (manual)
+
+Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota cada confirmación. El PR con `public/_headers` debe estar en `main` antes de verificar producción; la vista previa de la rama permite comprobar las cabeceras antes.
+
+1. **Exportar el DNS de Vercel.** Domains > dominio > DNS Records: copiar todos los registros (MX, TXT/SPF, DKIM, DMARC, CNAME y otros) salvo los A/ALIAS del sitio antiguo. Contrastar con `Resolve-DnsName ignaciojimenezramirez.com -Type MX -Server 1.1.1.1`, `-Type TXT` y `Resolve-DnsName _dmarc.ignaciojimenezramirez.com -Type TXT -Server 1.1.1.1`.
+2. **Zona de Cloudflare.** Añadir el sitio con el plan Free; revisar los registros importados, añadir los que falten del paso 1 y borrar los A/ALIAS de Vercel del raíz y de `www`. Los registros de correo en «solo DNS» (nube gris). Comparar con la exportación **antes** de cambiar los *nameservers* y anotar los dos asignados.
+3. **Proyecto de Pages.** Workers & Pages > Create > Pages > Connect to Git; nombre `ignacio-freelance`, rama de producción `main`, preset None, build `pnpm build`, salida `out`, sin variables. En el log del primer build comprobar Node 22.x y pnpm 11.25.0; si pnpm difiere, añadir `PNPM_VERSION=11.25.0` y reintentar (anotarlo). Verificar con `curl.exe -sI https://ignacio-freelance.pages.dev/` (200 y todas las cabeceras de `/*`, incluido `x-robots-tag: noindex`) y con `curl.exe -sI` sobre un archivo de `/_next/static/` (`Cache-Control` con `immutable`). Debe pasar antes del cambio de DNS.
+4. **Preparar Vercel.** Desactivar DNSSEC del dominio, quitar el dominio del proyecto antiguo y archivar el proyecto (no borrarlo).
+5. **Cambiar los *nameservers*** en Vercel a los de Cloudflare. Verificar con `Resolve-DnsName ignaciojimenezramirez.com -Type NS -Server 1.1.1.1`; la zona debe quedar Active y MX/TXT deben resolver como en el paso 1. La propagación puede tardar hasta 48 h.
+6. **Dominios personalizados y redirecciones.** En Pages > Custom domains añadir el raíz y `www` (con proxy). En Rules > Redirect Rules crear una Single Redirect «www to root»: nombre de host igual a `www.ignaciojimenezramirez.com`, URL dinámica `concat("https://ignaciojimenezramirez.com", http.request.uri.path)`, 301, conservando la cadena de consulta. En SSL/TLS: Full (strict); en Edge Certificates: Always Use HTTPS activado. Verificar:
+   - `curl.exe -sI https://ignaciojimenezramirez.com/` devuelve 200 con las cabeceras y sin `strict-transport-security`.
+   - `curl.exe -sI "https://www.ignaciojimenezramirez.com/x?a=1"` devuelve 301 a `https://ignaciojimenezramirez.com/x?a=1`.
+   - `curl.exe -sI http://ignaciojimenezramirez.com/` devuelve 301 a HTTPS.
+   - `curl.exe -sI http://www.ignaciojimenezramirez.com` acaba en HTTPS sobre el raíz.
+7. **Analítica y DNSSEC.** En el proyecto de Pages, Metrics > Enable y volver a desplegar; comprobar que el HTML servido contiene `cloudflareinsights` (en el repositorio no hay nada). Después activar DNSSEC en Cloudflare, pegar el registro DS en Vercel y verificar con `Resolve-DnsName ignaciojimenezramirez.com -Type DS -Server 1.1.1.1`; si Vercel no admite el DS, anotarlo como pendiente.
+8. **GitHub.** En Settings > Rules, regla para `main`: exigir PR, los checks `checks` y `e2e` y la rama actualizada. Verificar que un PR muestra la vista previa de Pages (con `noindex`) y que un PR de prueba con un check fallido no se puede fusionar. Comprobar que los *secrets* del repositorio no contienen ningún dato de Cloudflare.
+
+### Marcha atrás
+
+- Repositorio: revertir los commits del paso.
+- Dominio: restaurar en Vercel los *nameservers* originales (los registros de Vercel no se tocan), dejar DNSSEC desactivado, desarchivar el proyecto antiguo y volver a añadir el dominio. La propagación puede tardar hasta 48 h.
+- El proyecto antiguo de Vercel solo se borra cuando el paso 0.4 esté verificado.
 
 ## Secretos
 
 - Hoy no hay secretos: todo lo que usa la web es público.
-- Si aparecen (p. ej., un token de Cloudflare para desplegar desde CI), viven solo en el proveedor de CI o en `.env.local`, nunca en el repositorio. `.env.example` solo lleva nombres.
+- La integración Git de Cloudflare Pages y Web Analytics no necesitan ningún token en el repositorio ni en los *secrets* de GitHub; un test de contrato lo vigila (D-48).
+- Si aparecen (p. ej., un token de Cloudflare), viven solo en el proveedor correspondiente o en `.env.local`, nunca en el repositorio. `.env.example` solo lleva nombres.
 
 ## Abierto
 
 | Tema | Se decide en |
 |---|---|
-| Canal de despliegue (D-29) | Paso 0.4 |
 | Mecanismo de las páginas de redirección (D-28) | Paso 3.2 |
 | Dirección visual (D-20) | Paso 1.1 |
 

@@ -142,7 +142,10 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
 
-**Notas:**
+**Notas:** 2026-11-30 · Cambio SDD `cloudflare-deploy`, rama `feature-0-foundations`. **En curso: parte del repositorio hecha; procedimiento manual de paneles pendiente.**
+- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-53.
+- Evidencia rojo → verde: el test de contrato falló primero (8 de 17 tests en rojo por falta de `public/_headers`) y pasó (17 tests) al crearlo. `pnpm build` copia el archivo a `out/_headers` (idéntico al original).
+- Procedimiento manual (`docs/ARCHITECTURE.md`, «Puesta en marcha»): PENDIENTE. Lo ejecuta el usuario en los paneles de Vercel, Cloudflare y GitHub; el paso no se marca `[x]` hasta confirmarlo.
 
 **Prompt de arranque.**
 
@@ -400,7 +403,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Entregables.**
 - Título, descripción e idioma; imagen Open Graph; favicon.
-- `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` del paso 0.4.
+- `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
 - Datos estructurados básicos (persona o servicio profesional), si se aprueban.
 
 **Depende de.** 2.4, 3.2.
@@ -484,3 +487,4 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-11-27 | 0.2 | No se crean las carpetas vacías de `docs/ARCHITECTURE.md` (`src/components/{atoms,molecules,sections}`, `src/content`, `src/config`, `src/lib`, `public/`) ni se añade ningún `.gitkeep`; solo existen `src/app/` y `tests/e2e/` | Evitar archivos de relleno que luego haya que borrar; el mapa de ARCHITECTURE sigue siendo el contrato y cada carpeta se crea al usarse por primera vez (D-42) |
 | 2026-11-27 | 0.2 | Tras cerrar el paso, las versiones de las herramientas se realinean con las de Worth4Team: Node 24 → 22, pnpm 12.23.0 → 11.25.0, TypeScript 6.0.3 → 5.9.3, ESLint 10.15.0 → 9.39.5, jsdom 31.0.1 → 30.1.3, `@testing-library/jest-dom` 8.0.0 → 7.0.1, `@types/node` 24.19.4 → 22.20.5, Vitest 5.1.2 → 5.1.1 y Vite 8.4.0 → 8.3.8 | Alineado con las versiones probadas en Worth4Team (D-33, D-34, D-35, D-37, D-38) |
 | 2026-11-27 | 0.3 | Las decisiones D-44 a D-47 van en una subsección propia «Integración continua (paso 0.3)» de `docs/DECISIONS.md` en lugar de «Método y stack». El paso no se marca `[x]` hasta una ejecución verde en GitHub | Coherencia con la subsección del paso 0.2; la verificación remota necesita un push que el usuario debe aprobar |
+| 2026-11-30 | 0.4 | `public/_redirects` no se crea y desaparece del mapa de `public/`: la redirección de `www` al raíz es una regla de Cloudflare, no un archivo del repositorio. El paso queda sin marcar hasta verificar el procedimiento manual | `_redirects` no cubre redirecciones entre dominios con garantías (D-50); la verificación remota depende de acciones del usuario en los paneles |
