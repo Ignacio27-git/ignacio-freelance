@@ -127,14 +127,14 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 0.4 · Despliegue en Cloudflare Pages y dominio
+## [x] 0.4 · Despliegue en Cloudflare Pages y dominio
 
 **Objetivo.** El esqueleto se publica en Cloudflare Pages y responde en `ignaciojimenezramirez.com`.
 
 **Cambio SDD.** `cloudflare-deploy`
 
 **Entregables.**
-- Proyecto de Cloudflare Pages conectado al repositorio (o desplegado desde CI, según D-29), con vistas previas por PR.
+- Proyecto de Cloudflare Pages conectado al repositorio mediante la integración Git (D-29), con vistas previas por PR.
 - Zona de Cloudflare creada y *nameservers* de Cloudflare configurados en Vercel (D-06), tras revisar los registros DNS existentes.
 - Dominio raíz y `www` con HTTPS; `www` redirige al raíz.
 - Mientras no haya contenido, el sitio publicado no se indexa (`noindex`).
@@ -142,10 +142,17 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
 
-**Notas:** 2026-11-30 · Cambio SDD `cloudflare-deploy`, rama `feature-0-foundations`. **En curso: parte del repositorio hecha; procedimiento manual de paneles pendiente.**
-- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-53.
+**Notas:** 2026-11-30 · Cambio SDD `cloudflare-deploy`, ramas `feature-0-foundations` y `feature-0-cloudflare-closeout`. **Cerrado: procedimiento manual completado por el usuario y verificado por el agente.**
+- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-54.
 - Evidencia rojo → verde: el test de contrato falló primero (8 de 17 tests en rojo por falta de `public/_headers`) y pasó (17 tests) al crearlo. `pnpm build` copia el archivo a `out/_headers` (idéntico al original).
-- Procedimiento manual (`docs/ARCHITECTURE.md`, «Puesta en marcha»): PENDIENTE. Lo ejecuta el usuario en los paneles de Vercel, Cloudflare y GitHub; el paso no se marca `[x]` hasta confirmarlo.
+- Procedimiento manual (`docs/ARCHITECTURE.md`, «Puesta en marcha»): completado por el usuario y verificado por el agente.
+- Pages: proyecto `ignacio-freelance` con integración Git. El primer build verde fue sobre el merge commit 9fb8bd7 del PR #1, con Node 22.23.4 y pnpm 11.25.0 detectado desde `packageManager` (no hizo falta `PNPM_VERSION`; D-51 confirmada); el log muestra «Parsed 2 valid header rules».
+- Verificación: `pages.dev` y el dominio raíz sirven todas las cabeceras de `_headers`, con `/_next/static/*` como `immutable` y sin HSTS. `www` redirige al raíz con 301 (Redirect Rule, conserva ruta y consulta; verificado contra el borde de Cloudflare) y HTTP redirige a HTTPS con 301. SSL/TLS en Full (strict).
+- DNS: *nameservers* `beau` y `nelly` (`ns.cloudflare.com`) publicados en el registro `.com`; DNSSEC activado (DS 2371, algoritmo 13, digest 2, publicado). El DNS de Vercel solo tenía registros gestionados por Vercel (sin MX ni TXT), así que no se copió nada.
+- Vercel: proyecto antiguo `portfolio-ignacio` pausado (no borrado) y con los dominios quitados.
+- GitHub: Actions sin *secrets* de Cloudflare; ruleset `protect-main` (PR obligatorio, 0 aprobaciones, checks `checks` y `e2e` obligatorios, sin *force push*) en vigor (D-54).
+- Web Analytics activado en Metrics. La baliza se inyecta en el siguiente despliegue (el de esta fusión de cierre): PENDIENTE de comprobar tras fusionar que el HTML servido contiene `cloudflareinsights`.
+- Gotcha: «Retry deployment» en Pages reconstruye el mismo commit; para publicar cambios hace falta un commit nuevo en `main`.
 
 **Prompt de arranque.**
 
@@ -488,3 +495,5 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-11-27 | 0.2 | Tras cerrar el paso, las versiones de las herramientas se realinean con las de Worth4Team: Node 24 → 22, pnpm 12.23.0 → 11.25.0, TypeScript 6.0.3 → 5.9.3, ESLint 10.15.0 → 9.39.5, jsdom 31.0.1 → 30.1.3, `@testing-library/jest-dom` 8.0.0 → 7.0.1, `@types/node` 24.19.4 → 22.20.5, Vitest 5.1.2 → 5.1.1 y Vite 8.4.0 → 8.3.8 | Alineado con las versiones probadas en Worth4Team (D-33, D-34, D-35, D-37, D-38) |
 | 2026-11-27 | 0.3 | Las decisiones D-44 a D-47 van en una subsección propia «Integración continua (paso 0.3)» de `docs/DECISIONS.md` en lugar de «Método y stack». El paso no se marca `[x]` hasta una ejecución verde en GitHub | Coherencia con la subsección del paso 0.2; la verificación remota necesita un push que el usuario debe aprobar |
 | 2026-11-30 | 0.4 | `public/_redirects` no se crea y desaparece del mapa de `public/`: la redirección de `www` al raíz es una regla de Cloudflare, no un archivo del repositorio. El paso queda sin marcar hasta verificar el procedimiento manual | `_redirects` no cubre redirecciones entre dominios con garantías (D-50); la verificación remota depende de acciones del usuario en los paneles |
+| 2026-11-30 | 0.4 | El cierre del paso 0.4 se entrega en un PR aparte, pequeño, desde la rama `feature-0-cloudflare-closeout`: `main` estaba vacía y la producción de Cloudflare construye desde `main`, así que el PR #1 de la fase 0 se fusionó antes del traspaso del dominio | El traspaso necesitaba un primer build de producción verde en `main`; el cierre documental solo se puede escribir tras verificar el procedimiento manual |
+| 2026-11-30 | 0.4 | El repositorio pasa a ser PÚBLICO. El usuario aceptó que los commits muestren los metadatos de autor, incluido su correo personal | Los rulesets de GitHub no se aplican en repositorios privados del plan gratuito, y `protect-main` debe estar en vigor (D-54) |
