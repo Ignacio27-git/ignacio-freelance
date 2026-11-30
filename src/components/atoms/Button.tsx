@@ -1,0 +1,75 @@
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import { cx } from "@/lib/cx";
+import { withSafeRel } from "@/lib/safe-rel";
+
+export type ButtonVariant = "primary" | "secondary";
+export type ButtonSize = "default" | "dock";
+
+type Shared = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+};
+
+type AsLink = Shared & { href: string } & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "href" | "className"
+  >;
+
+type AsButton = Shared & { href?: undefined } & Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "className"
+  >;
+
+export type ButtonProps = AsLink | AsButton;
+
+const BASE =
+  "inline-flex items-center justify-center font-bold transition-[background-color,transform] duration-200 ease-out-expo motion-safe:active:scale-[0.985]";
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary: "gap-2.5 rounded-button bg-green px-5 text-on-green hover:bg-green-deep",
+  // Text action: never a second filled button (DESIGN.md, acción secundaria).
+  secondary: "gap-2 text-current hover:underline",
+};
+
+// Hit areas: the filled button is 60px (52px in the dock); the text action
+// keeps the 44px minimum and only changes its text size.
+const SIZE_CLASSES: Record<ButtonVariant, Record<ButtonSize, string>> = {
+  primary: {
+    default: "min-h-15 text-action",
+    dock: "min-h-13 px-4.5 text-action-dock",
+  },
+  secondary: {
+    default: "min-h-11 text-action",
+    dock: "min-h-11 text-action-dock",
+  },
+};
+
+export function Button({
+  variant = "primary",
+  size = "default",
+  className,
+  ...rest
+}: ButtonProps) {
+  const classes = cx(
+    BASE,
+    VARIANT_CLASSES[variant],
+    SIZE_CLASSES[variant][size],
+    className,
+  );
+
+  if (rest.href !== undefined) {
+    const { rel, target, ...anchor } = rest;
+    return (
+      <a
+        className={classes}
+        rel={withSafeRel(target, rel)}
+        target={target}
+        {...anchor}
+      />
+    );
+  }
+
+  const { type = "button", ...button } = rest;
+  return <button type={type} className={classes} {...button} />;
+}
