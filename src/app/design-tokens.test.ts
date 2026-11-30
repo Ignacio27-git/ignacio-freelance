@@ -1,0 +1,249 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { contrastRatio } from "@/lib/contrast";
+
+const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const designMd = readFileSync(
+  new URL("../../DESIGN.md", import.meta.url),
+  "utf8",
+);
+
+/** Returns the body of the first `@theme` block with the given modifier. */
+function themeBlock(modifier: "" | "inline" = ""): string {
+  const header = new RegExp(
+    `@theme${modifier ? `\\s+${modifier}` : ""}\\s*\\{`,
+  );
+  const match = header.exec(css);
+  if (!match) throw new Error(`@theme ${modifier} block not found`);
+  let depth = 1;
+  let i = match.index + match[0].length;
+  const start = i;
+  while (i < css.length && depth > 0) {
+    if (css[i] === "{") depth += 1;
+    if (css[i] === "}") depth -= 1;
+    i += 1;
+  }
+  return css.slice(start, i - 1);
+}
+
+function declarations(block: string): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const m of block.matchAll(/(--[\w*-]+)\s*:\s*([^;]+);/g)) {
+    map.set(m[1]!, m[2]!.trim().replace(/\s+/g, " "));
+  }
+  return map;
+}
+
+const theme = declarations(themeBlock());
+const colors = new Map(
+  [...theme].filter(
+    ([name, value]) => name.startsWith("--color-") && value !== "initial",
+  ),
+);
+
+const EXPECTED_COLORS: Record<string, string> = {
+  desk: "#2c3a35",
+  "desk-deep": "#222e2a",
+  "desk-line": "#43534d",
+  "on-desk": "#f2f5f3",
+  "on-desk-muted": "#b9c6c0",
+  card: "#fbfbf8",
+  "card-line": "#e2e4de",
+  ink: "#151515",
+  "ink-muted": "#545e5a",
+  green: "#1f5a46",
+  "green-deep": "#174536",
+  "on-green": "#ffffff",
+  "focus-on-desk": "#8fd1b5",
+};
+
+function color(name: string): string {
+  const value = colors.get(`--color-${name}`);
+  if (!value) throw new Error(`Undeclared colour token: ${name}`);
+  return value;
+}
+
+describe("DT-1 semantic colours", () => {
+  it("DT-1.a declares exactly the 13 colours with the expected hex", () => {
+    const declared = Object.fromEntries(
+      [...colors].map(([name, value]) => [name.replace("--color-", ""), value]),
+    );
+    expect(declared).toEqual(EXPECTED_COLORS);
+  });
+
+  it("resets the default Tailwind palette", () => {
+    expect(theme.get("--color-*")).toBe("initial");
+  });
+
+  it("matches the DESIGN.md frontmatter (source of truth)", () => {
+    for (const [name, hex] of Object.entries(EXPECTED_COLORS)) {
+      expect(designMd).toContain(`${name}: "${hex}"`);
+    }
+  });
+
+  it("DT-1.b has no green-tint and no dark-scheme rules", () => {
+    expect(css).not.toContain("green-tint");
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).not.toMatch(/\bdark:/);
+  });
+});
+
+describe("DT-2 type scale", () => {
+  const roles = [
+    "display",
+    "headline",
+    "title",
+    "title-step",
+    "lead",
+    "body",
+    "label",
+  ];
+
+  it("DT-2.a declares a --text token with size, line-height and weight per role", () => {
+    for (const role of roles) {
+      expect(theme.has(`--text-${role}`), `--text-${role}`).toBe(true);
+      expect(theme.has(`--text-${role}--line-height`), role).toBe(true);
+      expect(theme.has(`--text-${role}--font-weight`), role).toBe(true);
+    }
+  });
+
+  it("declares the action sizes and the wide steps", () => {
+    for (const name of [
+      "action",
+      "action-dock",
+      "display-wide",
+      "headline-wide",
+      "lead-wide",
+    ]) {
+      expect(theme.has(`--text-${name}`), name).toBe(true);
+    }
+    expect(theme.get("--text-action")).toBe("1.25rem");
+    expect(theme.get("--text-action-dock")).toBe("1.125rem");
+  });
+
+  it("DT-2.b never uses weight 600", () => {
+    const weights = [...theme]
+      .filter(([name]) => name.endsWith("--font-weight"))
+      .map(([, value]) => Number(value));
+    expect(weights.length).toBeGreaterThan(0);
+    for (const weight of weights) {
+      expect([400, 500, 700, 800]).toContain(weight);
+    }
+    expect(css).not.toMatch(/font-weight:\s*600/);
+  });
+});
+
+describe("DT-3 radii, shadows, easing", () => {
+  it("DT-3.a declares radii, both shadows and the single easing", () => {
+    expect(theme.get("--radius-focus")).toBe("6px");
+    expect(theme.get("--radius-button")).toBe("10px");
+    expect(theme.get("--radius-card")).toBe("14px");
+    expect(theme.get("--radius-circle")).toBe("50%");
+    expect(theme.get("--shadow-desk")).toBe(
+      "0 2px 4px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.32)",
+    );
+    expect(theme.get("--shadow-dock")).toBe(
+      "0 -2px 4px rgba(0, 0, 0, 0.12), 0 -12px 32px rgba(0, 0, 0, 0.28)",
+    );
+    expect(theme.get("--ease-out-expo")).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+    const easings = [...theme.keys()].filter((n) => n.startsWith("--ease-"));
+    expect(easings).toEqual(["--ease-out-expo"]);
+  });
+});
+
+describe("DT-4 layout tokens and breakpoints", () => {
+  const rem = (value: string | undefined) =>
+    Number.parseFloat(value ?? "NaN") * 16;
+
+  it("DT-4.a declares breakpoints, gutter and a max-width token", () => {
+    expect(theme.get("--breakpoint-*")).toBe("initial");
+    expect(theme.get("--breakpoint-wide")).toBe("47.5rem");
+    expect(theme.get("--breakpoint-desktop")).toBe("64rem");
+    expect(theme.get("--spacing-gutter")).toBe("16px");
+    expect(theme.get("--spacing-gutter-wide")).toBe("32px");
+    expect(theme.get("--container-page")).toBe("1040px");
+  });
+
+  it("DT-4.b section spacing is 88px, 128px from wide, never gated by desktop", () => {
+    expect(theme.get("--spacing-section")).toBe("88px");
+    expect(theme.get("--spacing-section-wide")).toBe("128px");
+    expect(css).not.toMatch(/desktop:py-section/);
+  });
+
+  it("DT-4.c rem breakpoints equal the px values in DESIGN.md", () => {
+    expect(rem(theme.get("--breakpoint-wide"))).toBe(760);
+    expect(rem(theme.get("--breakpoint-desktop"))).toBe(1024);
+    expect(designMd).toContain("desde 760px");
+    expect(designMd).toContain("por debajo de 1024px");
+  });
+});
+
+describe("DT-5 font mapping", () => {
+  it("maps --font-sans under @theme inline to the next/font variable", () => {
+    const inline = declarations(themeBlock("inline"));
+    expect(inline.get("--font-sans")).toMatch(/^var\(--font-hanken-grotesk\)/);
+  });
+});
+
+describe("DT-7 base layer", () => {
+  it("DT-7.a styles body, focus-visible per surface, and adds no bottom padding", () => {
+    expect(css).toMatch(
+      /body\s*\{[^}]*bg-desk[^}]*text-on-desk[^}]*font-sans/s,
+    );
+    expect(css).toMatch(
+      /:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus-ring, var\(--color-focus-on-desk\)\)/s,
+    );
+    expect(css).toMatch(
+      /\[data-surface="card"\]\s*\{[^}]*--focus-ring:\s*var\(--color-green\)/s,
+    );
+    expect(css).not.toMatch(/padding-bottom/);
+  });
+
+  it("honours reduced motion", () => {
+    expect(css).toContain("prefers-reduced-motion: reduce");
+  });
+});
+
+describe("DT-8 AA contrast guarantee", () => {
+  type Kind = "text" | "ui" | "focus";
+  const THRESHOLD: Record<Kind, number> = { text: 4.5, ui: 3, focus: 3 };
+  /** Decorative separators are exempt from contrast checks. */
+  const EXEMPT = ["desk-line", "card-line"];
+  const PAIRS: ReadonlyArray<readonly [string, string, Kind]> = [
+    ["on-desk", "desk", "text"],
+    ["on-desk", "desk-deep", "text"],
+    ["on-desk-muted", "desk", "text"],
+    ["on-desk-muted", "desk-deep", "text"],
+    ["ink", "card", "text"],
+    ["ink-muted", "card", "text"],
+    ["green", "card", "text"],
+    ["green-deep", "card", "text"],
+    ["on-green", "green", "text"],
+    ["on-green", "green-deep", "text"],
+    ["green", "card", "ui"],
+    ["focus-on-desk", "desk", "focus"],
+    ["focus-on-desk", "desk-deep", "focus"],
+    ["green", "card", "focus"],
+  ];
+
+  it("DT-8.a every pair meets its threshold", () => {
+    expect(PAIRS).toHaveLength(14);
+    for (const [fg, bg, kind] of PAIRS) {
+      const ratio = contrastRatio(color(fg), color(bg));
+      expect(ratio, `${fg} on ${bg} (${kind})`).toBeGreaterThanOrEqual(
+        THRESHOLD[kind],
+      );
+    }
+  });
+
+  it("documents the exempt decorative tokens as declared", () => {
+    for (const name of EXEMPT) {
+      expect(colors.has(`--color-${name}`)).toBe(true);
+    }
+  });
+
+  it("DT-8.d fails explicitly on an undeclared token", () => {
+    expect(() => color("bogus")).toThrow(/Undeclared colour token: bogus/);
+  });
+});
