@@ -1,0 +1,490 @@
+# Hoja de ruta
+
+Secuencia de pasos para construir la landing con Claude Code: objetivo de cada paso, cambio SDD, entregables, dependencias y espacio para anotar lo ocurrido.
+
+Es un documento vivo. Los pasos se reordenan, se parten o se descartan según avance el desarrollo. Cuando eso pase, se anota el motivo en la propia entrada y en el registro de desviaciones del final.
+
+**Estados:** `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado
+
+---
+
+# Contexto
+
+**El producto.** Landing de captación para los servicios freelance de Ignacio Jiménez: webs para negocios y automatizaciones a medida (D-09). Los visitantes llegan por recomendación y desde el móvil (D-10).
+
+**La conversión.** WhatsApp como CTA principal y llamada como secundario; sin formulario ni calendario (D-11). Sin precios; gancho «primera consulta sin compromiso» (D-12).
+
+**La página.** Una sola página con ocho secciones y botón fijo de WhatsApp en móvil (D-17), más Aviso legal y Política de privacidad (D-18).
+
+**Stack.** Next.js con exportación estática en Cloudflare Pages, con Cloudflare Web Analytics (D-03 a D-08).
+
+---
+
+# Cómo trabajamos
+
+- Un paso por sesión de Claude Code, salvo que sean triviales.
+- Cada paso pendiente lleva un **Prompt de arranque** listo para pegar en una sesión nueva. Si el paso cambia, se actualiza su prompt en el mismo commit.
+- Cada paso de código es un ciclo SDD completo (`/gentle-sdd-new <cambio>`) con Strict TDD; los artefactos van a Engram (D-01).
+- Ante una ambigüedad de producto se pregunta antes de la propuesta y después del diseño.
+- Una rama por fase (`feature-N-nombre`) y un único PR por fase. Commits convencionales, sin atribución a IA y sin `push` sin permiso.
+- Al terminar cada tarea, el agente actualiza los documentos según el registro obligatorio de `CLAUDE.md`.
+
+---
+
+# Fase 0 — Cimientos
+
+Rama: `feature-0-foundations`. Al terminar esta fase hay un esqueleto probado que se despliega en el dominio.
+
+## [x] 0.1 · Documentos de planificación
+
+**Objetivo.** Escribir la documentación que Claude Code leerá antes de cada sesión. Sin código.
+
+**Cambio SDD.** Ninguno: solo documentación.
+
+**Entregables.**
+- `CLAUDE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md` y `docs/ARCHITECTURE.md`.
+- Las decisiones confirmadas quedan como «Tomada» y las pendientes como «Abierta» con su paso.
+- Resolver D-25 (`.atl/`) antes del primer commit.
+
+**Depende de.** Nada.
+
+**Notas:** 2026-11-27 · Documentos redactados y revisados por el usuario. Se aceptan las adiciones del redactor: paso 0.3 de CI, D-27 y D-28 como abiertas, y D-30 a D-32 como tomadas. Paso cerrado.
+
+---
+
+## [x] 0.2 · Esqueleto Next.js y herramientas
+
+**Objetivo.** Proyecto Next.js con exportación estática, TypeScript estricto, Tailwind, ESLint, Vitest y Playwright, sin contenido.
+
+**Cambio SDD.** `app-skeleton`
+
+**Entregables.**
+- Next.js (App Router) + Tailwind con pnpm y `output: 'export'`; carpetas según `docs/ARCHITECTURE.md`.
+- Un test de ejemplo de Vitest y otro de Playwright (sobre el build estático) en verde.
+- `dev`, `build`, `lint`, `typecheck`, `test` y `test:e2e` pasan en limpio.
+- Después: volver a ejecutar `/gentle-sdd-init` para activar Strict TDD con las herramientas ya instaladas.
+
+**Depende de.** 0.1.
+
+**Notas:** 2026-11-27 · Cambio SDD `app-skeleton` aplicado con Strict TDD. Las seis órdenes (`dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`) pasan en limpio; `lint` con cero avisos.
+- Evidencia rojo → verde. Unitario: `src/app/page.test.tsx` falló primero con «Failed to resolve import "@/app/page"» y pasó (2 tests) al crear `page.tsx`. E2E: `tests/e2e/home.spec.ts` falló primero porque `next build` no encontraba un *root layout* y pasó (4 tests: Pixel 7 y Desktop Chrome) al crear `layout.tsx`.
+- Versiones fijadas exactas. Tras cerrar el paso se realinearon con las probadas en Worth4Team: Node 22, pnpm 11.25.0, TypeScript 5.9.3, ESLint 9.39.5, jsdom 30.1.3, `@testing-library/jest-dom` 7.0.1, `@types/node` 22.20.5, Vitest 5.1.1 y Vite 8.3.8 (D-33, D-34, D-35, D-37, D-38). Las seis órdenes vuelven a pasar en limpio con Node 22.17.0 y no hizo falta tocar ninguna configuración.
+- Con ESLint 9.39.5 `pnpm peers check` no encuentra problemas de dependencias *peer* (con ESLint 10 había avisos de plugins de la configuración de Next); el lint detecta errores y avisos (comprobado con un archivo temporal). pnpm marca ESLint 9.39.5 como obsoleto (*deprecated*), sin efecto en el lint.
+- jsdom 30.1.3 declara `engines.node` `^22.22.2 || ^24.15.0 || >=26.0.0`: el Node 22.17.0 local queda por debajo, aunque pnpm no avisa y los tests pasan. Conviene actualizar a Node 22.22.2 o superior.
+- pnpm 11.25.0 no pidió aprobar ningún script de instalación: no se añadió `allowBuilds` ni `onlyBuiltDependencies`. Se eliminó del `pnpm-lock.yaml` el documento inicial que fijaba pnpm 12.23.0 (`packageManagerDependencies`), que pnpm 11 no reescribe.
+- Se añadió `"type": "module"` a `package.json` para que Vite 8 cargue `vitest.config.ts` sin el aviso de CommonJS.
+- `next dev` genera un `AGENTS.md` propio de Next cuando detecta un agente de IA; se versiona y `CLAUDE.md` lo importa (D-43).
+- Pendiente tras este paso: volver a ejecutar `/gentle-sdd-init` para refrescar el contexto de pruebas.
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new app-skeleton
+Paso 0.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: esqueleto Next.js (App Router) con output: 'export', TypeScript estricto, Tailwind,
+ESLint, Vitest + React Testing Library y Playwright sobre el build estático, con pnpm.
+Fija versiones y explícame cómo se sirve out/ para Playwright antes de decidir.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [x] 0.3 · Integración continua
+
+**Objetivo.** Que cada PR ejecute lint, typecheck, tests y build de forma automática.
+
+**Cambio SDD.** `ci-pipeline`
+
+**Entregables.**
+- Flujo de GitHub Actions con `lint`, `typecheck`, `test`, `build` y, si se decide, `test:e2e`.
+- Resolver la parte de CI de D-29.
+
+**Depende de.** 0.2.
+
+**Notas:** 2026-11-27 · Cambio SDD `ci-pipeline`, rama `feature-0-foundations`.
+- Archivos: `.github/workflows/ci.yml`, `tests/architecture/ci-workflow.contract.test.ts` y `vitest.config.ts` (incluye `tests/architecture/**`). Decisiones D-44 a D-47; D-29 queda partida (CI cerrada aquí, canal de despliegue abierto hasta 0.4).
+- Entregable «si se decide»: `test:e2e` se incluye, como job `e2e` paralelo.
+- Versiones de acciones verificadas con `git ls-remote --tags` el 2026-11-27: `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `actions/cache@v6` y `actions/upload-artifact@v7`. El README de `pnpm/action-setup` v6 confirma que `version` puede omitirse si `packageManager` declara pnpm 11 o superior.
+- Artefacto de fallo: se sube `test-results/` (trazas) 7 días con `if: failure()`; `playwright.config.ts` no se modifica.
+- Evidencia rojo → verde: el test de contrato falló primero con 15 de 18 tests en rojo por falta de `ci.yml` y pasó (18 tests) al crearlo. El primer `pnpm typecheck` detectó un error de tipos del test (`noUncheckedIndexedAccess`), corregido en un commit aparte.
+- Resultado local: `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 archivos, 18 tests), `pnpm build` y `pnpm test:e2e` (4 tests) pasan.
+- **Ejecución remota en GitHub: en verde.** 2026-11-28 · Tras el push aprobado de `feature-0-foundations` se abre el PR de la fase 0 contra `main` en borrador; `checks` y `e2e` pasan en verde (confirmado por el usuario en el PR; el repositorio es privado y no se consultó la API). Un push a una rama de trabajo no dispara el flujo: hace falta el PR contra `main`.
+- Pendiente manual: activar la protección de `main` con `checks` y `e2e` como comprobaciones obligatorias (ver `docs/ARCHITECTURE.md`, «Integración continua»).
+- Paso cerrado.
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new ci-pipeline
+Paso 0.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: flujo de GitHub Actions que ejecute lint, typecheck, test y build en cada PR.
+Plantéame si incluye test:e2e y si el despliegue a Cloudflare sale de aquí o de la integración
+Git de Cloudflare Pages (D-29).
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 0.4 · Despliegue en Cloudflare Pages y dominio
+
+**Objetivo.** El esqueleto se publica en Cloudflare Pages y responde en `ignaciojimenezramirez.com`.
+
+**Cambio SDD.** `cloudflare-deploy`
+
+**Entregables.**
+- Proyecto de Cloudflare Pages conectado al repositorio (o desplegado desde CI, según D-29), con vistas previas por PR.
+- Zona de Cloudflare creada y *nameservers* de Cloudflare configurados en Vercel (D-06), tras revisar los registros DNS existentes.
+- Dominio raíz y `www` con HTTPS; `www` redirige al raíz.
+- Mientras no haya contenido, el sitio publicado no se indexa (`noindex`).
+- Pasos manuales del panel documentados en `docs/ARCHITECTURE.md`.
+
+**Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
+
+**Notas:** 2026-11-30 · Cambio SDD `cloudflare-deploy`, rama `feature-0-foundations`. **En curso: parte del repositorio hecha; procedimiento manual de paneles pendiente.**
+- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-53.
+- Evidencia rojo → verde: el test de contrato falló primero (8 de 17 tests en rojo por falta de `public/_headers`) y pasó (17 tests) al crearlo. `pnpm build` copia el archivo a `out/_headers` (idéntico al original).
+- Procedimiento manual (`docs/ARCHITECTURE.md`, «Puesta en marcha»): PENDIENTE. Lo ejecuta el usuario en los paneles de Vercel, Cloudflare y GitHub; el paso no se marca `[x]` hasta confirmarlo.
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new cloudflare-deploy
+Paso 0.4 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: publicar el build estático en Cloudflare Pages y servirlo en ignaciojimenezramirez.com
+(dominio registrado en Vercel, nameservers a Cloudflare, D-06).
+Guíame paso a paso por lo que haya que hacer a mano en los paneles de Vercel y Cloudflare y no
+toques nada sin que te confirme. Ningún token llega al repositorio.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+# Fase 1 — Dirección visual
+
+Rama: `feature-1-visual-direction`. Al terminar esta fase hay un estilo aprobado y sus piezas base.
+
+## [ ] 1.1 · Dirección visual
+
+**Objetivo.** Elegir estilo, paleta y tipografía para un público de empresarios que llega desde el móvil y por recomendación.
+
+**Cambio SDD.** Ninguno si el resultado es solo una referencia estática (como en el proyecto hermano); se confirma al empezar.
+
+**Entregables.**
+- Alternativas presentadas con la skill `impeccable` y una elegida por el usuario (D-20).
+- Estilo de la foto de «Sobre mí» decidido (D-21).
+- Registro de la dirección en `docs/DECISIONS.md`.
+
+**Depende de.** 0.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 1.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: dirección visual de la landing (D-20) con la skill impeccable. Público: empresarios
+que llegan por recomendación, desde el móvil. Preséntame alternativas y elijo yo.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 1.2 · Sistema de diseño base
+
+**Objetivo.** Trasladar la dirección elegida a tokens de Tailwind y componentes base.
+
+**Cambio SDD.** `design-system`
+
+**Entregables.**
+- Tokens (color, tipografía, espaciado) con contraste AA comprobado.
+- Átomos: botón (principal y secundario), enlace, título e icono, con sus tests.
+- Fuentes con `next/font`.
+
+**Depende de.** 0.2, 1.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new design-system
+Paso 1.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: tokens de Tailwind y átomos base según la dirección visual del paso 1.1.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+# Fase 2 — Contenido de la landing
+
+Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus ocho secciones (D-17).
+
+## [ ] 2.1 · Hero, contacto y botón fijo
+
+**Objetivo.** Primera pantalla con nombre, frase de valor y los dos CTA, y el botón fijo de WhatsApp en móvil.
+
+**Cambio SDD.** `hero-contact`
+
+**Entregables.**
+- `src/config/contact.ts` y funciones puras de enlaces `wa.me` y `tel:` con tests.
+- Sección Hero y botón fijo de WhatsApp en móvil.
+- Los CTA apuntan a `/whatsapp` y `/llamar` (las páginas intermedias llegan en 3.2; hasta entonces pueden enlazar directo).
+- Resolver D-22 (número) y D-27 (mensaje predefinido).
+
+**Depende de.** 1.2.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new hero-contact
+Paso 2.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: Hero con CTA de WhatsApp y llamada, y botón fijo de WhatsApp en móvil (D-11, D-17).
+Necesito decidir antes el número (D-22) y el mensaje predefinido (D-27).
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 2.2 · Problema y servicios
+
+**Objetivo.** Explicar el problema del visitante y los dos servicios con ejemplos concretos.
+
+**Cambio SDD.** `problem-services`
+
+**Entregables.**
+- Secciones Problema y Servicios, con los textos en `src/content/`.
+- Ejemplos de webs y de automatizaciones en lenguaje de negocio.
+
+**Depende de.** 2.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new problem-services
+Paso 2.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: secciones Problema y Servicios (webs y automatizaciones con ejemplos concretos).
+Propónme los textos y los apruebo antes de implementar.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 2.3 · Cómo trabajo y proyectos
+
+**Objetivo.** Mostrar el proceso y los proyectos propios como prueba.
+
+**Cambio SDD.** `process-projects`
+
+**Entregables.**
+- Sección Cómo trabajo: consulta gratuita → propuesta a medida → desarrollo y entrega.
+- Sección Proyectos: buscahogar, ignacioymaria y Worth4Team contados por el problema resuelto (D-13).
+
+**Depende de.** 2.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new process-projects
+Paso 2.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: secciones Cómo trabajo y Proyectos (D-13), contadas por el problema resuelto.
+Propónme los textos y las imágenes de cada proyecto y los apruebo antes de implementar.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 2.4 · Sobre mí, CTA final y pie
+
+**Objetivo.** Cerrar la página con la persona, una última llamada a la acción y los enlaces legales.
+
+**Cambio SDD.** `about-closing`
+
+**Entregables.**
+- Sección Sobre mí con la experiencia traducida a resultados (D-14) y la foto (D-21).
+- CTA final con «primera consulta sin compromiso» (D-12).
+- Pie con enlaces a Aviso legal y Política de privacidad.
+- Resolver D-24 (nombrar la empresa anterior).
+
+**Depende de.** 2.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new about-closing
+Paso 2.4 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: Sobre mí (D-14, D-21), CTA final (D-12) y pie con enlaces legales.
+Antes necesito decidir si nombro la empresa anterior (D-24).
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+# Fase 3 — Legal, medición y SEO
+
+Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la ley, mide los contactos y se comparte bien.
+
+## [ ] 3.1 · Páginas legales
+
+**Objetivo.** Aviso legal (LSSI) y Política de privacidad (D-18).
+
+**Cambio SDD.** `legal-pages`
+
+**Entregables.**
+- Rutas `/aviso-legal` y `/politica-privacidad`.
+- Textos con los datos de identificación (D-23) y la explicación de la analítica sin cookies y del contacto por WhatsApp o teléfono.
+
+**Depende de.** 2.4.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new legal-pages
+Paso 3.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: Aviso legal (LSSI) y Política de privacidad (D-18). Necesito darte antes mis datos
+de identificación (D-23). Recuérdame que los textos legales los debe revisar una persona.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 3.2 · Redirecciones de contacto y analítica
+
+**Objetivo.** Contar los clics en WhatsApp y llamada como páginas vistas (D-07, D-08).
+
+**Cambio SDD.** `contact-tracking`
+
+**Entregables.**
+- Páginas `/whatsapp` y `/llamar` que redirigen tras registrar la visita, con enlace de respaldo y `noindex` (D-28).
+- Cloudflare Web Analytics activo en todas las páginas.
+- Test E2E de la redirección.
+
+**Depende de.** 0.4, 2.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new contact-tracking
+Paso 3.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: páginas intermedias /whatsapp y /llamar que cuentan como páginas vistas en
+Cloudflare Web Analytics y luego redirigen (D-08). Plantéame el mecanismo (D-28).
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 3.3 · SEO, metadatos e imagen para compartir
+
+**Objetivo.** Que el enlace se vea bien al compartirlo por WhatsApp y que la web se pueda encontrar.
+
+**Cambio SDD.** `seo-metadata`
+
+**Entregables.**
+- Título, descripción e idioma; imagen Open Graph; favicon.
+- `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
+- Datos estructurados básicos (persona o servicio profesional), si se aprueban.
+
+**Depende de.** 2.4, 3.2.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new seo-metadata
+Paso 3.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: metadatos, imagen Open Graph para la vista previa de WhatsApp, favicon, sitemap y
+robots, compatibles con la exportación estática.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+# Fase 4 — Lanzamiento
+
+Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista para compartir.
+
+## [ ] 4.1 · Revisión previa al lanzamiento
+
+**Objetivo.** Comprobar rendimiento, accesibilidad y experiencia real en móvil.
+
+**Cambio SDD.** `launch-qa`
+
+**Entregables.**
+- Revisión con Lighthouse y de accesibilidad (contraste, foco, nombres accesibles); correcciones.
+- Prueba en un móvil real de los enlaces de WhatsApp y llamada.
+- Revisión final de textos con el usuario.
+
+**Depende de.** Fases 2 y 3.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+/gentle-sdd-new launch-qa
+Paso 4.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: revisión de rendimiento, accesibilidad y móvil antes del lanzamiento, con correcciones.
+Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 4.2 · Lanzamiento
+
+**Objetivo.** Publicar en producción y empezar a compartir la URL.
+
+**Cambio SDD.** Ninguno: publicación y comprobaciones.
+
+**Entregables.**
+- Merge a `main` y despliegue en producción en `ignaciojimenezramirez.com`.
+- Comprobación de que Web Analytics registra visitas y contactos.
+- Revisar D-19 (oferta a cambio de testimonio) y D-23 (alta de autónomo antes de facturar).
+
+**Depende de.** 4.1.
+
+**Notas:**
+
+---
+
+## Candidatas
+
+Lista sin orden. Se priorizan más adelante.
+
+- [ ] **Testimonios y casos de estudio.** Cuando haya primeros clientes (D-19).
+- [ ] **Correo con el dominio.** Registros DNS en Cloudflare (D-06).
+
+---
+
+# Registro de desviaciones
+
+| Fecha | Paso | Qué cambió | Por qué |
+|---|---|---|---|
+| 2026-11-27 | 0.2 | No se crean las carpetas vacías de `docs/ARCHITECTURE.md` (`src/components/{atoms,molecules,sections}`, `src/content`, `src/config`, `src/lib`, `public/`) ni se añade ningún `.gitkeep`; solo existen `src/app/` y `tests/e2e/` | Evitar archivos de relleno que luego haya que borrar; el mapa de ARCHITECTURE sigue siendo el contrato y cada carpeta se crea al usarse por primera vez (D-42) |
+| 2026-11-27 | 0.2 | Tras cerrar el paso, las versiones de las herramientas se realinean con las de Worth4Team: Node 24 → 22, pnpm 12.23.0 → 11.25.0, TypeScript 6.0.3 → 5.9.3, ESLint 10.15.0 → 9.39.5, jsdom 31.0.1 → 30.1.3, `@testing-library/jest-dom` 8.0.0 → 7.0.1, `@types/node` 24.19.4 → 22.20.5, Vitest 5.1.2 → 5.1.1 y Vite 8.4.0 → 8.3.8 | Alineado con las versiones probadas en Worth4Team (D-33, D-34, D-35, D-37, D-38) |
+| 2026-11-27 | 0.3 | Las decisiones D-44 a D-47 van en una subsección propia «Integración continua (paso 0.3)» de `docs/DECISIONS.md` en lugar de «Método y stack». El paso no se marca `[x]` hasta una ejecución verde en GitHub | Coherencia con la subsección del paso 0.2; la verificación remota necesita un push que el usuario debe aprobar |
+| 2026-11-30 | 0.4 | `public/_redirects` no se crea y desaparece del mapa de `public/`: la redirección de `www` al raíz es una regla de Cloudflare, no un archivo del repositorio. El paso queda sin marcar hasta verificar el procedimiento manual | `_redirects` no cubre redirecciones entre dominios con garantías (D-50); la verificación remota depende de acciones del usuario en los paneles |
