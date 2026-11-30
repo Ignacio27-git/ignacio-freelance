@@ -134,7 +134,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Cambio SDD.** `cloudflare-deploy`
 
 **Entregables.**
-- Proyecto de Cloudflare Pages conectado al repositorio (o desplegado desde CI, según D-29), con vistas previas por PR.
+- Proyecto de Cloudflare Pages conectado al repositorio mediante la integración Git (D-29), con vistas previas por PR.
 - Zona de Cloudflare creada y *nameservers* de Cloudflare configurados en Vercel (D-06), tras revisar los registros DNS existentes.
 - Dominio raíz y `www` con HTTPS; `www` redirige al raíz.
 - Mientras no haya contenido, el sitio publicado no se indexa (`noindex`).
@@ -143,7 +143,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
 
 **Notas:** 2026-11-30 · Cambio SDD `cloudflare-deploy`, ramas `feature-0-foundations` y `feature-0-cloudflare-closeout`. **Cerrado: procedimiento manual completado por el usuario y verificado por el agente.**
-- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-53.
+- Archivos: `public/_headers`, `tests/architecture/cloudflare-deploy.contract.test.ts`, `docs/ARCHITECTURE.md` (sección «Despliegue»), `docs/DECISIONS.md` y este documento. Decisiones D-29 (cerrada: integración Git de Pages) y D-48 a D-54.
 - Evidencia rojo → verde: el test de contrato falló primero (8 de 17 tests en rojo por falta de `public/_headers`) y pasó (17 tests) al crearlo. `pnpm build` copia el archivo a `out/_headers` (idéntico al original).
 - Procedimiento manual (`docs/ARCHITECTURE.md`, «Puesta en marcha»): completado por el usuario y verificado por el agente.
 - Pages: proyecto `ignacio-freelance` con integración Git. El primer build verde fue sobre el merge commit 9fb8bd7 del PR #1, con Node 22.23.4 y pnpm 11.25.0 detectado desde `packageManager` (no hizo falta `PNPM_VERSION`; D-51 confirmada); el log muestra «Parsed 2 valid header rules».
