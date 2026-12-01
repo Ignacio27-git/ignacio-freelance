@@ -1,6 +1,6 @@
 // Pure parsers for the build-time contact and owner data. They take an env
-// record (never read `process.env`) so tests can feed fixtures. Error messages
-// name variables and decisions, never the supplied values.
+// record and never touch the process environment, so tests can feed fixtures.
+// Error messages name variables and decisions, never the supplied values.
 
 export type EnvRecord = Readonly<Record<string, string | undefined>>;
 
