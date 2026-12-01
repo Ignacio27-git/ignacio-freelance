@@ -316,7 +316,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.3 · Cómo trabajo y proyectos
+## [x] 2.3 · Cómo trabajo y proyectos
 
 **Objetivo.** Mostrar el proceso y los proyectos propios como prueba.
 
@@ -324,11 +324,16 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Entregables.**
 - Sección Cómo trabajo: consulta gratuita → propuesta a medida → desarrollo y entrega.
-- Sección Proyectos: buscahogar, ignacioymaria y Worth4Team contados por el problema resuelto (D-13).
+- Sección Proyectos: buscahogar e ignacioymaria contados por el problema resuelto (D-13). Worth4Team queda fuera hasta que esté terminado (D-85).
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-81 a D-87 tomadas.
+- Construido: `src/content/process.ts` (export `howIWork`, para no ocultar el global `process` de Node) y `projects.ts` (textos aprobados al pie de la letra), `src/components/sections/Process.tsx` y `Projects.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, botón fijo, y dos capturas en `public/projects/`.
+- Capturas: el usuario aprobó las dos (buscahogar de la demo pública, con filtro de alquiler en Granada; ignacioymaria en producción con datos sustituidos en el DOM por otros inventados, sin escrituras en ningún backend). La captura de Worth4Team se descartó al retirar el proyecto.
+- Tests nuevos: contenido y alts, formato de las imágenes (RIFF/WEBP, 1200 × 900, menos de 150 KB), secciones, higiene ampliada, composición de la página (esquema de 12 títulos: h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y E2E de pasos, proyectos, carga de imágenes y sin desbordamiento. Evidencia rojo → verde en contenido, secciones y página; el test de imágenes y el E2E se escribieron con el código ya verde.
+- Pendiente: volver a añadir Worth4Team a la sección cuando la aplicación esté terminada (D-85), con su captura y su texto alternativo.
+- Desviaciones registradas abajo: Worth4Team fuera y esquema de 12 títulos (la especificación decía 13), sin `molecules/`, alts con la palabra «precio» y excepción de tamaño.
 
 **Prompt de arranque.**
 
@@ -544,3 +549,7 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.2 | Los archivos se llaman `Problem.tsx` y `Services.tsx`, no `ProblemSection.tsx` y `ServicesSection.tsx` como decían la propuesta y la especificación | Coincide con el mapa de `ARCHITECTURE.md` y con `Hero.tsx` (D-80) |
 | 2026-12-01 | 2.2 | El test de la página mantiene la comprobación ordenada de los `href` (`/llamar`, `/whatsapp`, `/whatsapp`) del paso 2.1 en lugar de exigir el orden del DOM que citaba HP-3.a | El test existente ya ordena la lista; el conjunto de enlaces no cambia |
 | 2026-12-01 | 2.2 | Los requisitos HP-* (composición de la página) no tienen especificación principal propia | Hay que crear o fusionar una capacidad `home-page` al archivar el cambio |
+| 2026-12-01 | 2.3 | Worth4Team no aparece en la sección Proyectos; el esquema de títulos queda en 12 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y no en los 13 de la especificación | Decisión del usuario: la aplicación no está terminada y no tiene pantalla de ronda. Se vuelve a añadir al terminarla (D-85); matiza D-13 |
+| 2026-12-01 | 2.3 | No se crean `ProcessStep` ni `ProjectCard` en `molecules/`, aunque el mapa de `ARCHITECTURE.md` los citaba | Un solo uso; D-80 y D-42 (D-81) |
+| 2026-12-01 | 2.3 | Los textos alternativos incluyen la palabra «precio» y el test de alts solo prohíbe importes y monedas | Los alts aprobados describen la captura y no muestran ninguna cifra (D-86, D-12) |
+| 2026-12-01 | 2.3 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; cinco commits pequeños en un solo PR (D-87) |

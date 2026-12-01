@@ -65,6 +65,12 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 - La lista del problema y los servicios pasan de una a dos columnas en `wide` (760 px). Sin tarjetas: filetes y una regla de 2 px.
 - `Icon` tiene cinco nombres (`chat`, `phone`, `globe`, `browser`, `loop`); `browser` y `loop` son decorativos y se usan fuera del `h3` (D-77, D-80).
 
+### Cómo trabajo y proyectos (paso 2.3)
+
+- `src/app/page.tsx` compone `Hero`, `Problem`, `Services`, `Process`, `Projects` y `WhatsAppDock`, en ese orden; el botón fijo sigue siendo el último hijo de `<main>`. El esquema de títulos es h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2 (12).
+- Los textos salen de `src/content/process.ts` (export `howIWork`) y `projects.ts`. Los pasos son una lista `<ol>` con filetes y numeral decorativo (`aria-hidden`); los proyectos son `<article>` con imagen y texto alternados desde 760 px (la imagen va primero en móvil). Ids `process-title` y `projects-title`, sin anclas públicas, sin enlaces.
+- Las capturas van en `public/projects/<id>.webp` con `next/image` `unoptimized`, medidas explícitas, `loading="lazy"` y `decoding="async"` (D-82, D-83). La exportación las copia a `out/projects/`. Worth4Team está fuera hasta que se termine (D-85).
+
 ### Hero y botón fijo (paso 2.1)
 
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
@@ -125,12 +131,12 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 |---|---|
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
-| `src/components/molecules/` | Combinaciones pequeñas: par de CTA, tarjeta de servicio, tarjeta de proyecto, paso del proceso |
-| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 y 2.2) |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2) |
+| `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
+| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.3) |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existe `contact.ts` (paso 2.1) |
 | `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) y enlaces `wa.me` y `tel:` (`contact-links.ts`) |
-| `public/` | Imágenes y `_headers` de Cloudflare Pages |
+| `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83) |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
@@ -164,7 +170,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 2.2 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 2.3 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
