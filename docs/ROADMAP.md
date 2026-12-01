@@ -450,7 +450,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 3.3 · SEO, metadatos e imagen para compartir
+## [x] 3.3 · SEO, metadatos e imagen para compartir
 
 **Objetivo.** Que el enlace se vea bien al compartirlo por WhatsApp y que la web se pueda encontrar.
 
@@ -467,14 +467,14 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Notas:**
 
-- Estado: implementación y comprobaciones locales hechas; el paso sigue **sin marcar** hasta verificar y archivar el cambio `seo-metadata` y completar la lista manual de abajo. Rama `feature-3-legal-analytics-seo`, sin `push`.
+- Estado: cambio `seo-metadata` verificado (PASS WITH WARNINGS, 0 críticos; 22/22 requisitos y 31/31 escenarios automáticos; `sdd/seo-metadata/verify-report`) y archivado en Engram (`sdd/seo-metadata/archive-report`). Paso hecho; la lista manual de abajo bloquea el lanzamiento, no el merge (mismo criterio que el paso 3.1). Rama `feature-3-legal-analytics-seo`, sin `push`.
 - Commits del paso (nueve unidades, un PR, `size:exception` de 1.844 líneas añadidas frente a `10843fc`, 1.739 sin documentación, reconfirmada por el usuario; D-125): `9df6e2c` metadatos y canonical, `54f58b2` `sitemap` y `robots`, `d864138` JSON-LD, `7187209` `noindex` solo en el alias, `a1631cc` marca e imagen para compartir, `f8a07e2` `og:url`, `9c99167` e2e de SEO, `7bdf494` datos desde el entorno, `274307e` guardas de lanzamiento siempre activas.
 - Resultado: título, descripción, canonical, Open Graph y Twitter en `out/index.html`; `sitemap.xml` con solo `/`; `robots.txt` sin `Disallow`; imagen 1200 × 630 y conjunto de iconos aprobados por el usuario; JSON-LD `Person` solo en la home (D-111 a D-119).
 - El teléfono y los datos del titular ya no están en el repositorio: se leen de variables `SITE_*` en el build (D-120 a D-123). El test «que falla mientras `isPlaceholder` sea `true`» se sustituye por la bandera estricta de Production y por guardas siempre activas sobre datos falsos. La condición de entorno de la guarda desaparece (D-98 sustituida).
 - Pruebas: Strict TDD con evidencia rojo → verde por tarea en Engram (`sdd/seo-metadata/apply-progress`). Sin variables, `pnpm build` genera los marcadores «[Pendiente: …]»; con las diez variables y la bandera el build pasa y las páginas legales salen sin ellos; con un grupo incompleto o la bandera sin datos falla nombrando variables y D-22 o D-23, nunca valores.
 - `process.loadEnvFile` no sobrescribe variables ya presentes (comprobado en Node 22): un valor del shell gana al de `.env.local`.
 
-**Lista manual del usuario (el agente no puede hacerla):**
+**Lista manual del usuario (el agente no puede hacerla; bloquea el lanzamiento, no el merge):**
 
 Antes del despliegue:
 - [ ] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca).
