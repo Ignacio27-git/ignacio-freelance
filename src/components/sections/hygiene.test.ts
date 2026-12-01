@@ -12,6 +12,8 @@ const copyModules = [
   "about.ts",
   "final-cta.ts",
   "footer.ts",
+  "legal/notice.ts",
+  "legal/privacy.ts",
   "problem.ts",
   "process.ts",
   "projects.ts",
@@ -20,7 +22,12 @@ const copyModules = [
   file,
   text: readFileSync(new URL(file, contentDir), "utf8"),
 }));
-const sources = [...sections, ...copyModules];
+// LP-9.a: the legal renderer follows the same hygiene as the sections.
+const legalComponents = ["LegalPage.tsx"].map((file) => ({
+  file,
+  text: readFileSync(new URL(`../legal/${file}`, dir), "utf8"),
+}));
+const sources = [...sections, ...copyModules, ...legalComponents];
 
 describe("section hygiene", () => {
   it("finds the sections", () => {
@@ -35,10 +42,13 @@ describe("section hygiene", () => {
       "Services.tsx",
       "WhatsAppDock.tsx",
     ]);
+    expect(legalComponents.map((s) => s.file)).toEqual(["LegalPage.tsx"]);
     expect(copyModules.map((s) => s.file)).toEqual([
       "about.ts",
       "final-cta.ts",
       "footer.ts",
+      "legal/notice.ts",
+      "legal/privacy.ts",
       "problem.ts",
       "process.ts",
       "projects.ts",
