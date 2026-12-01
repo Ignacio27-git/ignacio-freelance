@@ -243,7 +243,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus ocho secciones (D-17).
 
-## [ ] 2.1 · Hero, contacto y botón fijo
+## [x] 2.1 · Hero, contacto y botón fijo
 
 **Objetivo.** Primera pantalla con nombre, frase de valor y los dos CTA, y el botón fijo de WhatsApp en móvil.
 
@@ -257,7 +257,15 @@ Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus oc
 
 **Depende de.** 1.2.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `hero-contact` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verificado con `sdd-verify` (PASS WITH WARNINGS, sin CRITICAL), comprobación manual en móvil superada el 2026-12-01 y archivado (`sdd/hero-contact/archive-report`). **Cerrado.** D-22 y D-27 cerradas; D-66 a D-73 tomadas; D-20 y D-65 enmendadas.
+- Construido: `src/config/contact.ts` (número, `isPlaceholder` y rutas), `src/lib/contact-links.ts` (`buildWhatsAppUrl`, `buildTelHref`, `isE164`; E.164 estricto, sin normalizar), `src/content/hero.ts` (textos finales), `src/components/sections/Hero.tsx` y `WhatsAppDock.tsx`, `viewportFit: 'cover'` y `formatDetection.telephone: false` en el layout, hueco del botón fijo en `globals.css` y la opción `allowReferrer` en `Button`, `Link` y `safe-rel.ts`. Los CTA apuntan a `/whatsapp` y `/llamar`, que llegan en 3.2.
+- Tests nuevos: configuración, enlaces, contenido, Hero, botón fijo, higiene de `sections/`, contrato de fuente única del número (`tests/architecture/contact-single-source.contract.test.ts`) y E2E sobre el build (enlaces por atributo, `rel`, `format-detection`, `viewport-fit`, foco visible, botón fijo pegado al borde, hueco inferior y corte en 1023/1024 px).
+- Evidencia rojo → verde en los tests de `safe-rel`, `Button`, `Link`, `contact`, `contact-links`, Hero, botón fijo y layout. Los tests de higiene y de fuente única se escribieron junto con la implementación y pasaron a la primera; el E2E no se ejecutó en rojo contra la página anterior.
+- Verificación local de la implementación: lint sin avisos, typecheck, 22 archivos y 164 tests unitarios y 14 E2E en verde (8 omitidos por estar limitados a un proyecto de Playwright).
+- Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`.
+- Prueba manual en teléfono real (2026-12-01): superada. El botón fijo no tapa contenido, el número no se enlaza automáticamente y el final de la página no queda oculto.
+- Aclaraciones de la especificación fusionadas al archivar: MD-2.b mide el contenedor fijo `[data-testid=whatsapp-dock]` y LV-2.b se refiere al último elemento enfocable anterior al botón fijo.
+- Seguimientos no bloqueantes (verify): falta la tabla de evidencia TDD en el informe de apply; las pruebas de HS-6.b y MD-4.a dependen de clases de Tailwind; el anillo de foco del CTA del Hero se comprueba solo en escritorio; el Hero usa `<header>` dentro de `<main>` (valorar `<section>`).
 
 **Prompt de arranque.**
 
@@ -272,7 +280,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.2 · Problema y servicios
+## [x] 2.2 · Problema y servicios
 
 **Objetivo.** Explicar el problema del visitante y los dos servicios con ejemplos concretos.
 
@@ -284,7 +292,16 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `problem-services` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verificado con `sdd-verify` (PASS WITH WARNINGS, sin CRITICAL) y archivado (`sdd/problem-services/archive-report`). **Cerrado.** D-74 a D-80 tomadas (Q1 a Q10 y OD-1 a OD-5).
+- Pendiente manual (no bloqueante): comprobar en un dispositivo móvil real que los iconos `browser` y `loop` se leen bien a 22 px. Solo hay capturas de Playwright sobre `out/`, no verificación en dispositivo.
+- Construido: `src/content/problem.ts` y `services.ts` (textos aprobados al pie de la letra), `src/components/sections/Problem.tsx` y `Services.tsx`, los iconos `browser` y `loop` en `Icon.tsx` (dibujados para el proyecto, sin Lucide ni dependencia nueva) y `page.tsx` con el orden Hero, Problem, Services, botón fijo.
+- Tests nuevos: contenido, átomo `Icon`, secciones, higiene de `sections/` ampliada a los dos módulos de contenido, composición de la página (esquema de títulos h1, h2, h2, h3, h3 y orden de `<main>`) y E2E de una columna por debajo de 760 px y dos desde 760 px, servicios apilados en móvil y sin desbordamiento horizontal.
+- Evidencia rojo → verde: contenido y secciones fallaron por módulo inexistente; `Icon`, página y E2E fallaron contra el código anterior (8 fallos E2E nuevos con la página sin componer, 14 existentes en verde) y pasaron tras implementar.
+- Comprobación visual (biblioteca de Playwright sobre `out/` en el puerto 4173, 390 y 1280 px): el icono del navegador se lee como ventana con barra y dos puntos, distinto del globo; el del bucle se lee como dos flechas circulares. A 22 px ambos son legibles, así que no hizo falta tocar la geometría. Sin aspecto de tarjeta, regla de 2 px sobre icono y título, corte a dos columnas en 760 px, sin desbordamiento. Es una comprobación manual no reproducible en CI; las herramientas MCP de Playwright no estaban disponibles en la sesión de apply.
+- Lint sin avisos, typecheck, 26 archivos y 191 tests unitarios y E2E en verde (resultado exacto en el informe de apply).
+- Especificación archivada: se crean `sdd/specs/problem-section`, `sdd/specs/services-section` y `sdd/specs/home-page` (requisitos HP-*), y se amplía `sdd/specs/ui-atoms` con UA-4 (iconos `browser` y `loop`). Los requisitos HP-* se cruzan con `hero-section` y `mobile-whatsapp-dock`, que no se modifican.
+- Seguimientos no bloqueantes (verify): HP-3.a comprueba el conjunto de `href` ordenado, no el orden del DOM (desviación registrada abajo); los nombres de archivo siguen D-80; las casillas abiertas del diseño quedaron resueltas por OD-1 a OD-5 (confirmadas el 2026-12-01).
+- Desviaciones registradas abajo: iconos frente a «filetes, no cajas», nombres de archivo y orden de los `href` en el test de la página.
 
 **Prompt de arranque.**
 
@@ -299,7 +316,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.3 · Cómo trabajo y proyectos
+## [x] 2.3 · Cómo trabajo y proyectos
 
 **Objetivo.** Mostrar el proceso y los proyectos propios como prueba.
 
@@ -307,11 +324,16 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Entregables.**
 - Sección Cómo trabajo: consulta gratuita → propuesta a medida → desarrollo y entrega.
-- Sección Proyectos: buscahogar, ignacioymaria y Worth4Team contados por el problema resuelto (D-13).
+- Sección Proyectos: buscahogar e ignacioymaria contados por el problema resuelto (D-13). Worth4Team queda fuera hasta que esté terminado (D-85).
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-81 a D-87 tomadas.
+- Construido: `src/content/process.ts` (export `howIWork`, para no ocultar el global `process` de Node) y `projects.ts` (textos aprobados al pie de la letra), `src/components/sections/Process.tsx` y `Projects.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, botón fijo, y dos capturas en `public/projects/`.
+- Capturas: el usuario aprobó las dos (buscahogar de la demo pública, con filtro de alquiler en Granada; ignacioymaria en producción con datos sustituidos en el DOM por otros inventados, sin escrituras en ningún backend). La captura de Worth4Team se descartó al retirar el proyecto.
+- Tests nuevos: contenido y alts, formato de las imágenes (RIFF/WEBP, 1200 × 900, menos de 150 KB), secciones, higiene ampliada, composición de la página (esquema de 12 títulos: h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y E2E de pasos, proyectos, carga de imágenes y sin desbordamiento. Evidencia rojo → verde en contenido, secciones y página; el test de imágenes y el E2E se escribieron con el código ya verde.
+- Pendiente: volver a añadir Worth4Team a la sección cuando la aplicación esté terminada (D-85), con su captura y su texto alternativo.
+- Desviaciones registradas abajo: Worth4Team fuera y esquema de 12 títulos (la especificación decía 13), sin `molecules/`, alts con la palabra «precio» y excepción de tamaño.
 
 **Prompt de arranque.**
 
@@ -326,7 +348,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.4 · Sobre mí, CTA final y pie
+## [x] 2.4 · Sobre mí, CTA final y pie
 
 **Objetivo.** Cerrar la página con la persona, una última llamada a la acción y los enlaces legales.
 
@@ -340,7 +362,13 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
+- Construido: `src/config/legal.ts`, `src/content/about.ts`, `final-cta.ts` y `footer.ts`, `src/components/sections/About.tsx`, `FinalCta.tsx` y `Footer.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, About, FinalCta, botón fijo, `layout.tsx` con el pie tras `{children}` y el retrato en `public/about/ignacio.webp`.
+- Esquema de títulos de la página: 14 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2, h2, h2). Enlaces de la página: cinco (`/llamar` ×2, `/whatsapp` ×3) más los dos legales del pie.
+- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` tampoco existen todavía (paso 3.2), así que no se comprueba aún el pie en ellas (aceptado en D-91).
+- Tests nuevos: contenido, configuración legal, las tres secciones, pie en el layout (tras `main`, hijo de `body`), composición de la página (14 títulos, 8 hijos en `main`, 5 enlaces, tres de WhatsApp con `noopener` sin `noreferrer`), higiene ampliada, retrato (RIFF/WEBP, 800 × 1000, menos de 150 KB) y E2E de retrato, CTA final, pie, orden de tabulación y despeje del botón fijo. Evidencia rojo → verde en contenido, secciones, layout y página; el E2E se escribió con el código ya verde.
+- Retrato: la foto es de estudio sobre fondo gris, no el retrato con luz de día de D-21; el usuario la aportó como suya y se acepta (D-90).
+- Desviaciones registradas abajo: foto de estudio, pie dentro de `components/sections/`, renombrado del test de imágenes, dos botones de WhatsApp en móvil, pie en las redirecciones y excepción de tamaño.
 
 **Prompt de arranque.**
 
@@ -424,6 +452,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Título, descripción e idioma; imagen Open Graph; favicon.
 - `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
 - Datos estructurados básicos (persona o servicio profesional), si se aprueban.
+- Test que falla mientras `contact.phone.isPlaceholder` sea `true` (D-22): el número real debe estar antes de publicar.
 
 **Depende de.** 2.4, 3.2.
 
@@ -515,3 +544,24 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-11-30 | 1.2 | `--green-tint` de la referencia no se declara | `DESIGN.md` es la fuente de verdad y no incluye ese tono (D-65) |
 | 2026-11-30 | 1.2 | Los puntos de ruptura se declaran en `rem` (`47.5rem` y `64rem`) en lugar de `760px` y `1024px`; el aire entre secciones pasa a 128px desde `wide`, no desde `desktop` | Se reinician los puntos de ruptura de Tailwind para no mezclar unidades, y `DESIGN.md` fija los 128px desde 760px (D-59) |
 | 2026-11-30 | 1.2 | El cambio se entrega en un único PR con `size:exception` en lugar de PR encadenados | El usuario lo aprobó: las unidades dependen unas de otras y se revisan mejor juntas (D-62, D-63) |
+| 2026-12-01 | 2.1 | El paso se entrega en un único PR con `size:exception`: unas 999 líneas de código y tests (sin el lockfile) frente al presupuesto de 800 | El usuario lo aprobó; las unidades dependen unas de otras (D-72) |
+| 2026-12-01 | 2.1 | El despachador nativo de gentle-ai se omite por decisión del usuario; el ciclo SDD se ejecuta sin él, con los artefactos en Engram y sin carpeta `openspec/` | Decisión del usuario; el método sigue siendo el de D-01 |
+| 2026-12-01 | 2.1 | El botón fijo está siempre visible por debajo de 1024 px y es solo el botón, sin el relevo con la tarjeta que describía D-20 | Cero JavaScript y sin `IntersectionObserver`; enmienda de D-20 |
+| 2026-12-01 | 2.1 | `Button` y `Link` aceptan `allowReferrer` y el CTA de WhatsApp envía `rel="noopener"` sin `noreferrer`, lo que enmienda UA-1 y UA-2 del paso 1.2 | `/whatsapp` necesita el origen de la visita para contarla (D-66) |
+| 2026-12-01 | 2.1 | Se añade la dependencia de desarrollo `@testing-library/user-event` 14.6.7, que el paso 1.2 no tenía | Comprobar el orden de Tab del Hero (D-71) |
+| 2026-12-01 | 2.1 | El `padding-bottom` del `body`, aplazado en D-65, se introduce aquí, y el test DT-7.a acota la prohibición de `padding-bottom` a ese bloque | Lo necesita el botón fijo (D-73) |
+| 2026-12-01 | 2.1 | El número es provisional (`+34 600 000 000`, `isPlaceholder: true`) hasta que el usuario facilite el real | Permite construir y probar el paso; sustituirlo antes de 3.3 (D-22) |
+| 2026-12-01 | 2.2 | Cada servicio lleva un icono decorativo (navegador y bucle), lo que se aparta de «filetes, no cajas» de la referencia | Decisión del usuario (Q6); los iconos van dibujados para el proyecto y sin título (D-77) |
+| 2026-12-01 | 2.2 | Los archivos se llaman `Problem.tsx` y `Services.tsx`, no `ProblemSection.tsx` y `ServicesSection.tsx` como decían la propuesta y la especificación | Coincide con el mapa de `ARCHITECTURE.md` y con `Hero.tsx` (D-80) |
+| 2026-12-01 | 2.2 | El test de la página mantiene la comprobación ordenada de los `href` (`/llamar`, `/whatsapp`, `/whatsapp`) del paso 2.1 en lugar de exigir el orden del DOM que citaba HP-3.a | El test existente ya ordena la lista; el conjunto de enlaces no cambia |
+| 2026-12-01 | 2.2 | Los requisitos HP-* (composición de la página) no tienen especificación principal propia | Hay que crear o fusionar una capacidad `home-page` al archivar el cambio |
+| 2026-12-01 | 2.3 | Worth4Team no aparece en la sección Proyectos; el esquema de títulos queda en 12 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y no en los 13 de la especificación | Decisión del usuario: la aplicación no está terminada y no tiene pantalla de ronda. Se vuelve a añadir al terminarla (D-85); matiza D-13 |
+| 2026-12-01 | 2.3 | No se crean `ProcessStep` ni `ProjectCard` en `molecules/`, aunque el mapa de `ARCHITECTURE.md` los citaba | Un solo uso; D-80 y D-42 (D-81) |
+| 2026-12-01 | 2.3 | Los textos alternativos incluyen la palabra «precio» y el test de alts solo prohíbe importes y monedas | Los alts aprobados describen la captura y no muestran ninguna cifra (D-86, D-12) |
+| 2026-12-01 | 2.3 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; cinco commits pequeños en un solo PR (D-87) |
+| 2026-12-01 | 2.4 | El retrato es una foto de estudio sobre fondo gris, no el retrato natural con luz de día que describía D-21 | El usuario aportó esa foto como su retrato; se recortó al centro a 4:5 (D-90) |
+| 2026-12-01 | 2.4 | `Footer.tsx` vive en `components/sections/`, aunque lo pinta el layout | Coincide con el mapa de `ARCHITECTURE.md` y entra en el test de higiene de las secciones (D-91) |
+| 2026-12-01 | 2.4 | `project-images.test.ts` pasa a `images.test.ts` y añade el caso del retrato | Un único archivo de comprobación de imágenes, sin copiar `webpSize` (D-95) |
+| 2026-12-01 | 2.4 | En móvil hay dos botones de WhatsApp visibles a la vez al final de la página (CTA final y botón fijo) | Decisión del usuario; sin JavaScript para ocultar el botón fijo (D-93) |
+| 2026-12-01 | 2.4 | El pie se pinta en el layout y por eso también aparecerá en `/whatsapp` y `/llamar` cuando existan (paso 3.2) | Decisión del usuario (D-91) |
+| 2026-12-01 | 2.4 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; un solo PR de fase (D-95) |

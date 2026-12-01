@@ -1,8 +1,9 @@
 import type { ReactNode, SVGProps } from "react";
 
-export type IconName = "chat" | "phone" | "globe";
+export type IconName = "chat" | "phone" | "globe" | "browser" | "loop";
 
-// Stroke paths in a 24x24 box, taken from docs/design/reference.html.
+// Stroke paths in a 24x24 box. chat, phone and globe come from
+// docs/design/reference.html; browser and loop are drawn for this project.
 const SHAPES: Record<IconName, ReactNode> = {
   chat: (
     <>
@@ -17,6 +18,20 @@ const SHAPES: Record<IconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z" />
+    </>
+  ),
+  // Window frame, title bar and two dots.
+  browser: (
+    <>
+      <path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5z" />
+      <path d="M3.5 9h17M6.5 6.75h.01M9 6.75h.01" />
+    </>
+  ),
+  // Two clockwise arcs with chevron heads, point-symmetric.
+  loop: (
+    <>
+      <path d="M4.6 10.7A7.5 7.5 0 0 1 18.5 8.25M19.3 5.35l-.8 2.9-2.9-.8" />
+      <path d="M19.4 13.3A7.5 7.5 0 0 1 5.5 15.75M4.7 18.65l.8-2.9 2.9.8" />
     </>
   ),
 };

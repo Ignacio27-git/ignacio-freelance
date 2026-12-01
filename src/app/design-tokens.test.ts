@@ -9,22 +9,31 @@ const designMd = readFileSync(
   "utf8",
 );
 
-/** Returns the body of the first `@theme` block with the given modifier. */
-function themeBlock(modifier: "" | "inline" = ""): string {
-  const header = new RegExp(
-    `@theme${modifier ? `\\s+${modifier}` : ""}\\s*\\{`,
-  );
+/** Finds the first block whose header matches; returns its span and body. */
+function findBlock(header: RegExp): { start: number; end: number; body: string } {
   const match = header.exec(css);
-  if (!match) throw new Error(`@theme ${modifier} block not found`);
+  if (!match) throw new Error(`Block not found: ${header}`);
   let depth = 1;
   let i = match.index + match[0].length;
-  const start = i;
+  const bodyStart = i;
   while (i < css.length && depth > 0) {
     if (css[i] === "{") depth += 1;
     if (css[i] === "}") depth -= 1;
     i += 1;
   }
-  return css.slice(start, i - 1);
+  return { start: match.index, end: i, body: css.slice(bodyStart, i - 1) };
+}
+
+/** Returns the body of the first block whose header matches. */
+function blockAt(header: RegExp): string {
+  return findBlock(header).body;
+}
+
+/** Returns the body of the first `@theme` block with the given modifier. */
+function themeBlock(modifier: "" | "inline" = ""): string {
+  return blockAt(
+    new RegExp(`@theme${modifier ? `\\s+${modifier}` : ""}\\s*\\{`),
+  );
 }
 
 function declarations(block: string): Map<string, string> {
@@ -187,7 +196,7 @@ describe("DT-5 font mapping", () => {
 });
 
 describe("DT-7 base layer", () => {
-  it("DT-7.a styles body, focus-visible per surface, and adds no bottom padding", () => {
+  it("DT-7.a styles body and focus-visible per surface", () => {
     expect(css).toMatch(
       /body\s*\{[^}]*bg-desk[^}]*text-on-desk[^}]*font-sans/s,
     );
@@ -197,7 +206,50 @@ describe("DT-7 base layer", () => {
     expect(css).toMatch(
       /\[data-surface="card"\]\s*\{[^}]*--focus-ring:\s*var\(--color-green\)/s,
     );
-    expect(css).not.toMatch(/padding-bottom/);
+  });
+
+  describe("DT-7.a dock clearance (LV-2.a)", () => {
+    const MEDIA = /@media\s*\(width\s*<\s*64rem\)\s*\{/;
+    const BOTTOM_PADDING = /(^|[\s;{])(scroll-)?padding-bottom\s*:/m;
+
+    it("declares bottom clearance only inside the < 64rem media block", () => {
+      const { start, end } = findBlock(MEDIA);
+      const outside = css.slice(0, start) + css.slice(end);
+      expect(outside).not.toMatch(BOTTOM_PADDING);
+      expect(blockAt(MEDIA)).toMatch(BOTTOM_PADDING);
+    });
+
+    it("puts the px fallback before the @supports env() override", () => {
+      const media = blockAt(MEDIA);
+      const supports = /@supports\s*\(padding:\s*env\(safe-area-inset-bottom\)\)\s*\{/;
+      const supportsAt = media.search(supports);
+      expect(supportsAt).toBeGreaterThan(-1);
+      const before = media.slice(0, supportsAt);
+      expect(before).toMatch(
+        /scroll-padding-bottom:\s*var\(--dock-clearance\)/,
+      );
+      expect(before).toMatch(/(^|[\s;{])padding-bottom:\s*var\(--dock-clearance\)/m);
+    });
+
+    it("overrides body and html with env(safe-area-inset-bottom, 0px)", () => {
+      const supports = blockAt(
+        /@supports\s*\(padding:\s*env\(safe-area-inset-bottom\)\)\s*\{/,
+      );
+      const env = /calc\(\s*var\(--dock-clearance\)\s*\+\s*env\(safe-area-inset-bottom,\s*0px\)\s*\)/;
+      expect(supports).toMatch(
+        new RegExp(`html\\s*\\{[^}]*scroll-padding-bottom:\\s*${env.source}`, "s"),
+      );
+      expect(supports).toMatch(
+        new RegExp(
+          `body\\s*\\{[^}]*(^|[\\s;])padding-bottom:\\s*${env.source}`,
+          "s",
+        ),
+      );
+    });
+
+    it("sets --dock-clearance to 96px", () => {
+      expect(css).toMatch(/--dock-clearance:\s*96px/);
+    });
   });
 
   it("honours reduced motion", () => {

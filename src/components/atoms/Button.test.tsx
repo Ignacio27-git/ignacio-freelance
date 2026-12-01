@@ -80,6 +80,52 @@ describe("Button", () => {
     expect(rel).toContain("nofollow");
   });
 
+  it("UA-1.e default target _blank without rel is exactly noopener noreferrer", () => {
+    render(
+      <Button href="https://example.com" target="_blank">
+        Fuera
+      </Button>,
+    );
+    expect(screen.getByRole("link", { name: "Fuera" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
+  });
+
+  it("UA-1.h allowReferrer with target _blank renders rel exactly noopener", () => {
+    render(
+      <Button href="/whatsapp" target="_blank" allowReferrer>
+        Escribir
+      </Button>,
+    );
+    const link = screen.getByRole("link", { name: "Escribir" });
+    expect(link.getAttribute("rel")).toBe("noopener");
+    expect(link).not.toHaveAttribute("allowreferrer");
+  });
+
+  it("UA-1.h allowReferrer without target _blank adds no rel", () => {
+    render(
+      <Button href="/llamar" allowReferrer>
+        Llamar
+      </Button>,
+    );
+    expect(screen.getByRole("link", { name: "Llamar" })).not.toHaveAttribute(
+      "rel",
+    );
+  });
+
+  it("UA-1.h allowReferrer does not duplicate a caller rel token", () => {
+    render(
+      <Button href="/x" target="_blank" rel="noopener" allowReferrer>
+        X
+      </Button>,
+    );
+    expect(screen.getByRole("link", { name: "X" })).toHaveAttribute(
+      "rel",
+      "noopener",
+    );
+  });
+
   it("UA-1.f is focusable and applies no inline outline suppression (DT-7.b)", () => {
     render(<Button>Foco</Button>);
     const button = screen.getByRole("button", { name: "Foco" });

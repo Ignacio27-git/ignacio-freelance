@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
+import { Footer } from "@/components/sections/Footer";
 import "./globals.css";
 
 // Variable font: one self-hosted file, no weight list. Weights in use
@@ -13,11 +14,15 @@ const hankenGrotesk = Hanken_Grotesk({
 
 export const metadata: Metadata = {
   title: "Ignacio Jiménez",
+  // The number is plain text; /llamar owns the tel: hand-off (HS-4).
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#2c3a35",
   colorScheme: "dark",
+  // Lets the fixed dock reach the screen edge; globals.css reserves the inset.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -25,7 +30,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={hankenGrotesk.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

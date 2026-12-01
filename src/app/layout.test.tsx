@@ -1,3 +1,4 @@
+import { within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,7 +8,7 @@ const hankenGrotesk = vi.hoisted(() =>
 
 vi.mock("next/font/google", () => ({ Hanken_Grotesk: hankenGrotesk }));
 
-import RootLayout, { viewport } from "@/app/layout";
+import RootLayout, { metadata, viewport } from "@/app/layout";
 
 // The font loader runs once at import time; snapshot its calls before any
 // per-test mock reset can clear them.
@@ -35,6 +36,45 @@ describe("RootLayout font loading", () => {
   });
 });
 
+describe("RootLayout footer", () => {
+  const renderLayout = () => {
+    document.documentElement.innerHTML = renderToStaticMarkup(
+      <RootLayout>
+        <main>
+          <p>content</p>
+        </main>
+      </RootLayout>,
+    ).replace(/^<html[^>]*>/, "").replace(/<\/html>$/, "");
+    return document.body;
+  };
+
+  it("RL-1.a renders the footer once, after main, outside it, as a child of body", () => {
+    const body = renderLayout();
+    const footers = body.querySelectorAll("footer");
+    expect(footers).toHaveLength(1);
+    const main = body.querySelector("main")!;
+    expect(main.contains(footers[0]!)).toBe(false);
+    expect(footers[0]!.parentElement).toBe(body);
+    expect(
+      main.compareDocumentPosition(footers[0]!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("RL-1.b/c exposes one contentinfo and one Legal nav with the two legal links", () => {
+    const body = renderLayout();
+    expect(
+      within(body).getAllByRole("contentinfo"),
+    ).toHaveLength(1);
+    const nav = within(body).getByRole("navigation", { name: "Legal" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/aviso-legal", "/politica-privacidad"]);
+  });
+});
+
 describe("RootLayout viewport", () => {
   it("DT-6.a sets the desk theme colour", () => {
     expect(viewport.themeColor).toBe("#2c3a35");
@@ -42,5 +82,17 @@ describe("RootLayout viewport", () => {
 
   it("DT-6.b declares a dark colour scheme", () => {
     expect(viewport.colorScheme).toBe("dark");
+  });
+});
+
+describe("RootLayout viewport and metadata for the dock", () => {
+  it("LV-1.a extends the viewport into the safe area", () => {
+    expect(viewport.viewportFit).toBe("cover");
+    expect(viewport.themeColor).toBe("#2c3a35");
+    expect(viewport.colorScheme).toBe("dark");
+  });
+
+  it("HS-4.d stops iOS from auto-linking the visible number", () => {
+    expect(metadata.formatDetection).toEqual({ telephone: false });
   });
 });
