@@ -3,15 +3,28 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const dir = new URL("./", import.meta.url);
-const sources = readdirSync(dir)
+const contentDir = new URL("../../content/", import.meta.url);
+const sections = readdirSync(dir)
   .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
   .map((file) => ({ file, text: readFileSync(new URL(file, dir), "utf8") }));
+// HP-4.b: the new copy modules follow the same hygiene as the sections.
+const copyModules = ["problem.ts", "services.ts"].map((file) => ({
+  file,
+  text: readFileSync(new URL(file, contentDir), "utf8"),
+}));
+const sources = [...sections, ...copyModules];
 
 describe("section hygiene", () => {
   it("finds the sections", () => {
-    expect(sources.map((s) => s.file).sort()).toEqual([
+    expect(sections.map((s) => s.file).sort()).toEqual([
       "Hero.tsx",
+      "Problem.tsx",
+      "Services.tsx",
       "WhatsAppDock.tsx",
+    ]);
+    expect(copyModules.map((s) => s.file)).toEqual([
+      "problem.ts",
+      "services.ts",
     ]);
   });
 
