@@ -70,6 +70,18 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible. Sin
 
 Las rutas públicas van en español porque el sitio es en español; los nombres exactos se confirman en su paso.
 
+## Sistema de diseño
+
+Fuente de verdad: `DESIGN.md`. El paso 1.2 lo traslada a código (D-59 a D-65); los tests leen `src/app/globals.css`, así que ningún valor se duplica en TypeScript.
+
+- **Tokens.** Un bloque `@theme` en `src/app/globals.css`: 13 colores semánticos (la paleta por defecto de Tailwind se anula), escala tipográfica (`text-display`, `text-headline`, `text-title`, `text-title-step`, `text-lead`, `text-body`, `text-action`, `text-action-dock`, `text-label`, con sus pasos `-wide`), radios, sombras `desk` y `dock`, una sola curva `ease-out-expo` y espaciado (`gutter`, `section`, `container-page`).
+- **Puntos de ruptura.** Solo `wide` (`47.5rem`, 760px) y `desktop` (`64rem`, 1024px). El margen lateral y el aire entre secciones cambian a la vez en `wide`.
+- **Fuente.** Hanken Grotesk variable con `next/font/google` en `src/app/layout.tsx` (subconjunto `latin`, sin lista de pesos), expuesta como `--font-hanken-grotesk` y enlazada con `--font-sans` en `@theme inline`. Se autoaloja en el build: `out/` no contiene peticiones a Google Fonts (D-60).
+- **Capa base.** Cuerpo `bg-desk text-on-desk font-sans text-body`, selección verde y movimiento reducido. El anillo de foco usa `--focus-ring`: `focus-on-desk` por defecto y `green` dentro de cualquier superficie con `data-surface="card"` (tarjeta, reverso y barra fija de la fase 2) (D-64).
+- **Viewport.** `themeColor` `#2c3a35` y `colorScheme` `dark` (D-61). No hay modo claro.
+- **Átomos** (`src/components/atoms/`, D-62): `Button` (principal y secundario, `default` y `dock`, `<a>` o `<button>` según `href`), `Link`, `Heading`, `Text`, `Icon` y `Monogram`. Solo usan clases de tokens; los enlaces con `target="_blank"` añaden `rel="noopener noreferrer"`.
+- **Contraste.** `src/app/design-tokens.test.ts` calcula la razón WCAG de 14 parejas leídas de `globals.css` y falla ante cualquier incumplimiento o token inexistente (D-63).
+
 ## Medición de contactos
 
 ```text
@@ -96,16 +108,20 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | Ruta | Contenido |
 |---|---|
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
-| `src/components/atoms/` | Piezas mínimas: botón, enlace, título, icono |
+| `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA, tarjeta de servicio, tarjeta de proyecto, paso del proceso |
 | `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp |
 | `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio |
-| `src/lib/` | Funciones puras: construcción de enlaces `wa.me` y `tel:` |
+| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro (`safe-rel.ts`) y, más adelante, enlaces `wa.me` y `tel:` |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
+| `docs/design/` | Referencia visual estática (`reference.html`, D-20, D-56); no se publica en la web |
+| `PRODUCT.md` | Verdad de producto para la skill `impeccable` (D-57) |
+| `DESIGN.md`, `.impeccable/design.json` | Sistema de diseño derivado de la referencia (D-57) |
+| `.impeccable/surfaces/` | Contrato de dirección de cada superficie; el de la landing es `src-app-page-tsx.md` (D-57) |
 
 Los tests unitarios viven junto al código (`*.test.ts(x)`).
 
@@ -115,8 +131,9 @@ Strict TDD en cada paso de código (D-01).
 
 | Nivel | Herramienta | Qué cubre |
 |---|---|---|
-| Unitario | Vitest | Funciones puras de `src/lib/` (enlaces `wa.me` y `tel:`, codificación del mensaje) y la validez del contenido tipado |
-| Componente | Vitest + React Testing Library | Cada sección muestra su contenido; los CTA apuntan a `/whatsapp` y `/llamar`; enlaces legales del pie; jerarquía de encabezados y nombres accesibles |
+| Unitario | Vitest | Funciones puras de `src/lib/` (contraste, unión de clases, `rel` seguro; más adelante enlaces `wa.me` y `tel:` y codificación del mensaje) y la validez del contenido tipado |
+| Tokens y contraste | Vitest (entorno `node`) | `src/app/design-tokens.test.ts` lee `globals.css`: colores, escala tipográfica, radios, sombras, puntos de ruptura, capa base y las 14 parejas de contraste AA (D-63); `src/app/layout.test.tsx` cubre la fuente y el `viewport` |
+| Componente | Vitest + React Testing Library | Cada átomo (variantes, elemento, accesibilidad, `rel` seguro) y su higiene (`hygiene.test.ts`: sin hex, sin `outline-none`, sin peso 600); cada sección muestra su contenido; los CTA apuntan a `/whatsapp` y `/llamar`; enlaces legales del pie; jerarquía de encabezados y nombres accesibles |
 | E2E | Playwright | Sobre el build estático servido localmente: la landing carga, los CTA llevan a las páginas intermedias y estas redirigen al destino correcto; botón fijo visible en un viewport móvil; páginas legales accesibles desde el pie |
 | Visual | MCP de Playwright y skills de diseño | Revisión en móvil y escritorio en los pasos de diseño y contenido |
 
@@ -131,7 +148,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 0.4 solo existen `src/app/`, `public/`, `tests/e2e/`, `tests/architecture/` y `.github/workflows/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 1.2 existen `src/app/`, `src/components/atoms/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
@@ -203,6 +220,5 @@ Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota 
 | Tema | Se decide en |
 |---|---|
 | Mecanismo de las páginas de redirección (D-28) | Paso 3.2 |
-| Dirección visual (D-20) | Paso 1.1 |
 
 Ver también `docs/DECISIONS.md`.

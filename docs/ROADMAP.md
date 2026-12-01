@@ -173,7 +173,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-1-visual-direction`. Al terminar esta fase hay un estilo aprobado y sus piezas base.
 
-## [ ] 1.1 · Dirección visual
+## [x] 1.1 · Dirección visual
 
 **Objetivo.** Elegir estilo, paleta y tipografía para un público de empresarios que llega desde el móvil y por recomendación.
 
@@ -186,7 +186,12 @@ Rama: `feature-1-visual-direction`. Al terminar esta fase hay un estilo aprobado
 
 **Depende de.** 0.1.
 
-**Notas:**
+**Notas:** 2026-11-30 · Sin cambio SDD (D-56); se entrega en la rama `feature-1-visual-direction`. **Cerrado.**
+- Archivos: `PRODUCT.md`, `DESIGN.md` y `.impeccable/design.json` (sistema derivado de la referencia), `.impeccable/surfaces/src-app-page-tsx.md` (contrato de dirección) y `docs/design/reference.html` (página completa, textos provisionales). Decisiones D-20, D-55 a D-57 tomadas; D-21 con el estilo decidido y D-58 (monograma «IJ») abierta.
+- Proceso con `impeccable`: entrevista de producto (tuteo, sin activos de marca, evitar aire de agencia, de startup tecnológica, amateur o llamativo; primera creencia: «es una persona de fiar»), sorteo de direcciones y panel de decisión. Alternativas: «La placa de azulejo» (asignada por el sorteo), «La tarjeta de visita» (la favorita de la skill), «El cartel de fiestas» (retador competitivo), cinco retadores descartados y el estándar de la categoría. **Elegida: «La tarjeta de visita» (D-20).**
+- Sin generación de imágenes en el entorno: camino *code-led*; las alternativas se presentaron como bocetos HTML de la primera pantalla en móvil.
+- Revisión final independiente: veredicto `fix` con 5 correcciones (reverso de la tarjeta en el CTA final, relevo del botón fijo con el CTA final, fila «Web» sin acción sustituida por «Compartir esta tarjeta», alineación de la lista de problemas y tamaño de las capturas de proyectos). Tras aplicarlas, `ship` con las 5 resueltas. Detector de la skill sin avisos; primera pantalla comprobada en 390×844 y 1440×900.
+- Pendiente para pasos siguientes: foto real (D-21, paso 2.4), capturas de los tres proyectos (paso 2.3), confirmar el monograma (D-58, paso 1.2) y fuentes con `next/font` en lugar de Google Fonts (paso 1.2).
 
 **Prompt de arranque.**
 
@@ -200,7 +205,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 1.2 · Sistema de diseño base
+## [x] 1.2 · Sistema de diseño base
 
 **Objetivo.** Trasladar la dirección elegida a tokens de Tailwind y componentes base.
 
@@ -213,14 +218,21 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.2, 1.1.
 
-**Notas:**
+**Notas:** 2026-11-30 · Cambio SDD `design-system` implementado en la rama `feature-1-visual-direction` con Strict TDD; verificado con `sdd-verify` (PASS WITH WARNINGS, sin CRITICAL) y archivado. **Cerrado.** D-58 resuelta (monograma «IJ» confirmado) y D-59 a D-65 tomadas.
+- Tokens en `src/app/globals.css` (`@theme`), fuente variable Hanken Grotesk con `next/font/google` y `viewport` en `src/app/layout.tsx`; átomos `Button`, `Link`, `Heading`, `Text`, `Icon` y `Monogram` en `src/components/atoms/`; ayudantes `contrast`, `cx` y `safe-rel` en `src/lib/`.
+- El contraste AA se comprueba en `src/app/design-tokens.test.ts` (14 parejas leídas de `globals.css`); `hygiene.test.ts` vigila que los átomos no usen hex, `outline-none` ni peso 600.
+- Entrega en un único PR con la etiqueta `size:exception` (el usuario lo aprobó): unas 1100 a 1400 líneas entre tests, CSS, átomos y documentación.
+- La comprobación visual con el MCP de Playwright sobre una ruta temporal (no versionada, eliminada antes del commit) está hecha: a 412 px y 1280 px los estilos calculados coinciden con DESIGN.md y el anillo de foco es `focus-on-desk` sobre el escritorio y `green` dentro de `data-surface="card"`.
+- Verificación final (`sdd-verify`, PASS WITH WARNINGS, sin CRITICAL): lint sin avisos, typecheck, 104 tests, build, 4 e2e y ninguna petición a fuentes externas en `out/`; las 14 parejas de contraste AA cumplen.
+- Desviación UA-1.f: Enter se comprueba con el elemento nativo y el foco, sin simular la pulsación (no hay `user-event` como dependencia).
 
 **Prompt de arranque.**
 
 ```text
 /gentle-sdd-new design-system
 Paso 1.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
-Objetivo: tokens de Tailwind y átomos base según la dirección visual del paso 1.1.
+Objetivo: tokens de Tailwind y átomos base según la dirección visual del paso 1.1 (D-20):
+DESIGN.md, .impeccable/design.json y docs/design/reference.html. Resuelve antes D-58 (monograma).
 Pregunta antes de decidir cualquier cosa abierta.
 Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
 ```
@@ -496,4 +508,10 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-11-27 | 0.3 | Las decisiones D-44 a D-47 van en una subsección propia «Integración continua (paso 0.3)» de `docs/DECISIONS.md` en lugar de «Método y stack». El paso no se marca `[x]` hasta una ejecución verde en GitHub | Coherencia con la subsección del paso 0.2; la verificación remota necesita un push que el usuario debe aprobar |
 | 2026-11-30 | 0.4 | `public/_redirects` no se crea y desaparece del mapa de `public/`: la redirección de `www` al raíz es una regla de Cloudflare, no un archivo del repositorio. El paso queda sin marcar hasta verificar el procedimiento manual | `_redirects` no cubre redirecciones entre dominios con garantías (D-50); la verificación remota depende de acciones del usuario en los paneles |
 | 2026-11-30 | 0.4 | El cierre del paso 0.4 se entrega en un PR aparte, pequeño, desde la rama `feature-0-cloudflare-closeout`: `main` estaba vacía y la producción de Cloudflare construye desde `main`, así que el PR #1 de la fase 0 se fusionó antes del traspaso del dominio | El traspaso necesitaba un primer build de producción verde en `main`; el cierre documental solo se puede escribir tras verificar el procedimiento manual |
+| 2026-11-30 | 1.1 | Además de la dirección, el paso entrega `PRODUCT.md`, `DESIGN.md`, `.impeccable/` y una maqueta completa en `docs/design/reference.html`; el prompt de arranque del paso 1.2 apunta a esos archivos | La skill `impeccable` exige `PRODUCT.md` antes de diseñar y `DESIGN.md` al cerrar; el usuario eligió una referencia de página completa (D-56, D-57) |
 | 2026-11-30 | 0.4 | El repositorio pasa a ser PÚBLICO. El usuario aceptó que los commits muestren los metadatos de autor, incluido su correo personal | Los rulesets de GitHub no se aplican en repositorios privados del plan gratuito, y `protect-main` debe estar en vigor (D-54) |
+| 2026-11-30 | 1.2 | Se añade el átomo `Monogram`, que no figuraba en los entregables (botón, enlace, título e icono) | El usuario confirmó el monograma «IJ» (D-58) y la tarjeta de la fase 2 lo necesita; es una pieza tipográfica, no un logo |
+| 2026-11-30 | 1.2 | El peso 600 se elimina del sistema y un test vigila que no se use; los pesos son 400, 500, 700 y 800 | `DESIGN.md` solo contempla esos cuatro y la fuente variable no exige lista de pesos (D-60) |
+| 2026-11-30 | 1.2 | `--green-tint` de la referencia no se declara | `DESIGN.md` es la fuente de verdad y no incluye ese tono (D-65) |
+| 2026-11-30 | 1.2 | Los puntos de ruptura se declaran en `rem` (`47.5rem` y `64rem`) en lugar de `760px` y `1024px`; el aire entre secciones pasa a 128px desde `wide`, no desde `desktop` | Se reinician los puntos de ruptura de Tailwind para no mezclar unidades, y `DESIGN.md` fija los 128px desde 760px (D-59) |
+| 2026-11-30 | 1.2 | El cambio se entrega en un único PR con `size:exception` en lugar de PR encadenados | El usuario lo aprobó: las unidades dependen unas de otras y se revisan mejor juntas (D-62, D-63) |

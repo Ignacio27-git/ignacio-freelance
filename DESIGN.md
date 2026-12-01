@@ -1,0 +1,264 @@
+---
+name: Ignacio Jiménez
+description: Tarjeta de visita sobre un escritorio de pizarra; la recomendación convertida en objeto.
+colors:
+  desk: "#2c3a35"
+  desk-deep: "#222e2a"
+  desk-line: "#43534d"
+  on-desk: "#f2f5f3"
+  on-desk-muted: "#b9c6c0"
+  card: "#fbfbf8"
+  card-line: "#e2e4de"
+  ink: "#151515"
+  ink-muted: "#545e5a"
+  green: "#1f5a46"
+  green-deep: "#174536"
+  on-green: "#ffffff"
+  focus-on-desk: "#8fd1b5"
+typography:
+  display:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "40px"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.025em"
+  display-wide:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "56px"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "32px"
+    fontWeight: 800
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  headline-wide:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "46px"
+    fontWeight: 800
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "26px"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.015em"
+  title-step:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.2
+  lead:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.55
+  body:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.55
+  action:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "20px"
+    fontWeight: 700
+    lineHeight: 1.2
+  label:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0.09em"
+rounded:
+  focus: "6px"
+  button: "10px"
+  card: "14px"
+  full: "50%"
+spacing:
+  gutter: "16px"
+  gutter-wide: "32px"
+  section: "88px"
+  section-wide: "128px"
+  card-pad: "28px 24px 12px"
+  card-pad-wide: "44px 44px 20px"
+components:
+  button-whatsapp:
+    backgroundColor: "{colors.green}"
+    textColor: "{colors.on-green}"
+    typography: "{typography.action}"
+    rounded: "{rounded.button}"
+    padding: "0 20px"
+    height: "60px"
+  button-whatsapp-hover:
+    backgroundColor: "{colors.green-deep}"
+  button-whatsapp-dock:
+    backgroundColor: "{colors.green}"
+    textColor: "{colors.on-green}"
+    rounded: "{rounded.button}"
+    padding: "0 18px"
+    height: "52px"
+  card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-pad}"
+  card-row:
+    textColor: "{colors.ink}"
+    height: "56px"
+    padding: "6px 0"
+  monogram:
+    textColor: "{colors.green}"
+    rounded: "{rounded.full}"
+    size: "46px"
+  dock-card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "10px 10px 10px 16px"
+---
+
+# Design System: Ignacio Jiménez
+
+## Overview
+
+**Creative North Star: "La tarjeta que alguien te pasó"**
+
+El sistema es una tarjeta de visita de cartulina blanca y gruesa apoyada sobre un escritorio de pizarra oscura. La página no imita una agencia ni una plantilla de freelance: es la tarjeta que un conocido entregó («llámale de mi parte»), ampliada para que funcione. La tarjeta es el único objeto con cuerpo propio; todo lo demás es texto compuesto directamente sobre el escritorio, separado por filetes finos y no por cajas.
+
+La densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra sobre cartulina, texto claro sobre pizarra, y un único verde profundo reservado para la acción de contacto. El movimiento se limita a un gesto: el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.
+
+**Key Characteristics:**
+- Dos materiales: cartulina (`card`) y escritorio (`desk`); nada intermedio.
+- Un solo acento, el verde, y solo para contactar.
+- Una familia tipográfica (Hanken Grotesk) con saltos de peso 400 / 500 / 700 / 800.
+- Filetes de 1px y 2px en lugar de cajas y tarjetas de servicio.
+- Esquinas redondeadas de cartulina y sombra blanda y desplazada, la de un objeto apoyado.
+
+## Colors
+
+Paleta de dos materiales casi neutros, un verde frío y profundo, y nada más.
+
+### Primary
+- **Verde de contacto** (`green`): fondo del botón de WhatsApp, borde y letras del monograma y color de selección de texto. Es el único color con croma real de la página.
+- **Verde de contacto, presionado** (`green-deep`): estado hover del botón de WhatsApp.
+- **Blanco sobre verde** (`on-green`): texto e icono del botón de WhatsApp.
+
+### Neutral
+- **Pizarra de escritorio** (`desk`): fondo de la página y `theme-color` del navegador.
+- **Pizarra en sombra** (`desk-deep`): pista de la barra de desplazamiento y huecos de imagen sobre el escritorio.
+- **Filete de pizarra** (`desk-line`): filetes de 1px entre filas de listas, pie y separadores sobre el escritorio.
+- **Tiza** (`on-desk`): texto principal sobre el escritorio y filetes de 2px que encabezan servicios y pasos.
+- **Tiza apagada** (`on-desk-muted`): entradillas, descripciones, numerales de pasos y el texto de presentación sobre el escritorio.
+- **Cartulina** (`card`): superficie de la tarjeta, su reverso (CTA final) y la barra fija.
+- **Filete de cartulina** (`card-line`): filetes de 1px dentro de la tarjeta (bajo el oficio, entre filas).
+- **Tinta** (`ink`): texto principal sobre la cartulina.
+- **Tinta apagada** (`ink-muted`): oficio, etiquetas de fila y textos secundarios sobre la cartulina.
+- **Verde de foco** (`focus-on-desk`): anillo de foco de 3px sobre el escritorio. Dentro de la cartulina el anillo pasa a `green`.
+
+### Named Rules
+**La regla del verde que llama.** El verde solo aparece en la acción de contacto y en la marca de la tarjeta (monograma). Ningún titular, enlace, icono decorativo ni fondo de sección lo usa.
+
+**La regla de los dos materiales.** Cada elemento vive en la cartulina o en el escritorio y toma su pareja de colores (`ink`/`ink-muted`/`card-line` o `on-desk`/`on-desk-muted`/`desk-line`). No se mezclan pares entre materiales.
+
+## Typography
+
+**Display Font:** Hanken Grotesk (con system-ui, sans-serif)
+**Body Font:** Hanken Grotesk (con system-ui, sans-serif)
+
+**Character:** Una sola grotesca humanista, cercana y legible, que jerarquiza por peso y tamaño y no por cambio de familia. El 800 con tracking negativo da la voz del nombre y los titulares; el 400 a 18px sostiene la lectura.
+
+### Hierarchy
+- **Display** (800, 40px móvil / 56px desde 760px, interlineado 1, tracking -0.025em): solo el nombre en la tarjeta.
+- **Headline** (800, 32px / 46px, interlineado 1.08, tracking -0.02em, `text-wrap: balance`, máximo 20ch): titulares de sección sobre el escritorio y del reverso.
+- **Title** (800, 26px, interlineado 1.15, tracking -0.015em): nombres de servicio y de proyecto.
+- **Title step** (700, 22px, interlineado 1.2): títulos de los pasos del proceso.
+- **Lead** (400, 19px / 21px, 1.55, máximo 46ch): entradilla bajo el titular; también filas de listas y el problema de cada proyecto (19px).
+- **Body** (400, 18px, 1.55, entre 34ch y 52ch según bloque): texto corrido.
+- **Action** (700, 20px; 18px en la barra fija): etiqueta del botón de WhatsApp.
+- **Label** (700, 13px, tracking 0.09em, mayúsculas): solo las etiquetas de campo de las filas de la tarjeta («Teléfono», «Pásala»).
+- Notas secundarias: oficio en la tarjeta (19px / 22px, `ink-muted`), frase de entrada sobre el escritorio (16px / 18px, `on-desk-muted`), pie (15px).
+- Numerales de paso: 800, 40px, `on-desk-muted`, cifras tabulares.
+
+### Named Rules
+**La regla de una sola familia.** Todo el sistema usa Hanken Grotesk. La jerarquía se construye con los pesos 400, 500, 700 y 800; no se añade una segunda familia para titulares.
+
+**La regla de la etiqueta de campo.** Las mayúsculas espaciadas existen solo como etiqueta de campo dentro de una fila de la tarjeta, como en una tarjeta de visita impresa. Nunca encabezan una sección ni flotan sobre un titular.
+
+## Layout
+
+Columna única centrada con `max-width: 1040px` y margen lateral (`gutter`) de 16px en móvil y 32px desde 760px. Las secciones del escritorio se separan con 88px de aire en móvil y 128px desde 760px; no hay fondos alternos ni bandas.
+
+- **Tarjeta (hero):** en móvil ocupa todo el ancho tras una línea de texto sobre el escritorio y deja el botón de WhatsApp dentro del primer viewport. Desde 760px se centra en una columna de hasta 560px con 72px de margen superior.
+- **Listas regladas:** problemas, ejemplos y datos se componen como filas separadas por filetes de 1px; desde 760px la lista de tareas pasa a dos columnas con 48px de separación.
+- **Servicios:** dos columnas desde 760px (64px de separación), cada una encabezada por un filete de 2px en `on-desk`.
+- **Pasos:** filas con numeral a la izquierda en móvil; tres columnas desde 760px, cada una con filete superior de 2px.
+- **Proyectos:** imagen y texto apilados en móvil; desde 760px, rejilla 1.1fr / 1fr que alterna el lado de la imagen.
+- **Sobre mí:** retrato y texto apilados; desde 760px, columna fija de 340px y texto.
+- **Barra fija:** solo por debajo de 1024px; el `body` reserva `96px + safe-area-inset-bottom` abajo para que no tape el pie.
+- Objetivos táctiles de 44px mínimo en enlaces y botones secundarios; 60px en el botón principal.
+
+## Elevation & Depth
+
+La profundidad es física y escasa: solo los objetos de cartulina (tarjeta, reverso, barra fija) y el retrato proyectan sombra, la de algo apoyado sobre la mesa con luz cenital. Todo lo que es texto sobre el escritorio es plano.
+
+### Shadow Vocabulary
+- **Sombra de escritorio** (`box-shadow: 0 2px 4px rgba(0,0,0,.18), 0 18px 40px rgba(0,0,0,.32)`): tarjeta, reverso y retrato.
+- **Sombra de borde que sube** (`box-shadow: 0 -2px 4px rgba(0,0,0,.12), 0 -12px 32px rgba(0,0,0,.28)`): la barra fija, proyectando hacia arriba.
+
+### Named Rules
+**La regla del objeto apoyado.** Solo la cartulina tiene sombra, y siempre blanda y difusa. Las secciones del escritorio no llevan sombras, cajas ni fondos elevados.
+
+## Shapes
+
+Esquinas de cartulina troquelada: 14px en tarjeta, reverso, barra fija, retrato y huecos de imagen; 10px en el botón de WhatsApp; 6px en el anillo de foco; círculo completo en el monograma (borde de 2px). Los separadores son filetes de 1px (filas, listas, pie) y de 2px (cabecera de servicio y de paso). Los iconos son trazos SVG de 22px, grosor 1.8, terminaciones redondeadas, en `currentColor`.
+
+## Components
+
+### Buttons
+Botón de WhatsApp: firme, ancho, inequívoco.
+- **Shape:** esquinas suaves (10px).
+- **Primary:** fondo `green`, texto `on-green` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
+- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985; transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
+- **Dock:** misma pieza a 52px de alto, 18px de texto y etiqueta corta («WhatsApp»).
+- **Acción secundaria:** la llamada y el compartir son enlaces o botones de texto en 700 con icono de trazo y subrayado al pasar el cursor; nunca un segundo botón relleno.
+
+### Cards / Containers
+- **Corner Style:** 14px.
+- **Background:** `card`, texto `ink`.
+- **Shadow Strategy:** sombra de escritorio (ver Elevation & Depth).
+- **Border:** ninguno; los filetes internos van en `card-line`.
+- **Internal Padding:** 28px 24px 12px en móvil; 44px 44px 20px desde 760px (reverso: 28px 24px 24px y 44px 44px 36px).
+- **Estructura:** monograma, nombre (Display), oficio, filete, botón de WhatsApp, filas de campo.
+- La tarjeta es un objeto único con versiones fijas (anverso, reverso, borde-barra); no se usa como contenedor genérico de servicios o proyectos.
+
+### Card rows
+- Fila de 56px mínimo con etiqueta de campo (Label, `ink-muted`) a la izquierda y acción en 700 a la derecha, separadas por filetes `card-line`; la última fila sin filete.
+
+### Navigation
+- No hay menú. El pie lleva los enlaces legales en `on-desk-muted` a 15px con 44px de alto táctil, sobre un filete superior `desk-line`.
+
+### Monogram
+- Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
+
+### Dock (componente firma)
+El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con `translateY(calc(100% + 24px))` → `0` en 0.6s con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido. Mientras está oculto, su enlace sale del orden de tabulación. Solo por debajo de 1024px.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** reservar `green` para la acción de contacto y el monograma.
+- **Do** componer el contenido de sección como texto directo sobre el escritorio, separado por filetes de 1px `desk-line` y cabeceras de 2px `on-desk`.
+- **Do** mantener cada elemento en un solo material con su par de colores (cartulina: `ink`/`ink-muted`; escritorio: `on-desk`/`on-desk-muted`).
+- **Do** usar un único gesto de movimiento, la subida con `cubic-bezier(.16, 1, .3, 1)`, y anularlo con `prefers-reduced-motion`.
+- **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
+- **Do** usar iconos SVG de trazo (22px, 1.8) en `currentColor`.
+
+### Don't:
+- **Don't** convertir servicios, pasos o proyectos en una fila de tarjetas iguales; la cartulina es solo la tarjeta de visita y sus versiones.
+- **Don't** añadir un segundo color de acento ni teñir titulares o fondos de sección.
+- **Don't** usar mayúsculas espaciadas como antetítulo o rótulo de sección; solo como etiqueta de campo de una fila de la tarjeta.
+- **Don't** usar sombras duras o desplazadas sin desenfoque, ni sombras en elementos del escritorio.
+- **Don't** introducir una segunda familia tipográfica.
