@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
+import { problem } from "@/content/problem";
+import { services } from "@/content/services";
 
 describe("Home page", () => {
   it("HS-2.a renders a single level-1 heading with the owner name", () => {
@@ -9,7 +11,34 @@ describe("Home page", () => {
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent("Ignacio Jiménez");
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+  });
+
+  it("HP-2.a has the heading outline h1, h2, h2, h3, h3 in document order", () => {
+    render(<Home />);
+
+    const headings = screen.getAllByRole("heading");
+    expect(
+      headings.map((h) => [Number(h.tagName.slice(1)), h.textContent]),
+    ).toEqual([
+      [1, "Ignacio Jiménez"],
+      [2, problem.title],
+      [2, services.title],
+      [3, services.items[0].title],
+      [3, services.items[1].title],
+    ]);
+    for (const h of headings) expect(h.querySelector("svg")).toBeNull();
+  });
+
+  it("HP-1.a orders hero, problem, services and dock inside main", () => {
+    render(<Home />);
+
+    const main = screen.getByRole("main");
+    expect([...main.children]).toEqual([
+      screen.getByRole("heading", { level: 1 }).closest("header"),
+      screen.getByRole("region", { name: problem.title }),
+      screen.getByRole("region", { name: services.title }),
+      screen.getByTestId("whatsapp-dock"),
+    ]);
   });
 
   it("composes the hero and the dock, with the dock last in main", () => {
@@ -37,5 +66,17 @@ describe("Home page", () => {
       a.getAttribute("href"),
     );
     expect(hrefs.sort()).toEqual(["/llamar", "/whatsapp", "/whatsapp"]);
+  });
+
+  it("HP-3 adds no link, button, form, input or iframe in the new sections", () => {
+    const { container } = render(<Home />);
+    expect(
+      container.querySelectorAll("button, form, input, iframe"),
+    ).toHaveLength(0);
+    for (const name of [problem.title, services.title]) {
+      const region = screen.getByRole("region", { name });
+      expect(region.querySelectorAll("a")).toHaveLength(0);
+    }
+    expect(container.querySelectorAll("a")).toHaveLength(3);
   });
 });

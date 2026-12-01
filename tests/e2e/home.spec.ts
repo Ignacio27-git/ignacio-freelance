@@ -59,6 +59,118 @@ test.describe("home page", () => {
   });
 });
 
+const PROBLEM_TITLE =
+  "¿Cuántas horas se te van en tareas que se repiten cada semana?";
+const SERVICES_TITLE = "En qué te ayudo";
+const SERVICE_TITLES = ["Webs para tu negocio", "Automatizaciones a medida"];
+const PROBLEM_ITEMS = 'section[aria-labelledby="problem-title"] li';
+const SERVICE_H3 = 'section[aria-labelledby="services-title"] h3';
+const SERVICE_EXAMPLES = 'section[aria-labelledby="services-title"] li';
+
+type Rect = { left: number; top: number; bottom: number };
+
+/** Left, top and bottom of every element matching `selector`. */
+async function rectsOf(page: Page, selector: string): Promise<Rect[]> {
+  return page.locator(selector).evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+    }),
+  );
+}
+
+const distinct = (values: number[]) => [...new Set(values.map(Math.round))];
+
+async function expectNoHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test.describe("problem and services", () => {
+  test("HP-6.a ships the outline, six tasks and two services with three examples", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const outline = await page
+      .getByRole("heading")
+      .evaluateAll((els) => els.map((el) => [el.tagName, el.textContent]));
+    expect(outline).toEqual([
+      ["H1", "Ignacio Jiménez"],
+      ["H2", PROBLEM_TITLE],
+      ["H2", SERVICES_TITLE],
+      ["H3", SERVICE_TITLES[0]],
+      ["H3", SERVICE_TITLES[1]],
+    ]);
+    await expect(page.locator(PROBLEM_ITEMS)).toHaveCount(6);
+    await expect(page.locator(SERVICE_EXAMPLES)).toHaveCount(6);
+    const hrefs = await page
+      .locator("a[href]")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(hrefs.sort()).toEqual(["/llamar", "/whatsapp", "/whatsapp"]);
+  });
+
+  test("HP-5.b the built html contains the new headings", () => {
+    const html = builtHtml();
+    for (const text of [PROBLEM_TITLE, SERVICES_TITLE, ...SERVICE_TITLES]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  test("PS-3 lists the tasks in one column below 760px and in two from 760px", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    for (const width of [390, 759]) {
+      await page.setViewportSize({ width, height: 900 });
+      const items = await rectsOf(page, PROBLEM_ITEMS);
+      expect(items).toHaveLength(6);
+      expect(distinct(items.map((r) => r.left))).toHaveLength(1);
+      const tops = items.map((r) => r.top);
+      expect(tops).toEqual([...tops].sort((a, b) => a - b));
+      expect(new Set(tops).size).toBe(6);
+      await expectNoHorizontalScroll(page);
+    }
+    for (const width of [760, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const items = await rectsOf(page, PROBLEM_ITEMS);
+      expect(items).toHaveLength(6);
+      expect(distinct(items.map((r) => r.left))).toHaveLength(2);
+      await expectNoHorizontalScroll(page);
+    }
+  });
+
+  test("SS-4 stacks the services on mobile and sets them side by side from 760px", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page.setViewportSize({ width: 390, height: 900 });
+    const headings = await rectsOf(page, SERVICE_H3);
+    const examples = await rectsOf(page, SERVICE_EXAMPLES);
+    expect(headings).toHaveLength(2);
+    expect(examples).toHaveLength(6);
+    const [first, second] = headings as [Rect, Rect];
+    const firstLastExample = examples[2] as Rect;
+    expect(second.top).toBeGreaterThan(firstLastExample.bottom);
+    expect(first.left).toBeCloseTo(second.left, 0);
+    await expectNoHorizontalScroll(page);
+
+    for (const width of [760, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const pair = await rectsOf(page, SERVICE_H3);
+      expect(pair).toHaveLength(2);
+      const [a, b] = pair as [Rect, Rect];
+      expect(Math.abs(a.top - b.top)).toBeLessThanOrEqual(1);
+      expect(b.left).toBeGreaterThan(a.left);
+      await expectNoHorizontalScroll(page);
+    }
+  });
+});
+
 test.describe("mobile dock", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024);
 
