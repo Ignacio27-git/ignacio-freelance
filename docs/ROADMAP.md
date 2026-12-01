@@ -280,7 +280,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.2 · Problema y servicios
+## [~] 2.2 · Problema y servicios
 
 **Objetivo.** Explicar el problema del visitante y los dos servicios con ejemplos concretos.
 
@@ -292,7 +292,14 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `problem-services` aplicado con Strict TDD en la rama `feature-2-landing-content`; pendiente de `sdd-verify`, revisión y archivo. D-74 a D-80 tomadas (Q1 a Q10 y OD-1 a OD-5).
+- Construido: `src/content/problem.ts` y `services.ts` (textos aprobados al pie de la letra), `src/components/sections/Problem.tsx` y `Services.tsx`, los iconos `browser` y `loop` en `Icon.tsx` (dibujados para el proyecto, sin Lucide ni dependencia nueva) y `page.tsx` con el orden Hero, Problem, Services, botón fijo.
+- Tests nuevos: contenido, átomo `Icon`, secciones, higiene de `sections/` ampliada a los dos módulos de contenido, composición de la página (esquema de títulos h1, h2, h2, h3, h3 y orden de `<main>`) y E2E de una columna por debajo de 760 px y dos desde 760 px, servicios apilados en móvil y sin desbordamiento horizontal.
+- Evidencia rojo → verde: contenido y secciones fallaron por módulo inexistente; `Icon`, página y E2E fallaron contra el código anterior (8 fallos E2E nuevos con la página sin componer, 14 existentes en verde) y pasaron tras implementar.
+- Comprobación visual (biblioteca de Playwright sobre `out/` en el puerto 4173, 390 y 1280 px): el icono del navegador se lee como ventana con barra y dos puntos, distinto del globo; el del bucle se lee como dos flechas circulares. A 22 px ambos son legibles, así que no hizo falta tocar la geometría. Sin aspecto de tarjeta, regla de 2 px sobre icono y título, corte a dos columnas en 760 px, sin desbordamiento. Es una comprobación manual no reproducible en CI; las herramientas MCP de Playwright no estaban disponibles en la sesión de apply.
+- Lint sin avisos, typecheck, 26 archivos y 191 tests unitarios y E2E en verde (resultado exacto en el informe de apply).
+- Pendiente: los requisitos HP-* de la composición de la página no tienen especificación principal propia, así que al archivar hay que crear o fusionar una capacidad `home-page`.
+- Desviaciones registradas abajo: iconos frente a «filetes, no cajas», nombres de archivo y orden de los `href` en el test de la página.
 
 **Prompt de arranque.**
 
@@ -531,3 +538,7 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.1 | Se añade la dependencia de desarrollo `@testing-library/user-event` 14.6.7, que el paso 1.2 no tenía | Comprobar el orden de Tab del Hero (D-71) |
 | 2026-12-01 | 2.1 | El `padding-bottom` del `body`, aplazado en D-65, se introduce aquí, y el test DT-7.a acota la prohibición de `padding-bottom` a ese bloque | Lo necesita el botón fijo (D-73) |
 | 2026-12-01 | 2.1 | El número es provisional (`+34 600 000 000`, `isPlaceholder: true`) hasta que el usuario facilite el real | Permite construir y probar el paso; sustituirlo antes de 3.3 (D-22) |
+| 2026-12-01 | 2.2 | Cada servicio lleva un icono decorativo (navegador y bucle), lo que se aparta de «filetes, no cajas» de la referencia | Decisión del usuario (Q6); los iconos van dibujados para el proyecto y sin título (D-77) |
+| 2026-12-01 | 2.2 | Los archivos se llaman `Problem.tsx` y `Services.tsx`, no `ProblemSection.tsx` y `ServicesSection.tsx` como decían la propuesta y la especificación | Coincide con el mapa de `ARCHITECTURE.md` y con `Hero.tsx` (D-80) |
+| 2026-12-01 | 2.2 | El test de la página mantiene la comprobación ordenada de los `href` (`/llamar`, `/whatsapp`, `/whatsapp`) del paso 2.1 en lugar de exigir el orden del DOM que citaba HP-3.a | El test existente ya ordena la lista; el conjunto de enlaces no cambia |
+| 2026-12-01 | 2.2 | Los requisitos HP-* (composición de la página) no tienen especificación principal propia | Hay que crear o fusionar una capacidad `home-page` al archivar el cambio |

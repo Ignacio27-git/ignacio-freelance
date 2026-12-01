@@ -58,6 +58,13 @@ Una sola página (D-17), en este orden:
 
 En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por debajo de 1024 px y solo el botón (D-20 enmendada). Sin formulario ni calendario (D-11).
 
+### Problema y servicios (paso 2.2)
+
+- `src/app/page.tsx` compone `Hero`, `Problem`, `Services` y `WhatsAppDock`, en ese orden; el botón fijo sigue siendo el último hijo de `<main>`. El esquema de títulos es h1, h2, h2, h3, h3.
+- Los textos salen de `src/content/problem.ts` y `services.ts`; cada ejemplo es `{ label, text }` y el componente pinta la etiqueta en `strong`. Cada sección es un `<section>` con `aria-labelledby` (ids `problem-title` y `services-title`, sin anclas públicas). Sin enlaces ni CTA nuevos.
+- La lista del problema y los servicios pasan de una a dos columnas en `wide` (760 px). Sin tarjetas: filetes y una regla de 2 px.
+- `Icon` tiene cinco nombres (`chat`, `phone`, `globe`, `browser`, `loop`); `browser` y `loop` son decorativos y se usan fuera del `h3` (D-77, D-80).
+
 ### Hero y botón fijo (paso 2.1)
 
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
@@ -119,8 +126,8 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA, tarjeta de servicio, tarjeta de proyecto, paso del proceso |
-| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (paso 2.1) |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existe `hero.ts` (paso 2.1) |
+| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 y 2.2) |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existe `contact.ts` (paso 2.1) |
 | `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) y enlaces `wa.me` y `tel:` (`contact-links.ts`) |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages |
@@ -157,7 +164,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 2.1 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 2.2 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
