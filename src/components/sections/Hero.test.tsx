@@ -1,0 +1,112 @@
+import { readFileSync } from "node:fs";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { Hero } from "@/components/sections/Hero";
+import { contact } from "@/config/contact";
+import { hero } from "@/content/hero";
+
+const CARD = '[data-surface="card"]';
+
+function card(container: HTMLElement): HTMLElement {
+  const el = container.querySelector<HTMLElement>(CARD);
+  if (!el) throw new Error("card not found");
+  return el;
+}
+
+describe("Hero", () => {
+  it("HS-1.a renders each copy string exactly once", () => {
+    const { container } = render(<Hero />);
+    const text = container.textContent ?? "";
+    for (const value of Object.values(hero)) {
+      expect(text.split(value).length - 1, value).toBe(1);
+    }
+  });
+
+  it("HS-1.b does not hard-code the copy in the component", () => {
+    const source = readFileSync("src/components/sections/Hero.tsx", "utf8");
+    for (const value of Object.values(hero)) {
+      expect(source, value).not.toContain(value);
+    }
+  });
+
+  it("HS-2.a renders a single h1 with the name", () => {
+    render(<Hero />);
+    const h1 = screen.getAllByRole("heading", { level: 1 });
+    expect(h1).toHaveLength(1);
+    expect(h1[0]).toHaveAccessibleName("Ignacio Jiménez");
+  });
+
+  it("HS-2.b the card carries data-surface and a decorative monogram", () => {
+    const { container } = render(<Hero />);
+    const el = card(container);
+    expect(el).toHaveAttribute("data-surface", "card");
+    expect(within(el).getByText("IJ")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("HS-2.c has no share button, privacy line or pass-it-on row", () => {
+    const { container } = render(<Hero />);
+    expect(container.textContent).not.toMatch(/Compartir|privacidad|Pásala/i);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("HS-2.d the note is outside the card and precedes it", () => {
+    const { container } = render(<Hero />);
+    const note = screen.getByText(hero.note);
+    const el = card(container);
+    expect(el).not.toContainElement(note);
+    expect(
+      note.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("HS-3.a the WhatsApp CTA points to /whatsapp in a new tab keeping the referrer", () => {
+    const { container } = render(<Hero />);
+    const cta = within(card(container)).getByRole("link", {
+      name: hero.whatsappCta,
+    });
+    expect(cta).toHaveAttribute("href", contact.routes.whatsapp);
+    expect(cta).toHaveAttribute("target", "_blank");
+    expect(cta.getAttribute("rel")).toBe("noopener");
+    expect(cta.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("HS-4.a shows the number as plain text, not inside a link", () => {
+    render(<Hero />);
+    const number = screen.getByText(contact.phone.display);
+    expect(number.closest("a")).toBeNull();
+  });
+
+  it("HS-4.b the call link goes to /llamar in the same tab", () => {
+    render(<Hero />);
+    const call = screen.getByRole("link", { name: hero.callLink });
+    expect(call).toHaveAttribute("href", contact.routes.call);
+    expect(call).not.toHaveAttribute("target");
+  });
+
+  it("HS-4.c never links to a raw wa.me or tel: URL", () => {
+    const { container } = render(<Hero />);
+    for (const a of container.querySelectorAll("a")) {
+      expect(a.getAttribute("href")).not.toMatch(/wa\.me|^tel:/);
+    }
+  });
+
+  it("HS-6.a tabs to the WhatsApp CTA first and then to the call link", async () => {
+    const user = userEvent.setup();
+    render(<Hero />);
+    await user.tab();
+    expect(screen.getByRole("link", { name: hero.whatsappCta })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("link", { name: hero.callLink })).toHaveFocus();
+  });
+
+  it("HS-6.b keeps both hit areas at 44px or more", () => {
+    render(<Hero />);
+    expect(
+      screen.getByRole("link", { name: hero.whatsappCta }),
+    ).toHaveClass("min-h-15");
+    expect(screen.getByRole("link", { name: hero.callLink })).toHaveClass(
+      "min-h-11",
+    );
+  });
+});
