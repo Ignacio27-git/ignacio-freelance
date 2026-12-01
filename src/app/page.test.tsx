@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
+import { about } from "@/content/about";
+import { finalCta } from "@/content/final-cta";
 import { problem } from "@/content/problem";
 import { howIWork } from "@/content/process";
 import { projects } from "@/content/projects";
@@ -15,7 +17,7 @@ describe("Home page", () => {
     expect(headings[0]).toHaveTextContent("Ignacio Jiménez");
   });
 
-  it("HP-2.a has the heading outline h1, h2, h2, h3, h3, h2, 3 x h3, h2, 2 x h3 in document order", () => {
+  it("HP-2.a has the 14-heading outline, ending with the about and final CTA h2, in document order", () => {
     render(<Home />);
 
     const headings = screen.getAllByRole("heading");
@@ -31,11 +33,16 @@ describe("Home page", () => {
       ...howIWork.steps.map((s) => [3, s.title]),
       [2, projects.title],
       ...projects.items.map((i) => [3, i.name]),
+      [2, about.title],
+      [2, finalCta.title],
+    ]);
+    expect(headings.map((h) => Number(h.tagName.slice(1)))).toEqual([
+      1, 2, 2, 3, 3, 2, 3, 3, 3, 2, 3, 3, 2, 2,
     ]);
     for (const h of headings) expect(h.querySelector("svg")).toBeNull();
   });
 
-  it("HP-1.a orders hero, problem, services, process, projects and dock inside main", () => {
+  it("HP-1.a orders hero, problem, services, process, projects, about, final CTA and dock inside main", () => {
     render(<Home />);
 
     const main = screen.getByRole("main");
@@ -45,7 +52,25 @@ describe("Home page", () => {
       screen.getByRole("region", { name: services.title }),
       screen.getByRole("region", { name: howIWork.title }),
       screen.getByRole("region", { name: projects.title }),
+      screen.getByRole("region", { name: about.title }),
+      screen.getByRole("region", { name: finalCta.title }),
       screen.getByTestId("whatsapp-dock"),
+    ]);
+    expect(main.children).toHaveLength(8);
+    expect(main.querySelector("footer")).toBeNull();
+  });
+
+  it("HP-2.c names six regions by their h2", () => {
+    render(<Home />);
+    expect(
+      screen.getAllByRole("region").map((r) => r.getAttribute("aria-labelledby")),
+    ).toEqual([
+      "problem-title",
+      "services-title",
+      "process-title",
+      "projects-title",
+      "about-title",
+      "final-cta-title",
     ]);
   });
 
@@ -56,7 +81,7 @@ describe("Home page", () => {
     expect(main.lastElementChild).toBe(screen.getByTestId("whatsapp-dock"));
     expect(
       screen.getAllByRole("link", { name: "Escríbeme por WhatsApp" }),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(screen.getByRole("link", { name: "Llamar ahora" })).toBeVisible();
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
   });
@@ -74,9 +99,13 @@ describe("Home page", () => {
     }
   });
 
-  it("HP-4.c shows one image per project", () => {
+  it("HP-4.c shows one image per project plus the portrait", () => {
     render(<Home />);
-    expect(screen.getAllByRole("img")).toHaveLength(projects.items.length);
+    expect(screen.getAllByRole("img")).toHaveLength(projects.items.length + 1);
+    expect(screen.getByRole("img", { name: about.portraitAlt })).toHaveAttribute(
+      "src",
+      "/about/ignacio.webp",
+    );
   });
 
   it("HS-4.c links only to internal contact routes", () => {
@@ -84,7 +113,22 @@ describe("Home page", () => {
     const hrefs = [...container.querySelectorAll("a")].map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs.sort()).toEqual(["/llamar", "/whatsapp", "/whatsapp"]);
+    expect(hrefs.sort()).toEqual([
+      "/llamar",
+      "/llamar",
+      "/whatsapp",
+      "/whatsapp",
+      "/whatsapp",
+    ]);
+    // D-67: every WhatsApp link opens a new tab keeping the referrer; calls stay in-tab.
+    for (const a of container.querySelectorAll('a[href="/whatsapp"]')) {
+      expect(a).toHaveAttribute("target", "_blank");
+      expect(a.getAttribute("rel")).toContain("noopener");
+      expect(a.getAttribute("rel")).not.toContain("noreferrer");
+    }
+    for (const a of container.querySelectorAll('a[href="/llamar"]')) {
+      expect(a).not.toHaveAttribute("target");
+    }
   });
 
   it("HP-3 adds no link, button, form, input or iframe in the new sections", () => {
@@ -97,10 +141,11 @@ describe("Home page", () => {
       services.title,
       howIWork.title,
       projects.title,
+      about.title,
     ]) {
       const region = screen.getByRole("region", { name });
       expect(region.querySelectorAll("a")).toHaveLength(0);
     }
-    expect(container.querySelectorAll("a")).toHaveLength(3);
+    expect(container.querySelectorAll("a")).toHaveLength(5);
   });
 });

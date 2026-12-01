@@ -73,6 +73,30 @@ const PROJECTS_TITLE = "Problemas que ya he resuelto";
 const PROJECT_INTRO = "Proyectos propios, hechos para resolver problemas reales.";
 const PROJECT_NAMES = ["buscahogar", "ignacioymaria"];
 const PROJECT_IDS = ["buscahogar", "ignacioymaria"];
+const ABOUT_TITLE = "Soy Ignacio";
+const ABOUT_PARAGRAPHS = [
+  "Llevo cuatro años en IC Grupo construyendo software para empresas: paneles de gestión, herramientas internas y webs que usan cada día personas que no son técnicas.",
+  "Ahora pongo esa experiencia al servicio de negocios como el tuyo, con trato directo: me escribes por WhatsApp y hablas siempre conmigo.",
+];
+const ABOUT_FACTS = [
+  "Paneles para gestionar el día a día sin pelearse con hojas de cálculo",
+  "Automatizaciones que quitan tareas repetitivas",
+  "Webs y recursos interactivos para formación online",
+];
+const FINAL_TITLE = "Cuéntame tu caso";
+const FINAL_TEXT =
+  "Escríbeme y te digo cómo lo resolvería. La primera consulta es sin compromiso.";
+const FINAL_TRADE = "Webs y automatizaciones";
+const CALL_LINK = "o llámame";
+const COPYRIGHT = "© Ignacio Jiménez";
+const LEGAL_LINKS = ["Aviso legal", "Política de privacidad"];
+const ABOUT = 'section[aria-labelledby="about-title"]';
+const ABOUT_IMG = `${ABOUT} img`;
+const ABOUT_H2 = `${ABOUT} h2`;
+const ABOUT_FACT_ITEMS = `${ABOUT} li`;
+const FINAL = 'section[aria-labelledby="final-cta-title"]';
+const FINAL_CALL = `${FINAL} a[href="/llamar"]`;
+const FOOTER = "body > footer";
 const STEPS = 'section[aria-labelledby="process-title"] li';
 const PROJECT_ARTICLES = 'section[aria-labelledby="projects-title"] article';
 const PROJECT_IMGS = 'section[aria-labelledby="projects-title"] img';
@@ -121,13 +145,24 @@ test.describe("problem and services", () => {
       ...STEP_TITLES.map((t) => ["H3", t]),
       ["H2", PROJECTS_TITLE],
       ...PROJECT_NAMES.map((n) => ["H3", n]),
+      ["H2", ABOUT_TITLE],
+      ["H2", FINAL_TITLE],
     ]);
     await expect(page.locator(PROBLEM_ITEMS)).toHaveCount(6);
     await expect(page.locator(SERVICE_EXAMPLES)).toHaveCount(6);
     const hrefs = await page
       .locator("a[href]")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
-    expect(hrefs.sort()).toEqual(["/llamar", "/whatsapp", "/whatsapp"]);
+    // HP-3.c: the footer adds the two legal links to the five page links.
+    expect(hrefs.sort()).toEqual([
+      "/aviso-legal",
+      "/llamar",
+      "/llamar",
+      "/politica-privacidad",
+      "/whatsapp",
+      "/whatsapp",
+      "/whatsapp",
+    ]);
   });
 
   test("HP-5.b the built html contains the new headings", () => {
@@ -144,6 +179,29 @@ test.describe("problem and services", () => {
     ]) {
       expect(html).toContain(text);
     }
+  });
+
+  test("HP-5.b the built html contains the about, final CTA and footer copy", () => {
+    const html = builtHtml();
+    for (const text of [
+      ABOUT_TITLE,
+      ...ABOUT_PARAGRAPHS,
+      ...ABOUT_FACTS,
+      FINAL_TITLE,
+      FINAL_TEXT,
+      FINAL_TRADE,
+      CTA,
+      CALL_LINK,
+      COPYRIGHT,
+      ...LEGAL_LINKS,
+    ]) {
+      expect(html).toContain(text);
+    }
+    expect(html.match(/<img[^>]*\/about\/ignacio\.webp/g) ?? []).toHaveLength(1);
+    expect(html).toMatch(/<img[^>]*alt="Ignacio Jiménez"/);
+    expect(html.match(/<footer/g) ?? []).toHaveLength(1);
+    expect(existsSync("out/about/ignacio.webp")).toBe(true);
+    expect(html).not.toMatch(/captura pendiente|placeholder/i);
   });
 
   test("PS-3 lists the tasks in one column below 760px and in two from 760px", async ({
@@ -293,6 +351,112 @@ test.describe("process and projects", () => {
   });
 });
 
+test.describe("about, final CTA and footer", () => {
+  test("AB-4.d loads the portrait lazily at 4:5 without shifting the layout", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const section = page.locator(ABOUT);
+    const before = (await section.boundingBox())!.height;
+    const img = page.locator(ABOUT_IMG);
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveAttribute("loading", "lazy");
+    await expect(img).toHaveAttribute("alt", "Ignacio Jiménez");
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth))
+      .toBe(800);
+    expect(await img.evaluate((el: HTMLImageElement) => el.naturalHeight)).toBe(1000);
+    const box = (await img.boundingBox())!;
+    expect(Math.abs(box.width / box.height - 4 / 5)).toBeLessThan((4 / 5) * 0.01);
+    const after = (await section.boundingBox())!.height;
+    expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
+    await expect(page.locator(ABOUT_FACT_ITEMS)).toHaveText(ABOUT_FACTS);
+    await expect(page.locator(`${ABOUT} a`)).toHaveCount(0);
+  });
+
+  test("AB-5 stacks the portrait over the text below 760px and sets them side by side from 760px", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    for (const width of [390, 759]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [img] = await rectsOf(page, ABOUT_IMG);
+      const [title] = await rectsOf(page, ABOUT_H2);
+      expect(img!.bottom).toBeLessThanOrEqual(title!.top);
+      expect(Math.round(img!.left)).toBe(Math.round(title!.left));
+      await expectNoHorizontalScroll(page);
+    }
+    for (const width of [760, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [img] = await rectsOf(page, ABOUT_IMG);
+      const [title] = await rectsOf(page, ABOUT_H2);
+      expect(img!.left).toBeLessThan(title!.left);
+      expect(img!.top).toBeLessThanOrEqual(title!.top + 1);
+      expect(img!.bottom).toBeGreaterThan(title!.top);
+      await expectNoHorizontalScroll(page);
+    }
+  });
+
+  test("FC-3 shows the two actions with their attributes and keeps the card inside the viewport", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const whatsapp = page.locator(FINAL).getByRole("link", { name: CTA });
+    await expect(whatsapp).toHaveAttribute("href", "/whatsapp");
+    await expect(whatsapp).toHaveAttribute("target", "_blank");
+    expect(await whatsapp.getAttribute("rel")).toBe("noopener");
+    const call = page.locator(FINAL).getByRole("link", { name: CALL_LINK });
+    await expect(call).toHaveText(CALL_LINK);
+    await expect(call).toHaveAttribute("href", "/llamar");
+    expect(await call.getAttribute("target")).toBeNull();
+    await expect(page.locator(FINAL).getByText(FINAL_TRADE)).toHaveCount(1);
+
+    for (const width of [390, 760, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const card = await boxOf(page, `${FINAL} [data-surface="card"]`);
+      expect(card.x).toBeGreaterThanOrEqual(0);
+      expect(card.x + card.width).toBeLessThanOrEqual(width);
+      expect((await whatsapp.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await expectNoHorizontalScroll(page);
+    }
+  });
+
+  test("SF-2 renders one footer outside main with the Legal nav and no heading", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.locator("footer")).toHaveCount(1);
+    await expect(page.locator("main footer")).toHaveCount(0);
+    await expect(page.locator(FOOTER)).toContainText(COPYRIGHT);
+    const nav = page.getByRole("navigation", { name: "Legal" });
+    await expect(nav.getByRole("link")).toHaveText(LEGAL_LINKS);
+    expect(
+      await nav
+        .getByRole("link")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("href"))),
+    ).toEqual(["/aviso-legal", "/politica-privacidad"]);
+    await expect(page.locator(`${FOOTER} :is(h1,h2,h3,h4,h5,h6)`)).toHaveCount(0);
+    expect(
+      await page.evaluate(() => {
+        const main = document.querySelector("main")!;
+        const footer = document.querySelector("footer")!;
+        return Boolean(
+          main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+      }),
+    ).toBe(true);
+    for (const width of [390, 760, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectNoHorizontalScroll(page);
+    }
+  });
+});
+
 test.describe("mobile dock", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024);
 
@@ -334,17 +498,89 @@ test.describe("mobile dock", () => {
     expect((await link.getAttribute("style")) ?? "").not.toContain("outline");
   });
 
-  test("LV-2.b the last focusable before the dock is not covered by it", async ({
+  test("LV-2.b the last focusable before the dock (final CTA call link) is not covered by it", async ({
     page,
   }) => {
     await page.goto("/");
-    await tabUntil(page, 'a[href="/llamar"]');
+    await tabUntil(page, FINAL_CALL);
 
-    const focus = await boxOf(page, 'a[href="/llamar"]');
+    // It is the last /llamar link in main: only the dock follows it.
+    expect(
+      await page.evaluate(
+        () =>
+          document.activeElement ===
+          [...document.querySelectorAll('main a[href="/llamar"]')].at(-1),
+      ),
+    ).toBe(true);
+    const focus = await boxOf(page, FINAL_CALL);
     const dock = await boxOf(page, `${DOCK} a`);
     expect(focus.y + focus.height <= dock.y || focus.y >= dock.y + dock.height).toBe(
       true,
     );
+  });
+
+  test("SF-4.d/e tabs final WhatsApp, o llámame, dock, then the legal links", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const order: string[] = [];
+    for (let i = 0; i < 7; i += 1) {
+      await page.keyboard.press("Tab");
+      order.push(
+        await page.evaluate(() => document.activeElement?.getAttribute("href") ?? ""),
+      );
+    }
+    expect(order.slice(2)).toEqual([
+      "/whatsapp",
+      "/llamar",
+      "/whatsapp",
+      "/aviso-legal",
+      "/politica-privacidad",
+    ]);
+    const positions = await page.evaluate(
+      ({ dock, call }) => {
+        const before = (a: Element, b: Element) =>
+          Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const callLink = document.querySelector(call)!;
+        const dockLink = document.querySelector(`${dock} a`)!;
+        const legal = [...document.querySelectorAll("footer nav a")];
+        return [before(callLink, dockLink), ...legal.map((l) => before(dockLink, l))];
+      },
+      { dock: DOCK, call: FINAL_CALL },
+    );
+    expect(positions).toEqual([true, true, true]);
+  });
+
+  test("MD-2.c shows three WhatsApp links below 1024px: hero, final CTA and dock", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("link", { name: CTA })).toHaveCount(3);
+  });
+
+  test("SF-4.a keeps the footer and its links above the dock and tappable", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    const footer = await boxOf(page, FOOTER);
+    const dock = await boxOf(page, `${DOCK} a`);
+    expect(footer.y + footer.height).toBeLessThanOrEqual(dock.y);
+    const links = page.locator("footer nav a");
+    await expect(links).toHaveCount(2);
+    for (let i = 0; i < 2; i += 1) {
+      const link = links.nth(i);
+      await expect(link).toBeVisible();
+      const hit = await link.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top === el || el.contains(top);
+      });
+      expect(hit).toBe(true);
+    }
   });
 
   test("LV-2.d content ends above the dock at the end of the page", async ({
@@ -372,11 +608,30 @@ test.describe("mobile dock", () => {
 test.describe("desktop", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024);
 
-  test("MD-2.c hides the dock and leaves one WhatsApp link", async ({ page }) => {
+  test("MD-2.c hides the dock and leaves two WhatsApp links: hero and final CTA", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     await expect(dockLink(page)).toBeHidden();
-    await expect(page.getByRole("link", { name: CTA })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: CTA })).toHaveCount(2);
+    await expect(
+      page.locator(FINAL).getByRole("link", { name: CTA }),
+    ).toBeVisible();
+  });
+
+  test("SF-4.c ends the page with the footer, with the dock hidden", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    const gap = await page.evaluate(() => {
+      const r = document.querySelector("footer")!.getBoundingClientRect();
+      return r.bottom + window.scrollY - document.documentElement.scrollHeight;
+    });
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+    await expect(dockLink(page)).toBeHidden();
   });
 
   test("MD-2.d shows the dock at 1023px and hides it at 1024px", async ({

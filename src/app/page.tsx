@@ -1,3 +1,5 @@
+import { About } from "@/components/sections/About";
+import { FinalCta } from "@/components/sections/FinalCta";
 import { Hero } from "@/components/sections/Hero";
 import { Problem } from "@/components/sections/Problem";
 import { Process } from "@/components/sections/Process";
@@ -13,6 +15,8 @@ export default function Home() {
       <Services />
       <Process />
       <Projects />
+      <About />
+      <FinalCta />
       <WhatsAppDock />
     </main>
   );
