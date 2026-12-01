@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>IJ</title>
+  <!-- Monogram as geometric paths: SVG favicons cannot load web fonts. -->
+  <circle cx="32" cy="32" r="30" fill="#fbfbf8" stroke="#1f5a46" stroke-width="4"/>
+  <path fill="#1f5a46" d="M19 20H26V44H19Z"/>
+  <path fill="#1f5a46" d="M38 20H45V36A8 8 0 0 1 37 44H31V37H37A1 1 0 0 0 38 36Z"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Ignacio Jiménez · Webs y automatizaciones</title>
+  <defs>
+    <!-- The desk shadow of the site, doubled: a tight contact shadow and a wide soft one. -->
+    <filter id="card-shadow" x="-30%" y="-40%" width="160%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow in="SourceGraphic" dx="0" dy="36" stdDeviation="40" flood-color="#000" flood-opacity="0.32" result="far"/>
+      <feDropShadow in="SourceGraphic" dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.18" result="near"/>
+      <feMerge>
+        <feMergeNode in="far"/>
+        <feMergeNode in="near"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Colours are the design tokens: desk #2c3a35, card #fbfbf8, green #1f5a46, ink #151515, ink-muted #545e5a. -->
+  <rect width="1200" height="630" fill="#2c3a35"/>
+  <rect x="200" y="115" width="800" height="400" rx="28" fill="#fbfbf8" filter="url(#card-shadow)"/>
+  <g font-family="'Hanken Grotesk', system-ui, sans-serif" text-anchor="middle">
+    <circle cx="600" cy="215" r="46" fill="#fbfbf8" stroke="#1f5a46" stroke-width="4"/>
+    <text x="600" y="226" font-size="32" font-weight="800" fill="#1f5a46" letter-spacing="0.64">IJ</text>
+    <text x="600" y="360" font-size="80" font-weight="800" fill="#151515" letter-spacing="-2">Ignacio Jiménez</text>
+    <text x="600" y="425" font-size="40" font-weight="500" fill="#545e5a">Webs y automatizaciones</text>
+  </g>
+</svg>

@@ -10,7 +10,11 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: false,
-    include: ["src/**/*.test.{ts,tsx}", "tests/architecture/**/*.test.ts"],
+    include: [
+      "src/**/*.test.{ts,tsx}",
+      "scripts/**/*.test.ts",
+      "tests/architecture/**/*.test.ts",
+    ],
     exclude: ["node_modules/**", "tests/e2e/**"],
     setupFiles: ["./vitest.setup.ts"],
   },

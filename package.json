@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "next build && playwright test"
+    "test:e2e": "next build && playwright test",
+    "assets:brand": "node --experimental-strip-types scripts/generate-brand-assets.ts"
   },
   "dependencies": {
     "next": "16.4.6",
