@@ -7,7 +7,7 @@ const hankenGrotesk = vi.hoisted(() =>
 
 vi.mock("next/font/google", () => ({ Hanken_Grotesk: hankenGrotesk }));
 
-import RootLayout, { viewport } from "@/app/layout";
+import RootLayout, { metadata, viewport } from "@/app/layout";
 
 // The font loader runs once at import time; snapshot its calls before any
 // per-test mock reset can clear them.
@@ -42,5 +42,17 @@ describe("RootLayout viewport", () => {
 
   it("DT-6.b declares a dark colour scheme", () => {
     expect(viewport.colorScheme).toBe("dark");
+  });
+});
+
+describe("RootLayout viewport and metadata for the dock", () => {
+  it("LV-1.a extends the viewport into the safe area", () => {
+    expect(viewport.viewportFit).toBe("cover");
+    expect(viewport.themeColor).toBe("#2c3a35");
+    expect(viewport.colorScheme).toBe("dark");
+  });
+
+  it("HS-4.d stops iOS from auto-linking the visible number", () => {
+    expect(metadata.formatDetection).toEqual({ telephone: false });
   });
 });

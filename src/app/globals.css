@@ -129,6 +129,39 @@
     --focus-ring: var(--color-green);
   }
 
+  /*
+   * Room for the fixed mobile dock (12 + 10 + 52 + 10 + 12 = 96px), only
+   * below the desktop breakpoint. The px value is the fallback; browsers that
+   * understand env() add the home-indicator inset on top of it.
+   */
+  :root {
+    --dock-clearance: 96px;
+  }
+
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: var(--dock-clearance);
+    }
+
+    body {
+      padding-bottom: var(--dock-clearance);
+    }
+
+    @supports (padding: env(safe-area-inset-bottom)) {
+      html {
+        scroll-padding-bottom: calc(
+          var(--dock-clearance) + env(safe-area-inset-bottom, 0px)
+        );
+      }
+
+      body {
+        padding-bottom: calc(
+          var(--dock-clearance) + env(safe-area-inset-bottom, 0px)
+        );
+      }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
