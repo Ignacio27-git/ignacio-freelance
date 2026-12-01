@@ -365,7 +365,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verify: PASS WITH WARNINGS, 0 CRITICAL. Cambio archivado. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
 - Construido: `src/config/legal.ts`, `src/content/about.ts`, `final-cta.ts` y `footer.ts`, `src/components/sections/About.tsx`, `FinalCta.tsx` y `Footer.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, About, FinalCta, botón fijo, `layout.tsx` con el pie tras `{children}` y el retrato en `public/about/ignacio.webp`.
 - Esquema de títulos de la página: 14 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2, h2, h2). Enlaces de la página: cinco (`/llamar` ×2, `/whatsapp` ×3) más los dos legales del pie.
-- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` tampoco existen todavía (paso 3.2), así que no se comprueba aún el pie en ellas (aceptado en D-91).
+- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` existen desde el paso 3.2 y también llevan el pie (D-91).
 - Tests nuevos: contenido, configuración legal, las tres secciones, pie en el layout (tras `main`, hijo de `body`), composición de la página (14 títulos, 8 hijos en `main`, 5 enlaces, tres de WhatsApp con `noopener` sin `noreferrer`), higiene ampliada, retrato (RIFF/WEBP, 800 × 1000, menos de 150 KB) y E2E de retrato, CTA final, pie, orden de tabulación y despeje del botón fijo. Evidencia rojo → verde en contenido, secciones, layout y página; el E2E se escribió con el código ya verde.
 - Retrato: la foto es de estudio sobre fondo gris, no el retrato con luz de día de D-21; el usuario la aportó como suya y se acepta (D-90).
 - Desviaciones registradas abajo: foto de estudio, pie dentro de `components/sections/`, renombrado del test de imágenes, dos botones de WhatsApp en móvil, pie en las redirecciones y excepción de tamaño.
@@ -419,7 +419,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 3.2 · Redirecciones de contacto y analítica
+## [x] 3.2 · Redirecciones de contacto y analítica
 
 **Objetivo.** Contar los clics en WhatsApp y llamada como páginas vistas (D-07, D-08).
 
@@ -432,7 +432,10 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.4, 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `contact-tracking` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con cinco commits (uno por unidad de trabajo). D-28 cerrada; D-107 a D-110 tomadas.
+- Construido: `src/components/contact/` (`schedule-redirect.ts`, `ContactRedirect.tsx`, `ContactInterstitial.tsx`), `src/content/contact-redirect.ts`, las rutas `/whatsapp` y `/llamar`, el contrato `tests/architecture/contact-redirect.contract.test.ts`, la higiene ampliada y `tests/e2e/contact-redirect.spec.ts`. El e2e comprueba la navegación a `tel:` con el evento `Page.frameRequestedNavigation` del protocolo de Chrome (CDP).
+- **Pendiente tras el primer despliegue:** comprobar en el panel de Cloudflare Web Analytics que cada visita a `/whatsapp` y `/llamar` cuenta como página vista (D-110). Revisar también el texto de «Cookies y medición» de la política de privacidad ahora que la medición está en uso.
+- La analítica activa en todas las páginas es el interruptor de Metrics del proyecto de Pages (paso 7 de la puesta en marcha); no hay código en el repositorio (D-53).
 
 **Prompt de arranque.**
 
@@ -574,3 +577,5 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 3.1 | El paso se entrega en un único PR con `size:exception` (D-106) y ocho commits | El usuario lo aprobó; las unidades se revisan mejor por commit |
 | 2026-12-01 | 3.1 | El correo provisional es `pendiente@pendiente.invalid` y no un texto «[Pendiente: …]» | El tipo del correo exige forma de dirección (D-100) |
 | 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
+| 2026-12-01 | 3.2 | `/llamar` muestra `contact.phone.display` («600 000 000»), no un número internacional «+34 …» como esbozaba la propuesta | Evita añadir un campo a la configuración (D-108) |
+| 2026-12-01 | 3.2 | El `meta refresh` del `<noscript>` espera 0 s en lugar de una cuenta atrás | Sin JavaScript no hay baliza que esperar con garantías; la especificación admite cualquier número entero no negativo (D-107) |

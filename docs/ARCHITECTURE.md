@@ -101,8 +101,8 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 | Ruta | Contenido |
 |---|---|
 | `/` | Landing |
-| `/whatsapp` | Página intermedia que redirige a `wa.me/<número>` (D-08) |
-| `/llamar` | Página intermedia que redirige a `tel:<número>` (D-08) |
+| `/whatsapp` | Página intermedia que redirige a `wa.me/<número>` (D-08); `out/whatsapp.html`, `noindex, follow` (paso 3.2, D-109) |
+| `/llamar` | Página intermedia que redirige a `tel:<número>` (D-08); `out/llamar.html`, `noindex, follow`; muestra el número (paso 3.2, D-108, D-109) |
 | `/aviso-legal` | Aviso legal (LSSI); `out/aviso-legal.html`, `noindex, follow` (paso 3.1, D-99) |
 | `/politica-privacidad` | Política de privacidad (RGPD y LOPDGDD); `out/politica-privacidad.html`, `noindex, follow` (paso 3.1, D-99) |
 
@@ -126,14 +126,16 @@ Fuente de verdad: `DESIGN.md`. El paso 1.2 lo traslada a código (D-59 a D-65); 
 CTA (href="/whatsapp") ─▶ /whatsapp (página estática + baliza de Web Analytics) ─▶ wa.me/<número>
 ```
 
-- En Cloudflare Pages, Web Analytics se activa en Metrics del proyecto y Cloudflare inyecta la baliza en el HTML servido: no hay código ni token en el repositorio (D-53). El mecanismo definitivo para las páginas intermedias se decide en el paso 3.2 (D-28).
+- En Cloudflare Pages, Web Analytics se activa en Metrics del proyecto y Cloudflare inyecta la baliza en el HTML servido: no hay código ni token en el repositorio (D-53). Las páginas intermedias no añaden ningún fragmento: dependen de esa baliza (D-28, D-110).
 - Web Analytics cuenta páginas vistas, no eventos; cada visita a `/whatsapp` o `/llamar` equivale a un clic (D-08).
 - La redirección es del lado del cliente: una redirección de servidor (`_redirects`) no ejecutaría la baliza y no contaría.
-- Riesgo: la baliza debe enviarse antes de salir de la página. El mecanismo exacto, el retardo y el enlace de respaldo sin JavaScript se deciden en el paso 3.2 (D-28).
+- Mecanismo (D-28, D-107): la página estática lleva el estado, un enlace de respaldo con el destino exacto y un `<noscript>` con `meta refresh` a 0 s. Con JavaScript, `ContactRedirect` espera al evento `load` (o empieza al instante si ya ocurrió), 1500 ms más, y llama a `location.replace(destino)`. El destino sale de `buildWhatsAppUrl()` o `buildTelHref()` al compilar.
+- El conteo no se puede comprobar en local: se acepta con una comprobación manual en el panel tras el primer despliegue (D-110).
 - Estas páginas no se indexan (`noindex`) y se excluyen del `sitemap`.
 - El número de teléfono y de WhatsApp vive en un único módulo de configuración (`src/config/contact.ts`). No es secreto: es público en la web. Hoy es el provisional `+34 600 000 000` (`isPlaceholder: true`, D-22).
-- Los enlaces se construyen con funciones puras de `src/lib/contact-links.ts` (`buildWhatsAppUrl`, `buildTelHref`, `isE164`; E.164 estricto, sin normalizar, y lanzan error si el número no es válido), que consumirán las páginas del paso 3.2. Sin `?text=` (D-27).
+- Los enlaces se construyen con funciones puras de `src/lib/contact-links.ts` (`buildWhatsAppUrl`, `buildTelHref`, `isE164`; E.164 estricto, sin normalizar, y lanzan error si el número no es válido), que consumen las páginas del paso 3.2. Sin `?text=` (D-27).
 - El test `tests/architecture/contact-single-source.contract.test.ts` vigila que ningún número aparezca como literal fuera de la configuración y de los tests, y que los constructores solo se definan en `contact-links.ts`.
+- El test `tests/architecture/contact-redirect.contract.test.ts` vigila que no haya `_redirects` ni redirecciones en `next.config`, que `location.replace(` solo aparezca en `schedule-redirect.ts` y que las carpetas de ruta coincidan con `contact.routes`.
 
 ## Datos personales
 
@@ -148,11 +150,12 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | Ruta | Contenido |
 |---|---|
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
+| `src/components/contact/` | `ContactInterstitial.tsx` (cuerpo de las páginas de redirección), `ContactRedirect.tsx` (componente de cliente) y `schedule-redirect.ts` (temporizador puro; paso 3.2) |
 | `src/components/legal/` | `LegalPage.tsx`, el renderizador de las páginas legales (paso 3.1) |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
 | `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx`, `About.tsx`, `FinalCta.tsx`, `Footer.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.4); `Footer.tsx` lo pinta el layout |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4); `legal/` con `types.ts`, `notice.ts` y `privacy.ts` (paso 3.1) |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4); `legal/` con `types.ts`, `notice.ts` y `privacy.ts` (paso 3.1); `contact-redirect.ts` (paso 3.2) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) `legal.ts` con las rutas legales (paso 2.4) y `owner.ts` con los datos del titular (paso 3.1) |
 | `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) enlaces `wa.me` y `tel:` (`contact-links.ts`) y `legal-owner.ts` (`ownerField`, paso 3.1) |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83); `public/about/ignacio.webp` es el retrato (800 × 1000, menos de 150 KB; D-90) |
@@ -189,7 +192,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 3.1 existen `src/app/`, `src/components/atoms/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 3.2 existen `src/app/`, `src/components/atoms/`, `src/components/contact/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
@@ -258,8 +261,6 @@ Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota 
 
 ## Abierto
 
-| Tema | Se decide en |
-|---|---|
-| Mecanismo de las páginas de redirección (D-28) | Paso 3.2 |
+Nada pendiente de decisión en este documento.
 
 Ver también `docs/DECISIONS.md`.
