@@ -399,7 +399,7 @@ Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la le
 
 **Depende de.** 2.4.
 
-**Notas:** 2026-12-01 · Cambio SDD `legal-pages` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con ocho commits (uno por unidad de trabajo). Pendiente de verify y archivo. D-96 a D-106 tomadas; D-23 sigue abierta (valores reales).
+**Notas:** 2026-12-01 · Cambio SDD `legal-pages` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con ocho commits (uno por unidad de trabajo). Verify: PASS WITH WARNINGS, 0 CRITICAL. La frase de la política de privacidad que justificaba la ausencia de aviso de cookies se retiró en 0b58237 (`fix(legal): drop cookie banner justification from privacy copy`). Cambio archivado. D-96 a D-106 tomadas; D-23 sigue abierta (valores reales).
 - Construido: `src/config/owner.ts`, `src/lib/legal-owner.ts`, `src/content/legal/` (`types.ts`, `notice.ts`, `privacy.ts`), `src/components/legal/LegalPage.tsx`, las rutas `/aviso-legal` y `/politica-privacidad`, los contratos `owner-single-source` y `launch-readiness`, la higiene ampliada y `tests/e2e/legal.spec.ts`.
 - Los enlaces legales del pie dejan de devolver 404 (fin del estado provisional del paso 2.4).
 - Los datos del titular son provisionales («[Pendiente: …]», `isPlaceholder: true`) y el teléfono sigue siendo el de D-22.
@@ -563,9 +563,6 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.2 | Los requisitos HP-* (composición de la página) no tienen especificación principal propia | Hay que crear o fusionar una capacidad `home-page` al archivar el cambio |
 | 2026-12-01 | 2.3 | Worth4Team no aparece en la sección Proyectos; el esquema de títulos queda en 12 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y no en los 13 de la especificación | Decisión del usuario: la aplicación no está terminada y no tiene pantalla de ronda. Se vuelve a añadir al terminarla (D-85); matiza D-13 |
 | 2026-12-01 | 2.3 | No se crean `ProcessStep` ni `ProjectCard` en `molecules/`, aunque el mapa de `ARCHITECTURE.md` los citaba | Un solo uso; D-80 y D-42 (D-81) |
-| 2026-12-01 | 3.1 | El paso se entrega en un único PR con `size:exception` (D-106) y ocho commits | El usuario lo aprobó; las unidades se revisan mejor por commit |
-| 2026-12-01 | 3.1 | El correo provisional es `pendiente@pendiente.invalid` y no un texto «[Pendiente: …]» | El tipo del correo exige forma de dirección (D-100) |
-| 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
 | 2026-12-01 | 2.3 | Los textos alternativos incluyen la palabra «precio» y el test de alts solo prohíbe importes y monedas | Los alts aprobados describen la captura y no muestran ninguna cifra (D-86, D-12) |
 | 2026-12-01 | 2.3 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; cinco commits pequeños en un solo PR (D-87) |
 | 2026-12-01 | 2.4 | El retrato es una foto de estudio sobre fondo gris, no el retrato natural con luz de día que describía D-21 | El usuario aportó esa foto como su retrato; se recortó al centro a 4:5 (D-90) |
@@ -574,3 +571,6 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.4 | En móvil hay dos botones de WhatsApp visibles a la vez al final de la página (CTA final y botón fijo) | Decisión del usuario; sin JavaScript para ocultar el botón fijo (D-93) |
 | 2026-12-01 | 2.4 | El pie se pinta en el layout y por eso también aparecerá en `/whatsapp` y `/llamar` cuando existan (paso 3.2) | Decisión del usuario (D-91) |
 | 2026-12-01 | 2.4 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; un solo PR de fase (D-95) |
+| 2026-12-01 | 3.1 | El paso se entrega en un único PR con `size:exception` (D-106) y ocho commits | El usuario lo aprobó; las unidades se revisan mejor por commit |
+| 2026-12-01 | 3.1 | El correo provisional es `pendiente@pendiente.invalid` y no un texto «[Pendiente: …]» | El tipo del correo exige forma de dirección (D-100) |
+| 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
