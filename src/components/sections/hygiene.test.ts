@@ -8,7 +8,7 @@ const sections = readdirSync(dir)
   .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
   .map((file) => ({ file, text: readFileSync(new URL(file, dir), "utf8") }));
 // HP-4.b: the new copy modules follow the same hygiene as the sections.
-const copyModules = ["problem.ts", "services.ts"].map((file) => ({
+const copyModules = ["problem.ts", "process.ts", "projects.ts", "services.ts"].map((file) => ({
   file,
   text: readFileSync(new URL(file, contentDir), "utf8"),
 }));
@@ -19,11 +19,15 @@ describe("section hygiene", () => {
     expect(sections.map((s) => s.file).sort()).toEqual([
       "Hero.tsx",
       "Problem.tsx",
+      "Process.tsx",
+      "Projects.tsx",
       "Services.tsx",
       "WhatsAppDock.tsx",
     ]);
     expect(copyModules.map((s) => s.file)).toEqual([
       "problem.ts",
+      "process.ts",
+      "projects.ts",
       "services.ts",
     ]);
   });
