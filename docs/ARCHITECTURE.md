@@ -56,7 +56,14 @@ Una sola página (D-17), en este orden:
 | 7 | CTA final | Repetición de WhatsApp y llamada con «primera consulta sin compromiso» (D-12) |
 | 8 | Pie | Enlaces a Aviso legal y Política de privacidad (D-18) |
 
-En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible. Sin formulario ni calendario (D-11).
+En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por debajo de 1024 px y solo el botón (D-20 enmendada). Sin formulario ni calendario (D-11).
+
+### Hero y botón fijo (paso 2.1)
+
+- `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
+- Ambos son Server Components, sin `"use client"`. Los textos salen de `src/content/hero.ts` y los datos de contacto de `src/config/contact.ts` (D-69).
+- Los CTA de WhatsApp y de llamada enlazan a `/whatsapp` y `/llamar` (D-08). El de WhatsApp abre en una pestaña nueva con `rel="noopener"` mediante `allowReferrer` (D-66, D-67); el número se muestra como texto plano y `formatDetection.telephone: false` evita que iOS lo convierta en enlace (D-70).
+- **Hueco inferior.** `globals.css` define `--dock-clearance: 96px` en la capa base y lo aplica a `body` (`padding-bottom`) y a `html` (`scroll-padding-bottom`) solo por debajo de 1024 px. Primero va el valor en píxeles y, dentro de `@supports (padding: env(safe-area-inset-bottom))`, el mismo valor más `env(safe-area-inset-bottom, 0px)`. El botón fijo suma esa zona segura a su propio `padding-bottom`. `viewport` exporta `viewportFit: 'cover'` para que `env()` tenga valor (D-73).
 
 ### Rutas
 
@@ -78,8 +85,8 @@ Fuente de verdad: `DESIGN.md`. El paso 1.2 lo traslada a código (D-59 a D-65); 
 - **Puntos de ruptura.** Solo `wide` (`47.5rem`, 760px) y `desktop` (`64rem`, 1024px). El margen lateral y el aire entre secciones cambian a la vez en `wide`.
 - **Fuente.** Hanken Grotesk variable con `next/font/google` en `src/app/layout.tsx` (subconjunto `latin`, sin lista de pesos), expuesta como `--font-hanken-grotesk` y enlazada con `--font-sans` en `@theme inline`. Se autoaloja en el build: `out/` no contiene peticiones a Google Fonts (D-60).
 - **Capa base.** Cuerpo `bg-desk text-on-desk font-sans text-body`, selección verde y movimiento reducido. El anillo de foco usa `--focus-ring`: `focus-on-desk` por defecto y `green` dentro de cualquier superficie con `data-surface="card"` (tarjeta, reverso y barra fija de la fase 2) (D-64).
-- **Viewport.** `themeColor` `#2c3a35` y `colorScheme` `dark` (D-61). No hay modo claro.
-- **Átomos** (`src/components/atoms/`, D-62): `Button` (principal y secundario, `default` y `dock`, `<a>` o `<button>` según `href`), `Link`, `Heading`, `Text`, `Icon` y `Monogram`. Solo usan clases de tokens; los enlaces con `target="_blank"` añaden `rel="noopener noreferrer"`.
+- **Viewport.** `themeColor` `#2c3a35` y `colorScheme` `dark` (D-61), y `viewportFit: 'cover'` para el botón fijo (D-73). No hay modo claro.
+- **Átomos** (`src/components/atoms/`, D-62): `Button` (principal y secundario, `default` y `dock`, `<a>` o `<button>` según `href`), `Link`, `Heading`, `Text`, `Icon` y `Monogram`. Solo usan clases de tokens; los enlaces con `target="_blank"` añaden `rel="noopener noreferrer"`, o solo `noopener` si el átomo recibe `allowReferrer` (D-66).
 - **Contraste.** `src/app/design-tokens.test.ts` calcula la razón WCAG de 14 parejas leídas de `globals.css` y falla ante cualquier incumplimiento o token inexistente (D-63).
 
 ## Medición de contactos
@@ -93,7 +100,9 @@ CTA (href="/whatsapp") ─▶ /whatsapp (página estática + baliza de Web Analy
 - La redirección es del lado del cliente: una redirección de servidor (`_redirects`) no ejecutaría la baliza y no contaría.
 - Riesgo: la baliza debe enviarse antes de salir de la página. El mecanismo exacto, el retardo y el enlace de respaldo sin JavaScript se deciden en el paso 3.2 (D-28).
 - Estas páginas no se indexan (`noindex`) y se excluyen del `sitemap`.
-- El número de teléfono y de WhatsApp vive en un único módulo de configuración (`src/config/contact.ts`). No es secreto: es público en la web.
+- El número de teléfono y de WhatsApp vive en un único módulo de configuración (`src/config/contact.ts`). No es secreto: es público en la web. Hoy es el provisional `+34 600 000 000` (`isPlaceholder: true`, D-22).
+- Los enlaces se construyen con funciones puras de `src/lib/contact-links.ts` (`buildWhatsAppUrl`, `buildTelHref`, `isE164`; E.164 estricto, sin normalizar, y lanzan error si el número no es válido), que consumirán las páginas del paso 3.2. Sin `?text=` (D-27).
+- El test `tests/architecture/contact-single-source.contract.test.ts` vigila que ningún número aparezca como literal fuera de la configuración y de los tests, y que los constructores solo se definan en `contact-links.ts`.
 
 ## Datos personales
 
@@ -110,10 +119,10 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA, tarjeta de servicio, tarjeta de proyecto, paso del proceso |
-| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia) |
-| `src/config/` | Configuración pública: datos de contacto y URL del sitio |
-| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro (`safe-rel.ts`) y, más adelante, enlaces `wa.me` y `tel:` |
+| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (paso 2.1) |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existe `hero.ts` (paso 2.1) |
+| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existe `contact.ts` (paso 2.1) |
+| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) y enlaces `wa.me` y `tel:` (`contact-links.ts`) |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
@@ -148,7 +157,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 1.2 existen `src/app/`, `src/components/atoms/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 2.1 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
