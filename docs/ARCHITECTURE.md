@@ -80,6 +80,15 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 - `FinalCta`: una sola tarjeta (`data-surface="card"`) con la cabecera monograma + nombre + línea, separador, título, texto, botón de WhatsApp (nueva pestaña, `rel="noopener"`) y el enlace «o llámame» a `/llamar` (misma pestaña). Id `final-cta-title`; no muestra teléfono (D-94).
 - El retrato es `public/about/ignacio.webp` (800 × 1000, menos de 150 KB; D-90) con `next/image` `unoptimized`, `loading="lazy"` y sin `priority`. La exportación lo copia a `out/about/`. `src/content/images.test.ts` comprueba las capturas y el retrato.
 
+### Páginas legales (paso 3.1)
+
+- `src/app/aviso-legal/page.tsx` y `src/app/politica-privacidad/page.tsx` son Server Components finos: `metadata` estática (título completo, descripción y `robots: { index: false, follow: true }`) y `<LegalPage doc={...} />`. Los nombres de carpeta coinciden con `legalRoutes` (D-92) y un test lo comprueba.
+- `src/components/legal/LegalPage.tsx` pinta `<main>` con el enlace «Volver al inicio», un `h1`, «Última actualización» en `<time>`, y una `section aria-labelledby` con `h2` por sección. No pinta el botón fijo de WhatsApp (D-101). El pie lo sigue pintando el layout (D-91).
+- `src/content/legal/` (`types.ts`, `notice.ts`, `privacy.ts`): el texto es un dato tipado con bloques (`p`, `list`, `facts`) y fichas `{ owner }` y `{ link }` (D-96).
+- `src/config/owner.ts` es la única fuente de los datos del titular y `src/lib/legal-owner.ts` (`ownerField`) los resuelve; el teléfono sale de `contact.phone.display` (D-97). Mientras `isPlaceholder` sea `true` se muestran como «[Pendiente: …]» (D-100).
+- Contratos: `tests/architecture/owner-single-source.contract.test.ts` (los valores del titular solo en `config/owner.ts`) y `launch-readiness.contract.test.ts` (solo con `LAUNCH_READINESS=1`; el paso 3.3 retira la condición, D-98). `hygiene.test.ts` cubre también `legal/notice.ts`, `legal/privacy.ts` y `LegalPage.tsx`.
+- E2E: `tests/e2e/legal.spec.ts` (200, `lang`, un `h1`, `noindex, follow`, pie, enlace de vuelta, sin botón fijo, sin desplazamiento horizontal a 390 px, enlace desde el pie).
+
 ### Hero y botón fijo (paso 2.1)
 
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
@@ -94,8 +103,8 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 | `/` | Landing |
 | `/whatsapp` | Página intermedia que redirige a `wa.me/<número>` (D-08) |
 | `/llamar` | Página intermedia que redirige a `tel:<número>` (D-08) |
-| `/aviso-legal` | Aviso legal (LSSI) |
-| `/politica-privacidad` | Política de privacidad |
+| `/aviso-legal` | Aviso legal (LSSI); `out/aviso-legal.html`, `noindex, follow` (paso 3.1, D-99) |
+| `/politica-privacidad` | Política de privacidad (RGPD y LOPDGDD); `out/politica-privacidad.html`, `noindex, follow` (paso 3.1, D-99) |
 
 Las rutas públicas van en español porque el sitio es en español; los nombres exactos se confirman en su paso.
 
@@ -130,7 +139,7 @@ CTA (href="/whatsapp") ─▶ /whatsapp (página estática + baliza de Web Analy
 
 - No hay formulario ni base de datos: la web no recoge datos personales.
 - Web Analytics no usa cookies ni identifica al visitante, así que no hace falta banner de cookies (D-07).
-- La conversación por WhatsApp o por teléfono ocurre fuera de la web; la Política de privacidad lo explica (paso 3.1).
+- La conversación por WhatsApp o por teléfono ocurre fuera de la web; la Política de privacidad lo explica (paso 3.1, D-96 a D-105). Los datos del titular son provisionales hasta D-23.
 
 ## Mapa de carpetas (propuesta)
 
@@ -139,12 +148,13 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | Ruta | Contenido |
 |---|---|
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
+| `src/components/legal/` | `LegalPage.tsx`, el renderizador de las páginas legales (paso 3.1) |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
 | `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx`, `About.tsx`, `FinalCta.tsx`, `Footer.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.4); `Footer.tsx` lo pinta el layout |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4) |
-| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) y `legal.ts` con las rutas legales (paso 2.4) |
-| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) y enlaces `wa.me` y `tel:` (`contact-links.ts`) |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4); `legal/` con `types.ts`, `notice.ts` y `privacy.ts` (paso 3.1) |
+| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) `legal.ts` con las rutas legales (paso 2.4) y `owner.ts` con los datos del titular (paso 3.1) |
+| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) enlaces `wa.me` y `tel:` (`contact-links.ts`) y `legal-owner.ts` (`ownerField`, paso 3.1) |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83); `public/about/ignacio.webp` es el retrato (800 × 1000, menos de 150 KB; D-90) |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
@@ -179,7 +189,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 2.4 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 3.1 existen `src/app/`, `src/components/atoms/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 

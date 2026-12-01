@@ -387,7 +387,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la ley, mide los contactos y se comparte bien.
 
-## [ ] 3.1 · Páginas legales
+## [x] 3.1 · Páginas legales
 
 **Objetivo.** Aviso legal (LSSI) y Política de privacidad (D-18).
 
@@ -399,7 +399,12 @@ Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la le
 
 **Depende de.** 2.4.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `legal-pages` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con ocho commits (uno por unidad de trabajo). Pendiente de verify y archivo. D-96 a D-106 tomadas; D-23 sigue abierta (valores reales).
+- Construido: `src/config/owner.ts`, `src/lib/legal-owner.ts`, `src/content/legal/` (`types.ts`, `notice.ts`, `privacy.ts`), `src/components/legal/LegalPage.tsx`, las rutas `/aviso-legal` y `/politica-privacidad`, los contratos `owner-single-source` y `launch-readiness`, la higiene ampliada y `tests/e2e/legal.spec.ts`.
+- Los enlaces legales del pie dejan de devolver 404 (fin del estado provisional del paso 2.4).
+- Los datos del titular son provisionales («[Pendiente: …]», `isPlaceholder: true`) y el teléfono sigue siendo el de D-22.
+- **Lista de lanzamiento pendiente (bloquea el lanzamiento, no el merge):** revisión de los textos por una persona con conocimientos legales; consultar con una gestoría las implicaciones fiscales y de Seguridad Social de cobrar sin alta de autónomo; datos reales del titular (D-22, D-23); comprobar en el sitio publicado que no se envía ninguna cookie (`Set-Cookie`); comprobar la entrada de Cloudflare en el registro del Marco de Privacidad de Datos (dataprivacyframework.gov/list); comprobar la FAQ de WhatsApp sobre el chat con enlace (click-to-chat); revisar el texto de «Cookies y medición» cuando el paso 3.2 active la analítica.
+- **Para el paso 3.3:** retirar la condición `LAUNCH_READINESS` de `tests/architecture/launch-readiness.contract.test.ts` para que la guarda falle mientras los datos sean provisionales.
 
 **Prompt de arranque.**
 
@@ -453,6 +458,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
 - Datos estructurados básicos (persona o servicio profesional), si se aprueban.
 - Test que falla mientras `contact.phone.isPlaceholder` sea `true` (D-22): el número real debe estar antes de publicar.
+- Retirar la condición `LAUNCH_READINESS` de `tests/architecture/launch-readiness.contract.test.ts` (paso 3.1, D-98) para que también falle con los datos del titular provisionales (D-23).
 
 **Depende de.** 2.4, 3.2.
 
@@ -557,6 +563,9 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.2 | Los requisitos HP-* (composición de la página) no tienen especificación principal propia | Hay que crear o fusionar una capacidad `home-page` al archivar el cambio |
 | 2026-12-01 | 2.3 | Worth4Team no aparece en la sección Proyectos; el esquema de títulos queda en 12 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y no en los 13 de la especificación | Decisión del usuario: la aplicación no está terminada y no tiene pantalla de ronda. Se vuelve a añadir al terminarla (D-85); matiza D-13 |
 | 2026-12-01 | 2.3 | No se crean `ProcessStep` ni `ProjectCard` en `molecules/`, aunque el mapa de `ARCHITECTURE.md` los citaba | Un solo uso; D-80 y D-42 (D-81) |
+| 2026-12-01 | 3.1 | El paso se entrega en un único PR con `size:exception` (D-106) y ocho commits | El usuario lo aprobó; las unidades se revisan mejor por commit |
+| 2026-12-01 | 3.1 | El correo provisional es `pendiente@pendiente.invalid` y no un texto «[Pendiente: …]» | El tipo del correo exige forma de dirección (D-100) |
+| 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
 | 2026-12-01 | 2.3 | Los textos alternativos incluyen la palabra «precio» y el test de alts solo prohíbe importes y monedas | Los alts aprobados describen la captura y no muestran ninguna cifra (D-86, D-12) |
 | 2026-12-01 | 2.3 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; cinco commits pequeños en un solo PR (D-87) |
 | 2026-12-01 | 2.4 | El retrato es una foto de estudio sobre fondo gris, no el retrato natural con luz de día que describía D-21 | El usuario aportó esa foto como su retrato; se recortó al centro a 4:5 (D-90) |
