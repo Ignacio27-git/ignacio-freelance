@@ -119,7 +119,7 @@ describe("LegalPage", () => {
 
   it("LP-4.c renders sections in array order and lists as ul", () => {
     render(<LegalPage doc={doc} />);
-    const [a, b] = screen.getAllByRole("region");
+    const [a, b] = screen.getAllByRole("region") as [HTMLElement, HTMLElement];
     expect(
       a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { notice } from "@/content/legal/notice";
+import type { Inline, LegalDocument } from "@/content/legal/types";
 
 const OWNER_FIELDS = ["name", "nif", "address", "email", "phone"];
 
-function inlines(doc: typeof notice) {
+function inlines(doc: LegalDocument): readonly Inline[] {
   return doc.sections.flatMap((s) =>
     s.blocks.flatMap((b) =>
       b.kind === "p"
@@ -49,7 +50,7 @@ describe("notice content", () => {
 
   it("LP-5.a identifies the owner only through valid tokens, labelled NIF", () => {
     const tokens = inlines(notice)
-      .filter((i): i is { owner: string } => typeof i === "object" && "owner" in i)
+      .filter((i): i is Extract<Inline, { owner: string }> => typeof i !== "string" && "owner" in i)
       .map((i) => i.owner);
     for (const field of OWNER_FIELDS) expect(tokens).toContain(field);
     for (const t of tokens) expect(OWNER_FIELDS).toContain(t);
