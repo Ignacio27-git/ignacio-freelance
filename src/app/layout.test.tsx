@@ -1,3 +1,4 @@
+import { within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -32,6 +33,45 @@ describe("RootLayout font loading", () => {
     );
     expect(html).toMatch(/^<html lang="es" class="mock-font-variable"/);
     expect(html).toContain("<p>content</p>");
+  });
+});
+
+describe("RootLayout footer", () => {
+  const renderLayout = () => {
+    document.documentElement.innerHTML = renderToStaticMarkup(
+      <RootLayout>
+        <main>
+          <p>content</p>
+        </main>
+      </RootLayout>,
+    ).replace(/^<html[^>]*>/, "").replace(/<\/html>$/, "");
+    return document.body;
+  };
+
+  it("RL-1.a renders the footer once, after main, outside it, as a child of body", () => {
+    const body = renderLayout();
+    const footers = body.querySelectorAll("footer");
+    expect(footers).toHaveLength(1);
+    const main = body.querySelector("main")!;
+    expect(main.contains(footers[0]!)).toBe(false);
+    expect(footers[0]!.parentElement).toBe(body);
+    expect(
+      main.compareDocumentPosition(footers[0]!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("RL-1.b/c exposes one contentinfo and one Legal nav with the two legal links", () => {
+    const body = renderLayout();
+    expect(
+      within(body).getAllByRole("contentinfo"),
+    ).toHaveLength(1);
+    const nav = within(body).getByRole("navigation", { name: "Legal" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/aviso-legal", "/politica-privacidad"]);
   });
 });
 
