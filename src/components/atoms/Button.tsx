@@ -11,7 +11,11 @@ type Shared = {
   className?: string;
 };
 
-type AsLink = Shared & { href: string } & Omit<
+type AsLink = Shared & {
+  href: string;
+  /** Keeps the referrer on `target="_blank"` links (rel `noopener` only). */
+  allowReferrer?: boolean;
+} & Omit<
     AnchorHTMLAttributes<HTMLAnchorElement>,
     "href" | "className"
   >;
@@ -59,11 +63,11 @@ export function Button({
   );
 
   if (rest.href !== undefined) {
-    const { rel, target, ...anchor } = rest;
+    const { rel, target, allowReferrer, ...anchor } = rest;
     return (
       <a
         className={classes}
-        rel={withSafeRel(target, rel)}
+        rel={withSafeRel(target, rel, { allowReferrer })}
         target={target}
         {...anchor}
       />
