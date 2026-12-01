@@ -243,7 +243,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus ocho secciones (D-17).
 
-## [~] 2.1 · Hero, contacto y botón fijo
+## [x] 2.1 · Hero, contacto y botón fijo
 
 **Objetivo.** Primera pantalla con nombre, frase de valor y los dos CTA, y el botón fijo de WhatsApp en móvil.
 
@@ -257,14 +257,15 @@ Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus oc
 
 **Depende de.** 1.2.
 
-**Notas:** 2026-12-01 · Cambio SDD `hero-contact` aplicado con Strict TDD en la rama `feature-2-landing-content`. **En curso: faltan `sdd-verify`, la comprobación manual en dispositivos y el archivo.** D-22 y D-27 cerradas; D-66 a D-73 tomadas; D-20 y D-65 enmendadas.
+**Notas:** 2026-12-01 · Cambio SDD `hero-contact` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verificado con `sdd-verify` (PASS WITH WARNINGS, sin CRITICAL), comprobación manual en móvil superada el 2026-12-01 y archivado (`sdd/hero-contact/archive-report`). **Cerrado.** D-22 y D-27 cerradas; D-66 a D-73 tomadas; D-20 y D-65 enmendadas.
 - Construido: `src/config/contact.ts` (número, `isPlaceholder` y rutas), `src/lib/contact-links.ts` (`buildWhatsAppUrl`, `buildTelHref`, `isE164`; E.164 estricto, sin normalizar), `src/content/hero.ts` (textos finales), `src/components/sections/Hero.tsx` y `WhatsAppDock.tsx`, `viewportFit: 'cover'` y `formatDetection.telephone: false` en el layout, hueco del botón fijo en `globals.css` y la opción `allowReferrer` en `Button`, `Link` y `safe-rel.ts`. Los CTA apuntan a `/whatsapp` y `/llamar`, que llegan en 3.2.
 - Tests nuevos: configuración, enlaces, contenido, Hero, botón fijo, higiene de `sections/`, contrato de fuente única del número (`tests/architecture/contact-single-source.contract.test.ts`) y E2E sobre el build (enlaces por atributo, `rel`, `format-detection`, `viewport-fit`, foco visible, botón fijo pegado al borde, hueco inferior y corte en 1023/1024 px).
 - Evidencia rojo → verde en los tests de `safe-rel`, `Button`, `Link`, `contact`, `contact-links`, Hero, botón fijo y layout. Los tests de higiene y de fuente única se escribieron junto con la implementación y pasaron a la primera; el E2E no se ejecutó en rojo contra la página anterior.
 - Verificación local de la implementación: lint sin avisos, typecheck, 22 archivos y 164 tests unitarios y 14 E2E en verde (8 omitidos por estar limitados a un proyecto de Playwright).
 - Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`.
-- Pendiente (verify): prueba manual en móvil e iOS del botón fijo, de la zona segura y de la apertura de WhatsApp y de la llamada.
-- Aclaraciones de la especificación que se fusionan al archivar: MD-2.b mide el contenedor fijo `[data-testid=whatsapp-dock]` y LV-2.b se refiere al último elemento enfocable anterior al botón fijo.
+- Prueba manual en teléfono real (2026-12-01): superada. El botón fijo no tapa contenido, el número no se enlaza automáticamente y el final de la página no queda oculto.
+- Aclaraciones de la especificación fusionadas al archivar: MD-2.b mide el contenedor fijo `[data-testid=whatsapp-dock]` y LV-2.b se refiere al último elemento enfocable anterior al botón fijo.
+- Seguimientos no bloqueantes (verify): falta la tabla de evidencia TDD en el informe de apply; las pruebas de HS-6.b y MD-4.a dependen de clases de Tailwind; el anillo de foco del CTA del Hero se comprueba solo en escritorio; el Hero usa `<header>` dentro de `<main>` (valorar `<section>`).
 
 **Prompt de arranque.**
 
