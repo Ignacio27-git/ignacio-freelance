@@ -10,6 +10,7 @@ const sections = readdirSync(dir)
 // HP-4.b: the new copy modules follow the same hygiene as the sections.
 const copyModules = [
   "about.ts",
+  "contact-redirect.ts",
   "final-cta.ts",
   "footer.ts",
   "legal/notice.ts",
@@ -27,7 +28,19 @@ const legalComponents = ["LegalPage.tsx"].map((file) => ({
   file,
   text: readFileSync(new URL(`../legal/${file}`, dir), "utf8"),
 }));
-const sources = [...sections, ...copyModules, ...legalComponents];
+// CR-6: the interstitial body is a Server Component too. `ContactRedirect.tsx`
+// ("use client") and `schedule-redirect.ts` (window/document) are excluded on
+// purpose: they are the only browser-side files of the contact redirect.
+const contactComponents = ["ContactInterstitial.tsx"].map((file) => ({
+  file,
+  text: readFileSync(new URL(`../contact/${file}`, dir), "utf8"),
+}));
+const sources = [
+  ...sections,
+  ...copyModules,
+  ...legalComponents,
+  ...contactComponents,
+];
 
 describe("section hygiene", () => {
   it("finds the sections", () => {
@@ -43,8 +56,12 @@ describe("section hygiene", () => {
       "WhatsAppDock.tsx",
     ]);
     expect(legalComponents.map((s) => s.file)).toEqual(["LegalPage.tsx"]);
+    expect(contactComponents.map((s) => s.file)).toEqual([
+      "ContactInterstitial.tsx",
+    ]);
     expect(copyModules.map((s) => s.file)).toEqual([
       "about.ts",
+      "contact-redirect.ts",
       "final-cta.ts",
       "footer.ts",
       "legal/notice.ts",
