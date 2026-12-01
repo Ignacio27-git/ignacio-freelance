@@ -1,3 +1,11 @@
+import { Hero } from "@/components/sections/Hero";
+import { WhatsAppDock } from "@/components/sections/WhatsAppDock";
+
 export default function Home() {
-  return <h1>Ignacio Jiménez</h1>;
+  return (
+    <main>
+      <Hero />
+      <WhatsAppDock />
+    </main>
+  );
 }
