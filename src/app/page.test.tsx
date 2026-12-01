@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
 import { problem } from "@/content/problem";
+import { howIWork } from "@/content/process";
+import { projects } from "@/content/projects";
 import { services } from "@/content/services";
 
 describe("Home page", () => {
@@ -13,7 +15,7 @@ describe("Home page", () => {
     expect(headings[0]).toHaveTextContent("Ignacio Jiménez");
   });
 
-  it("HP-2.a has the heading outline h1, h2, h2, h3, h3 in document order", () => {
+  it("HP-2.a has the heading outline h1, h2, h2, h3, h3, h2, 3 x h3, h2, 2 x h3 in document order", () => {
     render(<Home />);
 
     const headings = screen.getAllByRole("heading");
@@ -25,11 +27,15 @@ describe("Home page", () => {
       [2, services.title],
       [3, services.items[0].title],
       [3, services.items[1].title],
+      [2, howIWork.title],
+      ...howIWork.steps.map((s) => [3, s.title]),
+      [2, projects.title],
+      ...projects.items.map((i) => [3, i.name]),
     ]);
     for (const h of headings) expect(h.querySelector("svg")).toBeNull();
   });
 
-  it("HP-1.a orders hero, problem, services and dock inside main", () => {
+  it("HP-1.a orders hero, problem, services, process, projects and dock inside main", () => {
     render(<Home />);
 
     const main = screen.getByRole("main");
@@ -37,6 +43,8 @@ describe("Home page", () => {
       screen.getByRole("heading", { level: 1 }).closest("header"),
       screen.getByRole("region", { name: problem.title }),
       screen.getByRole("region", { name: services.title }),
+      screen.getByRole("region", { name: howIWork.title }),
+      screen.getByRole("region", { name: projects.title }),
       screen.getByTestId("whatsapp-dock"),
     ]);
   });
@@ -58,6 +66,17 @@ describe("Home page", () => {
     expect(container.textContent ?? "").not.toMatch(
       /€|\beuros?\b|\bprecios?\b|\btarifas?\b|\d\s?(€|eur\b|euros?\b|\$|usd\b)/i,
     );
+    // Alts may say "precio" (they describe the screenshot) but never an amount.
+    for (const img of container.querySelectorAll("img")) {
+      expect(img.getAttribute("alt")).not.toMatch(
+        /€|\beuros?\b|\d\s?(€|eur\b|euros?\b|\$|usd\b)/i,
+      );
+    }
+  });
+
+  it("HP-4.c shows one image per project", () => {
+    render(<Home />);
+    expect(screen.getAllByRole("img")).toHaveLength(projects.items.length);
   });
 
   it("HS-4.c links only to internal contact routes", () => {
@@ -73,7 +92,12 @@ describe("Home page", () => {
     expect(
       container.querySelectorAll("button, form, input, iframe"),
     ).toHaveLength(0);
-    for (const name of [problem.title, services.title]) {
+    for (const name of [
+      problem.title,
+      services.title,
+      howIWork.title,
+      projects.title,
+    ]) {
       const region = screen.getByRole("region", { name });
       expect(region.querySelectorAll("a")).toHaveLength(0);
     }
