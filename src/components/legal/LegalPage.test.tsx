@@ -92,14 +92,14 @@ describe("LegalPage", () => {
     expect(container.textContent).toContain("Última actualización");
   });
 
-  it("OI-2.a resolves owner tokens, phone from contact, and shows placeholders", () => {
+  it("OI-2.a resolves owner tokens, phone from contact, and shows the data", () => {
     render(<LegalPage doc={doc} />);
     const first = screen.getByRole("region", { name: "Primera sección" });
     expect(first).toHaveTextContent(owner.name);
     expect(first).toHaveTextContent(owner.nif);
     expect(first).toHaveTextContent(owner.address.street);
     expect(first).toHaveTextContent(contact.phone.display);
-    expect(first).toHaveTextContent("[Pendiente: NIF]");
+    expect(first).toHaveTextContent(owner.nif);
   });
 
   it("renders the email as a mailto link", () => {

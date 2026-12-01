@@ -1,3 +1,5 @@
+import { readOwner } from "@/config/site-env";
+
 type OwnerConfig = {
   name: string;
   nif: string;
@@ -15,7 +17,7 @@ type OwnerConfig = {
 
 // Single source of the owner identity (D-96): the legal pages read it through
 // `lib/legal-owner.ts`. No phone here: it comes from `contact.phone` (D-22).
-export const owner = {
+const PLACEHOLDER_OWNER = {
   name: "[Pendiente: nombre y apellidos]",
   nif: "[Pendiente: NIF]",
   address: {
@@ -29,3 +31,7 @@ export const owner = {
   email: "pendiente@pendiente.invalid",
   isPlaceholder: true,
 } as const satisfies OwnerConfig;
+
+// The real identity comes from the build environment (`site-env`, D-23).
+export const owner: OwnerConfig =
+  readOwner(process.env) ?? PLACEHOLDER_OWNER;

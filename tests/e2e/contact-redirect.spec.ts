@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { contact } from "../../src/config/contact";
 import { buildTelHref, buildWhatsAppUrl } from "../../src/lib/contact-links";
 
 const WHATSAPP = buildWhatsAppUrl();
@@ -66,7 +67,9 @@ test.describe("/whatsapp", () => {
   test("CR-6.a shows the status and no number as text", async ({ page }) => {
     await page.goto("/whatsapp");
     await expect(page.getByRole("status")).toHaveText("Abriendo WhatsApp…");
-    await expect(page.locator("main")).not.toContainText("600 000 000");
+    await expect(page.locator("main")).not.toContainText(
+      contact.phone.display,
+    );
   });
 
   test("CR-3.f redirects after load plus the delay, replacing history", async ({
@@ -100,7 +103,7 @@ test.describe("/llamar", () => {
     await page.goto("/llamar");
     await expect(page.getByRole("status")).toHaveText("Llamando…");
     await expect(
-      page.getByRole("link", { name: "Si no se abre, llama al 600 000 000" }),
+      page.getByRole("link", { name: `Si no se abre, llama al ${contact.phone.display}` }),
     ).toHaveAttribute("href", TEL);
   });
 
