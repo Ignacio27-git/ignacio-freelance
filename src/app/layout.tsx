@@ -19,9 +19,15 @@ export const metadata: Metadata = {
   // A plain string, no title.template: legal titles stay full (D-99).
   title: seo.title,
   description: seo.description,
-  // Pages never set openGraph/twitter: metadata merges shallowly and would
-  // drop the file-based image. The canonical lives in each page, not here.
-  openGraph: { type: "website", locale: seo.locale, siteName: seo.siteName },
+  // The canonical lives in each page. Pages that need their own og:url
+  // rebuild openGraph through pageOpenGraph (shallow merge); interstitials
+  // inherit this one, home url included.
+  openGraph: {
+    type: "website",
+    locale: seo.locale,
+    siteName: seo.siteName,
+    url: "/",
+  },
   twitter: { card: "summary_large_image" },
   // The number is plain text; /llamar owns the tel: hand-off (HS-4).
   formatDetection: { telephone: false },

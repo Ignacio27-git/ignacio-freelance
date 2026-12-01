@@ -113,11 +113,12 @@ describe("RootLayout site metadata", () => {
     expect(metadata.description).toBe(seo.description);
   });
 
-  it("SM-3.1 sets only type, locale and site name on openGraph", () => {
+  it("SM-3.1 sets type, locale, site name and the home url on openGraph", () => {
     expect(metadata.openGraph).toEqual({
       type: "website",
       locale: seo.locale,
       siteName: seo.siteName,
+      url: "/",
     });
   });
 

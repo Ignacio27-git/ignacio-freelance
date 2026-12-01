@@ -22,6 +22,13 @@ describe("politica-privacidad route", () => {
     expect(metadata.alternates).toEqual({ canonical: legalRoutes.privacy });
   });
 
+  it("SM-3.1 sets og:url equal to its canonical", () => {
+    expect(metadata.openGraph).toMatchObject({
+      url: legalRoutes.privacy,
+      type: "website",
+    });
+  });
+
   it("renders the Política de privacidad h1", () => {
     render(<Page />);
     expect(
