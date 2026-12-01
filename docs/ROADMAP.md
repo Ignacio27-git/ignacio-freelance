@@ -348,7 +348,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 2.4 · Sobre mí, CTA final y pie
+## [x] 2.4 · Sobre mí, CTA final y pie
 
 **Objetivo.** Cerrar la página con la persona, una última llamada a la acción y los enlaces legales.
 
@@ -362,7 +362,13 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
+- Construido: `src/config/legal.ts`, `src/content/about.ts`, `final-cta.ts` y `footer.ts`, `src/components/sections/About.tsx`, `FinalCta.tsx` y `Footer.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, About, FinalCta, botón fijo, `layout.tsx` con el pie tras `{children}` y el retrato en `public/about/ignacio.webp`.
+- Esquema de títulos de la página: 14 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2, h2, h2). Enlaces de la página: cinco (`/llamar` ×2, `/whatsapp` ×3) más los dos legales del pie.
+- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` tampoco existen todavía (paso 3.2), así que no se comprueba aún el pie en ellas (aceptado en D-91).
+- Tests nuevos: contenido, configuración legal, las tres secciones, pie en el layout (tras `main`, hijo de `body`), composición de la página (14 títulos, 8 hijos en `main`, 5 enlaces, tres de WhatsApp con `noopener` sin `noreferrer`), higiene ampliada, retrato (RIFF/WEBP, 800 × 1000, menos de 150 KB) y E2E de retrato, CTA final, pie, orden de tabulación y despeje del botón fijo. Evidencia rojo → verde en contenido, secciones, layout y página; el E2E se escribió con el código ya verde.
+- Retrato: la foto es de estudio sobre fondo gris, no el retrato con luz de día de D-21; el usuario la aportó como suya y se acepta (D-90).
+- Desviaciones registradas abajo: foto de estudio, pie dentro de `components/sections/`, renombrado del test de imágenes, dos botones de WhatsApp en móvil, pie en las redirecciones y excepción de tamaño.
 
 **Prompt de arranque.**
 
@@ -553,3 +559,9 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.3 | No se crean `ProcessStep` ni `ProjectCard` en `molecules/`, aunque el mapa de `ARCHITECTURE.md` los citaba | Un solo uso; D-80 y D-42 (D-81) |
 | 2026-12-01 | 2.3 | Los textos alternativos incluyen la palabra «precio» y el test de alts solo prohíbe importes y monedas | Los alts aprobados describen la captura y no muestran ninguna cifra (D-86, D-12) |
 | 2026-12-01 | 2.3 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; cinco commits pequeños en un solo PR (D-87) |
+| 2026-12-01 | 2.4 | El retrato es una foto de estudio sobre fondo gris, no el retrato natural con luz de día que describía D-21 | El usuario aportó esa foto como su retrato; se recortó al centro a 4:5 (D-90) |
+| 2026-12-01 | 2.4 | `Footer.tsx` vive en `components/sections/`, aunque lo pinta el layout | Coincide con el mapa de `ARCHITECTURE.md` y entra en el test de higiene de las secciones (D-91) |
+| 2026-12-01 | 2.4 | `project-images.test.ts` pasa a `images.test.ts` y añade el caso del retrato | Un único archivo de comprobación de imágenes, sin copiar `webpSize` (D-95) |
+| 2026-12-01 | 2.4 | En móvil hay dos botones de WhatsApp visibles a la vez al final de la página (CTA final y botón fijo) | Decisión del usuario; sin JavaScript para ocultar el botón fijo (D-93) |
+| 2026-12-01 | 2.4 | El pie se pinta en el layout y por eso también aparecerá en `/whatsapp` y `/llamar` cuando existan (paso 3.2) | Decisión del usuario (D-91) |
+| 2026-12-01 | 2.4 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; un solo PR de fase (D-95) |

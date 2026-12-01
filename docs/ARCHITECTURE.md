@@ -71,6 +71,15 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 - Los textos salen de `src/content/process.ts` (export `howIWork`) y `projects.ts`. Los pasos son una lista `<ol>` con filetes y numeral decorativo (`aria-hidden`); los proyectos son `<article>` con imagen y texto alternados desde 760 px (la imagen va primero en móvil). Ids `process-title` y `projects-title`, sin anclas públicas, sin enlaces.
 - Las capturas van en `public/projects/<id>.webp` con `next/image` `unoptimized`, medidas explícitas, `loading="lazy"` y `decoding="async"` (D-82, D-83). La exportación las copia a `out/projects/`. Worth4Team está fuera hasta que se termine (D-85).
 
+### Sobre mí, CTA final y pie (paso 2.4)
+
+- `src/app/page.tsx` compone `Hero`, `Problem`, `Services`, `Process`, `Projects`, `About`, `FinalCta` y `WhatsAppDock`, en ese orden; el botón fijo sigue siendo el último hijo de `<main>`. El esquema de títulos pasa a 14: se añaden dos h2 al final («Soy Ignacio» y «Cuéntame tu caso»).
+- `Footer` lo pinta `src/app/layout.tsx` después de `{children}`, fuera de `<main>` y como hijo directo de `<body>`; lo comparten todas las rutas, incluidas `/whatsapp` y `/llamar` cuando existan (D-91). `body` ya reserva el hueco del botón fijo en móvil, así que no hay CSS nuevo. El orden de tabulación acaba en CTA final, «o llámame», botón fijo y enlaces legales.
+- Los textos salen de `src/content/about.ts`, `final-cta.ts` y `footer.ts`; las rutas legales, de `src/config/legal.ts` (`legalRoutes`), que usarán también las páginas del paso 3.1 (D-92). El nombre y la etiqueta de WhatsApp del CTA final se reutilizan de `hero.ts`.
+- `About`: retrato a la izquierda desde 760 px (columna de 340 px) y apilado por encima en móvil; los tres hechos son una lista `ul` con filetes (D-79), sin tarjeta. «IC Grupo» es texto plano (D-89). Id `about-title`, sin ancla pública.
+- `FinalCta`: una sola tarjeta (`data-surface="card"`) con la cabecera monograma + nombre + línea, separador, título, texto, botón de WhatsApp (nueva pestaña, `rel="noopener"`) y el enlace «o llámame» a `/llamar` (misma pestaña). Id `final-cta-title`; no muestra teléfono (D-94).
+- El retrato es `public/about/ignacio.webp` (800 × 1000, menos de 150 KB; D-90) con `next/image` `unoptimized`, `loading="lazy"` y sin `priority`. La exportación lo copia a `out/about/`. `src/content/images.test.ts` comprueba las capturas y el retrato.
+
 ### Hero y botón fijo (paso 2.1)
 
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
@@ -132,11 +141,11 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
-| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.3) |
-| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3) |
-| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existe `contact.ts` (paso 2.1) |
+| `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx`, `About.tsx`, `FinalCta.tsx`, `Footer.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.4); `Footer.tsx` lo pinta el layout |
+| `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4) |
+| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) y `legal.ts` con las rutas legales (paso 2.4) |
 | `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) y enlaces `wa.me` y `tel:` (`contact-links.ts`) |
-| `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83) |
+| `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83); `public/about/ignacio.webp` es el retrato (800 × 1000, menos de 150 KB; D-90) |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
@@ -170,7 +179,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 2.3 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 2.4 existen `src/app/`, `src/components/atoms/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
