@@ -18,6 +18,10 @@ describe("aviso-legal route", () => {
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });
 
+  it("SM-2.1 declares its own canonical path", () => {
+    expect(metadata.alternates).toEqual({ canonical: legalRoutes.notice });
+  });
+
   it("renders the Aviso legal h1", () => {
     render(<Page />);
     expect(

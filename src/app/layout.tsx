@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
 import { Footer } from "@/components/sections/Footer";
+import { site } from "@/config/site";
+import { seo } from "@/content/seo";
 import "./globals.css";
 
 // Variable font: one self-hosted file, no weight list. Weights in use
@@ -13,7 +15,14 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Ignacio Jiménez",
+  metadataBase: new URL(site.url),
+  // A plain string, no title.template: legal titles stay full (D-99).
+  title: seo.title,
+  description: seo.description,
+  // Pages never set openGraph/twitter: metadata merges shallowly and would
+  // drop the file-based image. The canonical lives in each page, not here.
+  openGraph: { type: "website", locale: seo.locale, siteName: seo.siteName },
+  twitter: { card: "summary_large_image" },
   // The number is plain text; /llamar owns the tel: hand-off (HS-4).
   formatDetection: { telephone: false },
 };

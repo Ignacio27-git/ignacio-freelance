@@ -18,6 +18,10 @@ describe("politica-privacidad route", () => {
     expect(metadata.robots).toEqual({ index: false, follow: true });
   });
 
+  it("SM-2.1 declares its own canonical path", () => {
+    expect(metadata.alternates).toEqual({ canonical: legalRoutes.privacy });
+  });
+
   it("renders the Política de privacidad h1", () => {
     render(<Page />);
     expect(

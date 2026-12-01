@@ -21,6 +21,10 @@ describe("whatsapp route", () => {
     );
   });
 
+  it("SM-2.2 emits no canonical link", () => {
+    expect(metadata.alternates).toBeUndefined();
+  });
+
   it("CR-8 exports noindex, follow metadata with a Spanish title", () => {
     expect(metadata.title).toBe(contactRedirect.whatsapp.title);
     expect(metadata.robots).toEqual({ index: false, follow: true });
