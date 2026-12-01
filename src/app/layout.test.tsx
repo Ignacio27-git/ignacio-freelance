@@ -9,6 +9,8 @@ const hankenGrotesk = vi.hoisted(() =>
 vi.mock("next/font/google", () => ({ Hanken_Grotesk: hankenGrotesk }));
 
 import RootLayout, { metadata, viewport } from "@/app/layout";
+import { site } from "@/config/site";
+import { seo } from "@/content/seo";
 
 // The font loader runs once at import time; snapshot its calls before any
 // per-test mock reset can clear them.
@@ -94,5 +96,39 @@ describe("RootLayout viewport and metadata for the dock", () => {
 
   it("HS-4.d stops iOS from auto-linking the visible number", () => {
     expect(metadata.formatDetection).toEqual({ telephone: false });
+  });
+});
+
+describe("RootLayout site metadata", () => {
+  it("SM-1.1 resolves relative URLs against the canonical origin", () => {
+    expect(String(metadata.metadataBase)).toBe(`${site.url}/`);
+  });
+
+  it("SM-1.2 sets a plain home title with no template", () => {
+    expect(metadata.title).toBe(seo.title);
+    expect(typeof metadata.title).toBe("string");
+  });
+
+  it("SM-1.3 sets the description from the copy module", () => {
+    expect(metadata.description).toBe(seo.description);
+  });
+
+  it("SM-3.1 sets type, locale, site name and the home url on openGraph", () => {
+    expect(metadata.openGraph).toEqual({
+      type: "website",
+      locale: seo.locale,
+      siteName: seo.siteName,
+      url: "/",
+    });
+  });
+
+  it("SM-3.2 asks for a large summary card and sets no image by hand", () => {
+    expect(metadata.twitter).toEqual({ card: "summary_large_image" });
+  });
+
+  it("SM-1.4 defines no keywords, robots or layout-level canonical", () => {
+    expect(metadata.keywords).toBeUndefined();
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.alternates).toBeUndefined();
   });
 });

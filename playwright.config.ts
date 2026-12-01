@@ -1,4 +1,10 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// `next build` loads .env.local itself; Playwright must see the same values so
+// expectations derived from `contact`/`owner` match the built HTML. Variables
+// already in the environment win (process.loadEnvFile never overwrites).
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;

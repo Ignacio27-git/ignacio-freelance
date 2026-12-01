@@ -70,6 +70,8 @@ const headersText = readText(HEADERS_PATH);
 const { rules, malformed } = parseHeaders(headersText);
 const globalRule = rules.get("/*");
 const staticRule = rules.get("/_next/static/*");
+const ALIAS_RULE = "https://ignacio-freelance.pages.dev/*";
+const aliasRule = rules.get(ALIAS_RULE);
 const workflow = readText(WORKFLOW_PATH);
 
 describe("Cloudflare deploy contract", () => {
@@ -96,7 +98,7 @@ describe("Cloudflare deploy contract", () => {
   describe("REQ-CF-02 global rule block", () => {
     it("defines the confirmed security headers under /*", () => {
       expect(globalRule, "missing /* rule").toBeDefined();
-      expect(globalRule?.get("x-robots-tag")).toContain("noindex");
+      expect(globalRule?.has("x-robots-tag")).toBe(false);
       expect(globalRule?.get("x-content-type-options")).toBe("nosniff");
       expect(globalRule?.get("referrer-policy")).toBe(
         "strict-origin-when-cross-origin",
@@ -106,6 +108,21 @@ describe("Cloudflare deploy contract", () => {
         "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
       );
       expect(globalRule?.has("content-security-policy")).toBe(true);
+    });
+  });
+
+  describe("R1.2a noindex is scoped to the pages.dev alias (D-49)", () => {
+    it("sets noindex only under the alias rule line", () => {
+      expect(aliasRule, `missing ${ALIAS_RULE} rule`).toBeDefined();
+      expect(aliasRule?.get("x-robots-tag")).toBe("noindex");
+      expect(aliasRule?.size).toBe(1);
+    });
+
+    it("sets X-Robots-Tag in no other rule block (Cloudflare rules are additive)", () => {
+      const setters = [...rules.entries()]
+        .filter(([, headers]) => headers.has("x-robots-tag"))
+        .map(([path]) => path);
+      expect(setters).toEqual([ALIAS_RULE]);
     });
   });
 

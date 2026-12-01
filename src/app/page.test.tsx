@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import Home from "@/app/page";
+import Home, { metadata } from "@/app/page";
 import { about } from "@/content/about";
 import { finalCta } from "@/content/final-cta";
 import { problem } from "@/content/problem";
@@ -147,5 +147,29 @@ describe("Home page", () => {
       expect(region.querySelectorAll("a")).toHaveLength(0);
     }
     expect(container.querySelectorAll("a")).toHaveLength(5);
+  });
+});
+
+describe("Home page JSON-LD", () => {
+  it("SM-6.1/6.4 renders one Person ld+json script as a sibling of main", () => {
+    const { container } = render(<Home />);
+    const scripts = container.querySelectorAll(
+      'script[type="application/ld+json"]',
+    );
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]!.closest("main")).toBeNull();
+    expect(JSON.parse(scripts[0]!.textContent ?? "")).toMatchObject({
+      "@type": "Person",
+      name: "Ignacio Jiménez",
+    });
+  });
+});
+
+describe("Home page metadata", () => {
+  it("SM-2.1 declares the root canonical and nothing else", () => {
+    expect(metadata.alternates).toEqual({ canonical: "/" });
+    expect(metadata.robots).toBeUndefined();
+    expect(metadata.openGraph).toBeUndefined();
+    expect(metadata.twitter).toBeUndefined();
   });
 });

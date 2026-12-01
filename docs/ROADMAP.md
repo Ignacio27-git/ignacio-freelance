@@ -137,7 +137,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Proyecto de Cloudflare Pages conectado al repositorio mediante la integración Git (D-29), con vistas previas por PR.
 - Zona de Cloudflare creada y *nameservers* de Cloudflare configurados en Vercel (D-06), tras revisar los registros DNS existentes.
 - Dominio raíz y `www` con HTTPS; `www` redirige al raíz.
-- Mientras no haya contenido, el sitio publicado no se indexa (`noindex`).
+- Mientras no haya contenido, el sitio publicado no se indexa (`noindex`). _Superado en el paso 3.3: el `noindex` queda solo en el alias `pages.dev` (D-119)._
 - Pasos manuales del panel documentados en `docs/ARCHITECTURE.md`.
 
 **Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
@@ -262,7 +262,7 @@ Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus oc
 - Tests nuevos: configuración, enlaces, contenido, Hero, botón fijo, higiene de `sections/`, contrato de fuente única del número (`tests/architecture/contact-single-source.contract.test.ts`) y E2E sobre el build (enlaces por atributo, `rel`, `format-detection`, `viewport-fit`, foco visible, botón fijo pegado al borde, hueco inferior y corte en 1023/1024 px).
 - Evidencia rojo → verde en los tests de `safe-rel`, `Button`, `Link`, `contact`, `contact-links`, Hero, botón fijo y layout. Los tests de higiene y de fuente única se escribieron junto con la implementación y pasaron a la primera; el E2E no se ejecutó en rojo contra la página anterior.
 - Verificación local de la implementación: lint sin avisos, typecheck, 22 archivos y 164 tests unitarios y 14 E2E en verde (8 omitidos por estar limitados a un proyecto de Playwright).
-- Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`.
+- Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`. _Actualizado en 3.3: el número real sale del entorno de build y ya no se versiona (D-120)._
 - Prueba manual en teléfono real (2026-12-01): superada. El botón fijo no tapa contenido, el número no se enlaza automáticamente y el final de la página no queda oculto.
 - Aclaraciones de la especificación fusionadas al archivar: MD-2.b mide el contenedor fijo `[data-testid=whatsapp-dock]` y LV-2.b se refiere al último elemento enfocable anterior al botón fijo.
 - Seguimientos no bloqueantes (verify): falta la tabla de evidencia TDD en el informe de apply; las pruebas de HS-6.b y MD-4.a dependen de clases de Tailwind; el anillo de foco del CTA del Hero se comprueba solo en escritorio; el Hero usa `<header>` dentro de `<main>` (valorar `<section>`).
@@ -328,7 +328,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-81 a D-87 tomadas.
+**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verify: PASS WITH WARNINGS, 0 CRITICAL. Cambio archivado. D-81 a D-87 tomadas.
 - Construido: `src/content/process.ts` (export `howIWork`, para no ocultar el global `process` de Node) y `projects.ts` (textos aprobados al pie de la letra), `src/components/sections/Process.tsx` y `Projects.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, botón fijo, y dos capturas en `public/projects/`.
 - Capturas: el usuario aprobó las dos (buscahogar de la demo pública, con filtro de alquiler en Granada; ignacioymaria en producción con datos sustituidos en el DOM por otros inventados, sin escrituras en ningún backend). La captura de Worth4Team se descartó al retirar el proyecto.
 - Tests nuevos: contenido y alts, formato de las imágenes (RIFF/WEBP, 1200 × 900, menos de 150 KB), secciones, higiene ampliada, composición de la página (esquema de 12 títulos: h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y E2E de pasos, proyectos, carga de imágenes y sin desbordamiento. Evidencia rojo → verde en contenido, secciones y página; el test de imágenes y el E2E se escribieron con el código ya verde.
@@ -362,10 +362,10 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
+**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verify: PASS WITH WARNINGS, 0 CRITICAL. Cambio archivado. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
 - Construido: `src/config/legal.ts`, `src/content/about.ts`, `final-cta.ts` y `footer.ts`, `src/components/sections/About.tsx`, `FinalCta.tsx` y `Footer.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, About, FinalCta, botón fijo, `layout.tsx` con el pie tras `{children}` y el retrato en `public/about/ignacio.webp`.
 - Esquema de títulos de la página: 14 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2, h2, h2). Enlaces de la página: cinco (`/llamar` ×2, `/whatsapp` ×3) más los dos legales del pie.
-- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` tampoco existen todavía (paso 3.2), así que no se comprueba aún el pie en ellas (aceptado en D-91).
+- Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` existen desde el paso 3.2 y también llevan el pie (D-91).
 - Tests nuevos: contenido, configuración legal, las tres secciones, pie en el layout (tras `main`, hijo de `body`), composición de la página (14 títulos, 8 hijos en `main`, 5 enlaces, tres de WhatsApp con `noopener` sin `noreferrer`), higiene ampliada, retrato (RIFF/WEBP, 800 × 1000, menos de 150 KB) y E2E de retrato, CTA final, pie, orden de tabulación y despeje del botón fijo. Evidencia rojo → verde en contenido, secciones, layout y página; el E2E se escribió con el código ya verde.
 - Retrato: la foto es de estudio sobre fondo gris, no el retrato con luz de día de D-21; el usuario la aportó como suya y se acepta (D-90).
 - Desviaciones registradas abajo: foto de estudio, pie dentro de `components/sections/`, renombrado del test de imágenes, dos botones de WhatsApp en móvil, pie en las redirecciones y excepción de tamaño.
@@ -387,7 +387,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la ley, mide los contactos y se comparte bien.
 
-## [ ] 3.1 · Páginas legales
+## [x] 3.1 · Páginas legales
 
 **Objetivo.** Aviso legal (LSSI) y Política de privacidad (D-18).
 
@@ -399,7 +399,12 @@ Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la le
 
 **Depende de.** 2.4.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `legal-pages` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con ocho commits (uno por unidad de trabajo). Verify: PASS WITH WARNINGS, 0 CRITICAL. La frase de la política de privacidad que justificaba la ausencia de aviso de cookies se retiró en 0b58237 (`fix(legal): drop cookie banner justification from privacy copy`). Cambio archivado. D-96 a D-106 tomadas; D-23 sigue abierta (valores reales).
+- Construido: `src/config/owner.ts`, `src/lib/legal-owner.ts`, `src/content/legal/` (`types.ts`, `notice.ts`, `privacy.ts`), `src/components/legal/LegalPage.tsx`, las rutas `/aviso-legal` y `/politica-privacidad`, los contratos `owner-single-source` y `launch-readiness`, la higiene ampliada y `tests/e2e/legal.spec.ts`.
+- Los enlaces legales del pie dejan de devolver 404 (fin del estado provisional del paso 2.4).
+- Los datos del titular son provisionales («[Pendiente: …]», `isPlaceholder: true`) y el teléfono sigue siendo el de D-22.
+- **Lista de lanzamiento pendiente (bloquea el lanzamiento, no el merge):** revisión de los textos por una persona con conocimientos legales; consultar con una gestoría las implicaciones fiscales y de Seguridad Social de cobrar sin alta de autónomo; datos reales del titular (D-22, D-23); comprobar en el sitio publicado que no se envía ninguna cookie (`Set-Cookie`); comprobar la entrada de Cloudflare en el registro del Marco de Privacidad de Datos (dataprivacyframework.gov/list); comprobar la FAQ de WhatsApp sobre el chat con enlace (click-to-chat); revisar el texto de «Cookies y medición» cuando el paso 3.2 active la analítica.
+- **Para el paso 3.3:** retirar la condición de entorno de `tests/architecture/launch-readiness.contract.test.ts` para que la guarda falle mientras los datos sean provisionales.
 
 **Prompt de arranque.**
 
@@ -414,7 +419,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 3.2 · Redirecciones de contacto y analítica
+## [x] 3.2 · Redirecciones de contacto y analítica
 
 **Objetivo.** Contar los clics en WhatsApp y llamada como páginas vistas (D-07, D-08).
 
@@ -427,7 +432,10 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 0.4, 2.1.
 
-**Notas:**
+**Notas:** 2026-12-01 · Cambio SDD `contact-tracking` aplicado con Strict TDD en la rama `feature-3-legal-analytics-seo`, con cinco commits (uno por unidad de trabajo). D-28 cerrada; D-107 a D-110 tomadas.
+- Construido: `src/components/contact/` (`schedule-redirect.ts`, `ContactRedirect.tsx`, `ContactInterstitial.tsx`), `src/content/contact-redirect.ts`, las rutas `/whatsapp` y `/llamar`, el contrato `tests/architecture/contact-redirect.contract.test.ts`, la higiene ampliada y `tests/e2e/contact-redirect.spec.ts`. El e2e comprueba la navegación a `tel:` con el evento `Page.frameRequestedNavigation` del protocolo de Chrome (CDP).
+- **Pendiente tras el primer despliegue:** comprobar en el panel de Cloudflare Web Analytics que cada visita a `/whatsapp` y `/llamar` cuenta como página vista (D-110). Revisar también el texto de «Cookies y medición» de la política de privacidad ahora que la medición está en uso.
+- La analítica activa en todas las páginas es el interruptor de Metrics del proyecto de Pages (paso 7 de la puesta en marcha); no hay código en el repositorio (D-53).
 
 **Prompt de arranque.**
 
@@ -442,7 +450,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 3.3 · SEO, metadatos e imagen para compartir
+## [x] 3.3 · SEO, metadatos e imagen para compartir
 
 **Objetivo.** Que el enlace se vea bien al compartirlo por WhatsApp y que la web se pueda encontrar.
 
@@ -453,10 +461,32 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
 - Datos estructurados básicos (persona o servicio profesional), si se aprueban.
 - Test que falla mientras `contact.phone.isPlaceholder` sea `true` (D-22): el número real debe estar antes de publicar.
+- Retirar la condición de entorno de `tests/architecture/launch-readiness.contract.test.ts` (paso 3.1, D-98) para que también falle con los datos del titular provisionales (D-23).
 
 **Depende de.** 2.4, 3.2.
 
 **Notas:**
+
+- Estado: cambio `seo-metadata` verificado (PASS WITH WARNINGS, 0 críticos; 22/22 requisitos y 31/31 escenarios automáticos; `sdd/seo-metadata/verify-report`) y archivado en Engram (`sdd/seo-metadata/archive-report`). Paso hecho; la lista manual de abajo bloquea el lanzamiento, no el merge (mismo criterio que el paso 3.1). Rama `feature-3-legal-analytics-seo`, sin `push`.
+- Commits del paso (nueve unidades, un PR, `size:exception` de 1.844 líneas añadidas frente a `10843fc`, 1.739 sin documentación, reconfirmada por el usuario; D-125): `9df6e2c` metadatos y canonical, `54f58b2` `sitemap` y `robots`, `d864138` JSON-LD, `7187209` `noindex` solo en el alias, `a1631cc` marca e imagen para compartir, `f8a07e2` `og:url`, `9c99167` e2e de SEO, `7bdf494` datos desde el entorno, `274307e` guardas de lanzamiento siempre activas.
+- Resultado: título, descripción, canonical, Open Graph y Twitter en `out/index.html`; `sitemap.xml` con solo `/`; `robots.txt` sin `Disallow`; imagen 1200 × 630 y conjunto de iconos aprobados por el usuario; JSON-LD `Person` solo en la home (D-111 a D-119).
+- El teléfono y los datos del titular ya no están en el repositorio: se leen de variables `SITE_*` en el build (D-120 a D-123). El test «que falla mientras `isPlaceholder` sea `true`» se sustituye por la bandera estricta de Production y por guardas siempre activas sobre datos falsos. La condición de entorno de la guarda desaparece (D-98 sustituida).
+- Pruebas: Strict TDD con evidencia rojo → verde por tarea en Engram (`sdd/seo-metadata/apply-progress`). Sin variables, `pnpm build` genera los marcadores «[Pendiente: …]»; con las diez variables y la bandera el build pasa y las páginas legales salen sin ellos; con un grupo incompleto o la bandera sin datos falla nombrando variables y D-22 o D-23, nunca valores.
+- `process.loadEnvFile` no sobrescribe variables ya presentes (comprobado en Node 22): un valor del shell gana al de `.env.local`.
+
+**Lista manual del usuario (el agente no puede hacerla; bloquea el lanzamiento, no el merge):**
+
+Antes del despliegue:
+- [ ] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca).
+- [ ] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
+- [ ] **Preview**: las mismas diez `SITE_*`, sin `SITE_REQUIRE_REAL_DATA`. Volver a desplegar.
+
+Tras el despliegue:
+- [ ] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
+- [ ] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
+- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200.
+- [ ] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo.
+- [ ] Anotar aquí el resultado de estas comprobaciones.
 
 **Prompt de arranque.**
 
@@ -565,3 +595,13 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 2.4 | En móvil hay dos botones de WhatsApp visibles a la vez al final de la página (CTA final y botón fijo) | Decisión del usuario; sin JavaScript para ocultar el botón fijo (D-93) |
 | 2026-12-01 | 2.4 | El pie se pinta en el layout y por eso también aparecerá en `/whatsapp` y `/llamar` cuando existan (paso 3.2) | Decisión del usuario (D-91) |
 | 2026-12-01 | 2.4 | El cambio supera el presupuesto de 800 líneas de revisión (`size:exception`) | Aceptado por el usuario; un solo PR de fase (D-95) |
+| 2026-12-01 | 3.1 | El paso se entrega en un único PR con `size:exception` (D-106) y ocho commits | El usuario lo aprobó; las unidades se revisan mejor por commit |
+| 2026-12-01 | 3.1 | El correo provisional es `pendiente@pendiente.invalid` y no un texto «[Pendiente: …]» | El tipo del correo exige forma de dirección (D-100) |
+| 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
+| 2026-12-01 | 3.2 | `/llamar` muestra `contact.phone.display` («600 000 000»), no un número internacional «+34 …» como esbozaba la propuesta | Evita añadir un campo a la configuración (D-108) |
+| 2026-12-01 | 3.2 | El `meta refresh` del `<noscript>` espera 0 s en lugar de una cuenta atrás | Sin JavaScript no hay baliza que esperar con garantías; la especificación admite cualquier número entero no negativo (D-107) |
+| 2026-12-01 | 3.3 | Teléfono y datos del titular salen de variables de entorno de build, no del repositorio (el plan original los fijaba en `src/config`) | El repositorio es público y el usuario no quiere esos datos en git; Cloudflare y `.env.local` los aportan (D-120) |
+| 2026-12-01 | 3.3 | La condición de entorno de la guarda se retira, pero las guardas comprueban datos falsos y no los reales; el bloqueo real es la bandera `SITE_REQUIRE_REAL_DATA=1` solo en Production | La CI no lleva secretos (D-47); un test que exigiera datos reales haría inservible `pnpm test` (D-121, D-123) |
+| 2026-12-01 | 3.3 | Se añade `og:url` (igual al canonical), que el diseño inicial descartaba | La especificación lo pedía y Next no lo emite solo (D-113) |
+| 2026-12-01 | 3.3 | El paso se entrega con `size:exception` de 1.844 líneas añadidas, 1.739 sin documentación (el pronóstico inicial era de 650 a 750) | Aprobada y reconfirmada por el usuario; el cambio de origen de datos añadió dos unidades (D-125) |
+| 2026-12-01 | 3.3 | El `noindex` global del paso 0.4 queda superado: solo el alias `pages.dev` lo conserva | Ejecuta D-49 (D-119) |
