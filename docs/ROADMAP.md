@@ -328,7 +328,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-81 a D-87 tomadas.
+**Notas:** 2026-12-01 · Cambio SDD `process-projects` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verify: PASS WITH WARNINGS, 0 CRITICAL. Cambio archivado. D-81 a D-87 tomadas.
 - Construido: `src/content/process.ts` (export `howIWork`, para no ocultar el global `process` de Node) y `projects.ts` (textos aprobados al pie de la letra), `src/components/sections/Process.tsx` y `Projects.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, botón fijo, y dos capturas en `public/projects/`.
 - Capturas: el usuario aprobó las dos (buscahogar de la demo pública, con filtro de alquiler en Granada; ignacioymaria en producción con datos sustituidos en el DOM por otros inventados, sin escrituras en ningún backend). La captura de Worth4Team se descartó al retirar el proyecto.
 - Tests nuevos: contenido y alts, formato de las imágenes (RIFF/WEBP, 1200 × 900, menos de 150 KB), secciones, higiene ampliada, composición de la página (esquema de 12 títulos: h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2) y E2E de pasos, proyectos, carga de imágenes y sin desbordamiento. Evidencia rojo → verde en contenido, secciones y página; el test de imágenes y el E2E se escribieron con el código ya verde.
@@ -362,7 +362,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 **Depende de.** 2.1.
 
-**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Pendiente de verify y archivo. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
+**Notas:** 2026-12-01 · Cambio SDD `about-closing` aplicado con Strict TDD en la rama `feature-2-landing-content`. Verify: PASS WITH WARNINGS, 0 CRITICAL. Cambio archivado. D-89 a D-95 tomadas; D-21 y D-24 cerradas.
 - Construido: `src/config/legal.ts`, `src/content/about.ts`, `final-cta.ts` y `footer.ts`, `src/components/sections/About.tsx`, `FinalCta.tsx` y `Footer.tsx`, `page.tsx` con el orden Hero, Problem, Services, Process, Projects, About, FinalCta, botón fijo, `layout.tsx` con el pie tras `{children}` y el retrato en `public/about/ignacio.webp`.
 - Esquema de títulos de la página: 14 (h1, h2, h2, h3, h3, h2, h3 ×3, h2, h3 ×2, h2, h2). Enlaces de la página: cinco (`/llamar` ×2, `/whatsapp` ×3) más los dos legales del pie.
 - Estado provisional: los enlaces `/aviso-legal` y `/politica-privacidad` devuelven 404 hasta el paso 3.1; el sitio sigue en `noindex` (D-49, D-92). `/whatsapp` y `/llamar` tampoco existen todavía (paso 3.2), así que no se comprueba aún el pie en ellas (aceptado en D-91).
