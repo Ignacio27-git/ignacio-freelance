@@ -39,3 +39,16 @@ describe("project screenshots", () => {
     },
   );
 });
+
+describe("about portrait", () => {
+  it("AB-4.a is a valid 4:5 webp of 800x1000 under 150 KB", () => {
+    const url = new URL("../../public/about/ignacio.webp", import.meta.url);
+    const buf = readFileSync(url);
+    expect(buf.toString("ascii", 0, 4)).toBe("RIFF");
+    expect(buf.toString("ascii", 8, 12)).toBe("WEBP");
+    expect(statSync(url).size).toBeLessThan(MAX_BYTES);
+    const { width, height } = webpSize(buf);
+    expect({ width, height }).toEqual({ width: 800, height: 1000 });
+    expect(Math.abs(width / height - 4 / 5)).toBeLessThan((4 / 5) * 0.005);
+  });
+});
