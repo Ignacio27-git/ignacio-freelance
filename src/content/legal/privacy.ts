@@ -185,7 +185,7 @@ export const privacy = {
         {
           kind: "p",
           text: [
-            "Cloudflare puede usar cookies técnicas de seguridad estrictamente necesarias para prestar el servicio. Por eso el sitio no muestra un aviso de cookies.",
+            "Cloudflare puede usar cookies técnicas de seguridad estrictamente necesarias para prestar el servicio.",
           ],
         },
       ],
