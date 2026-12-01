@@ -86,7 +86,7 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 - `src/components/legal/LegalPage.tsx` pinta `<main>` con el enlace «Volver al inicio», un `h1`, «Última actualización» en `<time>`, y una `section aria-labelledby` con `h2` por sección. No pinta el botón fijo de WhatsApp (D-101). El pie lo sigue pintando el layout (D-91).
 - `src/content/legal/` (`types.ts`, `notice.ts`, `privacy.ts`): el texto es un dato tipado con bloques (`p`, `list`, `facts`) y fichas `{ owner }` y `{ link }` (D-96).
 - `src/config/owner.ts` es la única fuente de los datos del titular y `src/lib/legal-owner.ts` (`ownerField`) los resuelve; el teléfono sale de `contact.phone.display` (D-97). Mientras `isPlaceholder` sea `true` se muestran como «[Pendiente: …]» (D-100).
-- Contratos: `tests/architecture/owner-single-source.contract.test.ts` (los valores del titular solo en `config/owner.ts`) y `launch-readiness.contract.test.ts` (solo con `LAUNCH_READINESS=1`; el paso 3.3 retira la condición, D-98). `hygiene.test.ts` cubre también `legal/notice.ts`, `legal/privacy.ts` y `LegalPage.tsx`.
+- Contratos: `tests/architecture/owner-single-source.contract.test.ts` (los valores del titular solo en `config/owner.ts`) y `launch-readiness.contract.test.ts` (sustituido en el paso 3.3 por guardas siempre activas, D-123). `hygiene.test.ts` cubre también `legal/notice.ts`, `legal/privacy.ts` y `LegalPage.tsx`.
 - E2E: `tests/e2e/legal.spec.ts` (200, `lang`, un `h1`, `noindex, follow`, pie, enlace de vuelta, sin botón fijo, sin desplazamiento horizontal a 390 px, enlace desde el pie).
 
 ### Hero y botón fijo (paso 2.1)
@@ -105,8 +105,20 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 | `/llamar` | Página intermedia que redirige a `tel:<número>` (D-08); `out/llamar.html`, `noindex, follow`; muestra el número (paso 3.2, D-108, D-109) |
 | `/aviso-legal` | Aviso legal (LSSI); `out/aviso-legal.html`, `noindex, follow` (paso 3.1, D-99) |
 | `/politica-privacidad` | Política de privacidad (RGPD y LOPDGDD); `out/politica-privacidad.html`, `noindex, follow` (paso 3.1, D-99) |
+| `/sitemap.xml` | Generado por `src/app/sitemap.ts`: solo la URL de la home (paso 3.3, D-117) |
+| `/robots.txt` | Generado por `src/app/robots.ts`: `Allow: /` y la línea `Sitemap`, sin `Disallow` (paso 3.3, D-117) |
 
 Las rutas públicas van en español porque el sitio es en español; los nombres exactos se confirman en su paso.
+
+## SEO y metadatos (paso 3.3)
+
+- **Fuente única.** `src/config/site.ts` (`site.url`, `site.indexedRoutes`) y `src/content/seo.ts` (título, descripción, `siteName`, `locale`, texto alternativo de la imagen y `jobTitle`). Los metadatos y el JSON-LD leen de ahí y no retipean textos (D-111).
+- **`layout.tsx`** fija `metadataBase`, título, descripción, `openGraph` (`type`, `locale`, `siteName`) y `twitter.card` (`summary_large_image`), sin `title.template` y sin canonical. Cada página indexable declara su `alternates.canonical` (D-112); `/whatsapp` y `/llamar` no llevan canonical. Los metadatos se fusionan de forma superficial: las páginas legales que declaran `openGraph` usan `pageOpenGraph` (`src/lib/open-graph.ts`), que añade `og:url` y `og:image` (D-113).
+- **Rutas de metadatos.** `src/app/sitemap.ts` y `src/app/robots.ts` (ambas `force-static`, D-117).
+- **Archivos estáticos de marca en `src/app/`.** `opengraph-image.png` (1200 × 630) con `opengraph-image.alt.txt`, `icon.svg`, `favicon.ico` y `apple-icon.png`. No hay `manifest` (D-114, D-116).
+- **Generador.** `scripts/generate-brand-assets.ts` (`pnpm assets:brand`) lee `assets/brand/og-card.svg` y `src/app/icon.svg` y escribe los PNG e ICO con el Chromium de Playwright (D-115). Se ejecuta a mano en el equipo del desarrollador; la CI y el build solo leen los resultados versionados.
+- **Datos estructurados.** `src/lib/json-ld.ts` (`buildPersonJsonLd`, `serializeJsonLd`) y el átomo `src/components/atoms/JsonLd.tsx`; la home pinta un único `<script type="application/ld+json">` fuera de `<main>` (D-118).
+- **Cabeceras.** En `public/_headers` el `noindex` vive solo en la regla `https://ignacio-freelance.pages.dev/*`; `/*` ya no lleva `X-Robots-Tag` (D-119). Las páginas legales y las intermedias conservan su `<meta name="robots" content="noindex, follow">` (D-99, D-109).
 
 ## Sistema de diseño
 
@@ -141,7 +153,7 @@ CTA (href="/whatsapp") ─▶ /whatsapp (página estática + baliza de Web Analy
 
 - No hay formulario ni base de datos: la web no recoge datos personales.
 - Web Analytics no usa cookies ni identifica al visitante, así que no hace falta banner de cookies (D-07).
-- La conversación por WhatsApp o por teléfono ocurre fuera de la web; la Política de privacidad lo explica (paso 3.1, D-96 a D-105). Los datos del titular son provisionales hasta D-23.
+- La conversación por WhatsApp o por teléfono ocurre fuera de la web; la Política de privacidad lo explica (paso 3.1, D-96 a D-105). Los datos del titular vienen del entorno de build (siguiente sección) y se muestran como «[Pendiente: …]» mientras no estén configurados (D-23).
 
 ## Mapa de carpetas (propuesta)
 
@@ -149,16 +161,18 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 
 | Ruta | Contenido |
 |---|---|
-| `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/` |
+| `src/app/` | Rutas (App Router): `page.tsx`, `layout.tsx`, `whatsapp/`, `llamar/`, `aviso-legal/`, `politica-privacidad/`; metadatos del paso 3.3: `sitemap.ts`, `robots.ts`, `opengraph-image.png` (+ `.alt.txt`), `icon.svg`, `favicon.ico`, `apple-icon.png` |
 | `src/components/contact/` | `ContactInterstitial.tsx` (cuerpo de las páginas de redirección), `ContactRedirect.tsx` (componente de cliente) y `schedule-redirect.ts` (temporizador puro; paso 3.2) |
 | `src/components/legal/` | `LegalPage.tsx`, el renderizador de las páginas legales (paso 3.1) |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
 | `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx`, `About.tsx`, `FinalCta.tsx`, `Footer.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.4); `Footer.tsx` lo pinta el layout |
 | `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4); `legal/` con `types.ts`, `notice.ts` y `privacy.ts` (paso 3.1); `contact-redirect.ts` (paso 3.2) |
-| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) `legal.ts` con las rutas legales (paso 2.4) y `owner.ts` con los datos del titular (paso 3.1) |
-| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) enlaces `wa.me` y `tel:` (`contact-links.ts`) y `legal-owner.ts` (`ownerField`, paso 3.1) |
+| `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) `legal.ts` con las rutas legales (paso 2.4) y `owner.ts` con los datos del titular (paso 3.1); `site.ts` (URL del sitio y rutas indexables) y `site-env.ts` (lectura validada del entorno, paso 3.3) |
+| `src/lib/` | Funciones puras: contraste WCAG (`contrast.ts`), unión de clases (`cx.ts`), `rel` seguro con la opción `allowReferrer` (`safe-rel.ts`) enlaces `wa.me` y `tel:` (`contact-links.ts`) `legal-owner.ts` (`ownerField`, paso 3.1), `json-ld.ts` y `open-graph.ts` (paso 3.3) |
 | `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83); `public/about/ignacio.webp` es el retrato (800 × 1000, menos de 150 KB; D-90) |
+| `assets/brand/` | Fuentes SVG de la tarjeta para compartir (`og-card.svg`); el monograma es `src/app/icon.svg` (paso 3.3, D-115) |
+| `scripts/` | `generate-brand-assets.ts`, generador de PNG e ICO que se ejecuta a mano con `pnpm assets:brand` (paso 3.3) |
 | `tests/e2e/` | Pruebas E2E con Playwright |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
@@ -168,6 +182,25 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `.impeccable/surfaces/` | Contrato de dirección de cada superficie; el de la landing es `src-app-page-tsx.md` (D-57) |
 
 Los tests unitarios viven junto al código (`*.test.ts(x)`).
+
+## Datos del sitio desde el entorno (paso 3.3)
+
+El teléfono y la identidad del titular no están en git (D-120). Se leen en el build desde variables de entorno y acaban en el HTML estático, como exige la LSSI.
+
+- `src/config/site-env.ts`: funciones puras `readPhone(env)` y `readOwner(env)`. Devuelven los datos validados o `null` si todo el grupo está vacío; un grupo incompleto o mal formado lanza siempre; con `SITE_REQUIRE_REAL_DATA` igual a `"1"` un grupo vacío también lanza. Los mensajes nombran variables y D-22 o D-23, nunca valores.
+- `src/config/contact.ts` y `src/config/owner.ts` son los únicos que leen `process.env`: `readX(process.env) ?? PLACEHOLDER`, con el marcador D-100 como reserva. `isPlaceholder` se deriva de ese resultado. Los consumidores no cambian.
+- Ningún módulo con `"use client"` importa esa configuración: los valores llegan a los componentes de cliente solo como props serializadas desde Server Components. Un contrato lo vigila (D-123).
+- Vitest fuerza todas las `SITE_*` a vacío (`test.env`); `playwright.config.ts` carga `.env.local` con `process.loadEnvFile` si existe y no pisa variables ya definidas, para que los e2e coincidan con lo que horneó `next build`.
+
+### Variables por entorno
+
+| Variable | Production | Preview | CI, desarrollo y pruebas |
+|---|---|---|---|
+| `SITE_PHONE_E164`, `SITE_PHONE_DISPLAY` | Valor real | Valor real | Sin definir |
+| `SITE_OWNER_NAME`, `SITE_OWNER_NIF`, `SITE_OWNER_STREET`, `SITE_OWNER_POSTAL_CODE`, `SITE_OWNER_CITY`, `SITE_OWNER_PROVINCE`, `SITE_OWNER_COUNTRY`, `SITE_OWNER_EMAIL` | Valor real | Valor real | Sin definir |
+| `SITE_REQUIRE_REAL_DATA` | `1` (modo estricto) | Sin definir | Sin definir |
+
+`SITE_REQUIRE_REAL_DATA` se define solo en Cloudflare Production (D-121): con la bandera, un dato ausente o inválido rompe el build y el despliegue anterior sigue activo. En local, `.env.local` (ignorado por `.env.*`) lleva los valores; `.env.example` solo lleva los nombres. Si los secretos cifrados de Pages no llegan al paso de build, se usan variables en texto plano: los valores son públicos en el HTML.
 
 ## Estrategia de pruebas
 
@@ -179,6 +212,8 @@ Strict TDD en cada paso de código (D-01).
 | Tokens y contraste | Vitest (entorno `node`) | `src/app/design-tokens.test.ts` lee `globals.css`: colores, escala tipográfica, radios, sombras, puntos de ruptura, capa base y las 14 parejas de contraste AA (D-63); `src/app/layout.test.tsx` cubre la fuente y el `viewport` |
 | Componente | Vitest + React Testing Library | Cada átomo (variantes, elemento, accesibilidad, `rel` seguro) y su higiene (`hygiene.test.ts`: sin hex, sin `outline-none`, sin peso 600); cada sección muestra su contenido; los CTA apuntan a `/whatsapp` y `/llamar`; enlaces legales del pie; jerarquía de encabezados y nombres accesibles |
 | E2E | Playwright | Sobre el build estático servido localmente: la landing carga, los CTA llevan a las páginas intermedias y estas redirigen al destino correcto; botón fijo visible en un viewport móvil; páginas legales accesibles desde el pie |
+| Contratos de metadatos y lanzamiento | Vitest (entorno `node`) | `brand-assets.contract.test.ts` (tamaños e iconos, texto alternativo), `cloudflare-deploy.contract.test.ts` (`noindex` solo en el alias), `launch-readiness.contract.test.ts` (modo estricto sobre datos falsos, `.env.example`, CI sin secretos, esta documentación) y `owner-single-source.contract.test.ts` (nombres `SITE_*`, `process.env`, módulos de cliente, fuga de valores reales si existe `.env.local`) |
+| SEO en `out/` | Playwright | `tests/e2e/seo.spec.ts` (título, descripción, canonical, `og:*`, `twitter:*`, iconos, `sitemap`, `robots`, JSON-LD) y `tests/e2e/legal-real-data.spec.ts` (sin «[Pendiente:» solo si el build usó datos reales; si no, se omite con motivo) |
 | Visual | MCP de Playwright y skills de diseño | Revisión en móvil y escritorio en los pasos de diseño y contenido |
 
 ### Cómo se sirve `out/` en las pruebas E2E
@@ -192,7 +227,7 @@ Strict TDD en cada paso de código (D-01).
 
 ### Carpetas existentes
 
-Tras el paso 3.2 existen `src/app/`, `src/components/atoms/`, `src/components/contact/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
+Tras el paso 3.3 existen `assets/brand/` y `scripts/`, además de `src/app/`, `src/components/atoms/`, `src/components/contact/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 
 ## Integración continua
 
@@ -217,17 +252,17 @@ Cloudflare Pages construye y publica el repositorio con su integración Git (D-2
 | Directorio de salida | `out` |
 | Node | Se lee de `.nvmrc` (22) |
 | pnpm | Se resuelve desde `packageManager` (11.25.0); `PNPM_VERSION` solo como alternativa si el log no lo respeta (D-51) |
-| Variables de entorno | Ninguna |
+| Variables de entorno | Diez `SITE_*` en Production y Preview y `SITE_REQUIRE_REAL_DATA=1` solo en Production (ver «Datos del sitio desde el entorno») |
 | Vistas previas | Todas las ramas que no son de producción |
 
 ### Cabeceras
 
 `public/_headers` se copia a `out/_headers` en cada build (D-48, D-49):
 
-- `/*`: `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` y `Permissions-Policy` con cámara, micrófono, geolocalización, pagos y USB desactivados.
+- `/*`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'` y `Permissions-Policy` con cámara, micrófono, geolocalización, pagos y USB desactivados.
 - `/_next/static/*`: `Cache-Control: public, max-age=31536000, immutable` (los archivos llevan hash en el nombre).
 - Sin HSTS y sin CSP completa: la CSP se limita a `frame-ancestors` para no interferir con la baliza de Web Analytics.
-- El `noindex` se mantiene hasta el paso 3.3. Entonces se elimina la línea de `/*` y se añade una regla `https://ignacio-freelance.pages.dev/*` con `X-Robots-Tag: noindex` para que el alias de producción de `pages.dev` siga sin indexarse (las vistas previas ya lo reciben de Pages).
+- `https://ignacio-freelance.pages.dev/*`: solo `X-Robots-Tag: noindex`, para que el alias de producción de `pages.dev` no se indexe (las vistas previas ya lo reciben de Pages). Las reglas de `_headers` se suman, por eso `/*` no puede llevar `noindex`. El dominio raíz no devuelve esa cabecera (paso 3.3, D-119).
 - El test `tests/architecture/cloudflare-deploy.contract.test.ts` valida estos valores, las exclusiones, los límites de Cloudflare (100 reglas, 2000 caracteres por línea) y que no haya secretos ni despliegue en la CI.
 
 ### Puesta en marcha (manual)
@@ -236,7 +271,7 @@ Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota 
 
 1. **Exportar el DNS de Vercel.** Domains > dominio > DNS Records: copiar todos los registros (MX, TXT/SPF, DKIM, DMARC, CNAME y otros) salvo los A/ALIAS del sitio antiguo. Contrastar con `Resolve-DnsName ignaciojimenezramirez.com -Type MX -Server 1.1.1.1`, `-Type TXT` y `Resolve-DnsName _dmarc.ignaciojimenezramirez.com -Type TXT -Server 1.1.1.1`.
 2. **Zona de Cloudflare.** Añadir el sitio con el plan Free; revisar los registros importados, añadir los que falten del paso 1 y borrar los A/ALIAS de Vercel del raíz y de `www`. Los registros de correo en «solo DNS» (nube gris). Comparar con la exportación **antes** de cambiar los *nameservers* y anotar los dos asignados.
-3. **Proyecto de Pages.** Workers & Pages > Create: el flujo propone Workers por defecto; Pages está tras el enlace «Looking to deploy Pages?». Elegir Connect to Git; nombre `ignacio-freelance`, rama de producción `main`, preset None, build `pnpm build`, salida `out`, sin variables. En el log del primer build comprobar Node 22.x y pnpm 11.25.0; si pnpm difiere, añadir `PNPM_VERSION=11.25.0` y reintentar (anotarlo). Verificar con `curl.exe -sI https://ignacio-freelance.pages.dev/` (200 y todas las cabeceras de `/*`, incluido `x-robots-tag: noindex`) y con `curl.exe -sI` sobre un archivo de `/_next/static/` (`Cache-Control` con `immutable`). Debe pasar antes del cambio de DNS.
+3. **Proyecto de Pages.** Workers & Pages > Create: el flujo propone Workers por defecto; Pages está tras el enlace «Looking to deploy Pages?». Elegir Connect to Git; nombre `ignacio-freelance`, rama de producción `main`, preset None, build `pnpm build`, salida `out`, con las variables de «Datos del sitio desde el entorno» (Production con la bandera estricta, Preview sin ella). En el log del primer build comprobar Node 22.x y pnpm 11.25.0; si pnpm difiere, añadir `PNPM_VERSION=11.25.0` y reintentar (anotarlo). Verificar con `curl.exe -sI https://ignacio-freelance.pages.dev/` (200 y todas las cabeceras de `/*`, incluido `x-robots-tag: noindex`) y con `curl.exe -sI` sobre un archivo de `/_next/static/` (`Cache-Control` con `immutable`). Debe pasar antes del cambio de DNS.
 4. **Preparar Vercel.** Desactivar DNSSEC del dominio si estuviera activo (en este caso ya estaba desactivado), quitar el dominio del proyecto antiguo y archivar el proyecto (no borrarlo).
 5. **Cambiar los *nameservers*** en Vercel a los de Cloudflare. Verificar con `Resolve-DnsName ignaciojimenezramirez.com -Type NS -Server 1.1.1.1`; la zona debe quedar Active y MX/TXT deben resolver como en el paso 1. La propagación puede tardar hasta 48 h.
 6. **Dominios personalizados y redirecciones.** En Pages > Custom domains añadir el raíz y `www` (con proxy). En Rules > Redirect Rules crear una Single Redirect «www to root»: nombre de host igual a `www.ignaciojimenezramirez.com`, URL dinámica `concat("https://ignaciojimenezramirez.com", http.request.uri.path)`, 301, conservando la cadena de consulta. En SSL/TLS: Full (strict); en Edge Certificates: Always Use HTTPS activado. Verificar:
@@ -255,9 +290,10 @@ Lo ejecuta el usuario en los paneles, paso a paso; el agente solo guía y anota 
 
 ## Secretos
 
-- Hoy no hay secretos: todo lo que usa la web es público.
+- No hay secretos reales: el teléfono y los datos del titular son públicos en el HTML, pero no se versionan; viven en las variables de Cloudflare y en `.env.local` (D-120).
 - La integración Git de Cloudflare Pages y Web Analytics no necesitan ningún token en el repositorio ni en los *secrets* de GitHub; un test de contrato lo vigila (D-48).
-- Si aparecen (p. ej., un token de Cloudflare), viven solo en el proveedor correspondiente o en `.env.local`, nunca en el repositorio. `.env.example` solo lleva nombres.
+- Si aparecen (p. ej., un token de Cloudflare), viven solo en el proveedor correspondiente o en `.env.local`, nunca en el repositorio. `.env.example` solo lleva nombres (las once variables `SITE_*`).
+- La CI no recibe esas variables ni la bandera estricta (D-47).
 
 ## Abierto
 

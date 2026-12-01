@@ -104,6 +104,13 @@ describe("launch readiness (D-22, D-23)", () => {
       expect(lines.sort()).toEqual([...NAMES, "SITE_REQUIRE_REAL_DATA"].sort());
     });
 
+    it("docs/ARCHITECTURE.md says the flag is set only in Cloudflare Production", () => {
+      const docs = readFileSync("docs/ARCHITECTURE.md", "utf8");
+      expect(docs).toContain(
+        "`SITE_REQUIRE_REAL_DATA` se define solo en Cloudflare Production",
+      );
+    });
+
     it("ci.yml has no secrets and no strict flag (D-47)", () => {
       const ci = readFileSync(".github/workflows/ci.yml", "utf8");
       expect(ci).not.toContain("secrets.");

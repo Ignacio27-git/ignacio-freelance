@@ -137,7 +137,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Proyecto de Cloudflare Pages conectado al repositorio mediante la integración Git (D-29), con vistas previas por PR.
 - Zona de Cloudflare creada y *nameservers* de Cloudflare configurados en Vercel (D-06), tras revisar los registros DNS existentes.
 - Dominio raíz y `www` con HTTPS; `www` redirige al raíz.
-- Mientras no haya contenido, el sitio publicado no se indexa (`noindex`).
+- Mientras no haya contenido, el sitio publicado no se indexa (`noindex`). _Superado en el paso 3.3: el `noindex` queda solo en el alias `pages.dev` (D-119)._
 - Pasos manuales del panel documentados en `docs/ARCHITECTURE.md`.
 
 **Depende de.** 0.2 (y 0.3 si el despliegue sale de CI).
@@ -262,7 +262,7 @@ Rama: `feature-2-landing-content`. Al terminar esta fase la landing tiene sus oc
 - Tests nuevos: configuración, enlaces, contenido, Hero, botón fijo, higiene de `sections/`, contrato de fuente única del número (`tests/architecture/contact-single-source.contract.test.ts`) y E2E sobre el build (enlaces por atributo, `rel`, `format-detection`, `viewport-fit`, foco visible, botón fijo pegado al borde, hueco inferior y corte en 1023/1024 px).
 - Evidencia rojo → verde en los tests de `safe-rel`, `Button`, `Link`, `contact`, `contact-links`, Hero, botón fijo y layout. Los tests de higiene y de fuente única se escribieron junto con la implementación y pasaron a la primera; el E2E no se ejecutó en rojo contra la página anterior.
 - Verificación local de la implementación: lint sin avisos, typecheck, 22 archivos y 164 tests unitarios y 14 E2E en verde (8 omitidos por estar limitados a un proyecto de Playwright).
-- Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`.
+- Pendiente: **sustituir el número provisional `+34 600 000 000` por el real antes del paso 3.3**, donde un test fallará mientras `isPlaceholder` sea `true` (D-22). Hasta entonces el sitio sigue con `noindex`. _Actualizado en 3.3: el número real sale del entorno de build y ya no se versiona (D-120)._
 - Prueba manual en teléfono real (2026-12-01): superada. El botón fijo no tapa contenido, el número no se enlaza automáticamente y el final de la página no queda oculto.
 - Aclaraciones de la especificación fusionadas al archivar: MD-2.b mide el contenedor fijo `[data-testid=whatsapp-dock]` y LV-2.b se refiere al último elemento enfocable anterior al botón fijo.
 - Seguimientos no bloqueantes (verify): falta la tabla de evidencia TDD en el informe de apply; las pruebas de HS-6.b y MD-4.a dependen de clases de Tailwind; el anillo de foco del CTA del Hero se comprueba solo en escritorio; el Hero usa `<header>` dentro de `<main>` (valorar `<section>`).
@@ -404,7 +404,7 @@ Rama: `feature-3-legal-analytics-seo`. Al terminar esta fase la web cumple la le
 - Los enlaces legales del pie dejan de devolver 404 (fin del estado provisional del paso 2.4).
 - Los datos del titular son provisionales («[Pendiente: …]», `isPlaceholder: true`) y el teléfono sigue siendo el de D-22.
 - **Lista de lanzamiento pendiente (bloquea el lanzamiento, no el merge):** revisión de los textos por una persona con conocimientos legales; consultar con una gestoría las implicaciones fiscales y de Seguridad Social de cobrar sin alta de autónomo; datos reales del titular (D-22, D-23); comprobar en el sitio publicado que no se envía ninguna cookie (`Set-Cookie`); comprobar la entrada de Cloudflare en el registro del Marco de Privacidad de Datos (dataprivacyframework.gov/list); comprobar la FAQ de WhatsApp sobre el chat con enlace (click-to-chat); revisar el texto de «Cookies y medición» cuando el paso 3.2 active la analítica.
-- **Para el paso 3.3:** retirar la condición `LAUNCH_READINESS` de `tests/architecture/launch-readiness.contract.test.ts` para que la guarda falle mientras los datos sean provisionales.
+- **Para el paso 3.3:** retirar la condición de entorno de `tests/architecture/launch-readiness.contract.test.ts` para que la guarda falle mientras los datos sean provisionales.
 
 **Prompt de arranque.**
 
@@ -461,11 +461,32 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - `sitemap.xml` y `robots.txt` (sin las páginas intermedias); se retira el `noindex` global del paso 0.4 (D-49), pero el alias `https://ignacio-freelance.pages.dev/*` mantiene `X-Robots-Tag: noindex` en `public/_headers`.
 - Datos estructurados básicos (persona o servicio profesional), si se aprueban.
 - Test que falla mientras `contact.phone.isPlaceholder` sea `true` (D-22): el número real debe estar antes de publicar.
-- Retirar la condición `LAUNCH_READINESS` de `tests/architecture/launch-readiness.contract.test.ts` (paso 3.1, D-98) para que también falle con los datos del titular provisionales (D-23).
+- Retirar la condición de entorno de `tests/architecture/launch-readiness.contract.test.ts` (paso 3.1, D-98) para que también falle con los datos del titular provisionales (D-23).
 
 **Depende de.** 2.4, 3.2.
 
 **Notas:**
+
+- Estado: implementación y comprobaciones locales hechas; el paso sigue **sin marcar** hasta verificar y archivar el cambio `seo-metadata` y completar la lista manual de abajo. Rama `feature-3-legal-analytics-seo`, sin `push`.
+- Commits del paso (nueve unidades, un PR, `size:exception` de unas 1.730 líneas frente a `10843fc`, reconfirmada por el usuario; D-125): `9df6e2c` metadatos y canonical, `54f58b2` `sitemap` y `robots`, `d864138` JSON-LD, `7187209` `noindex` solo en el alias, `a1631cc` marca e imagen para compartir, `f8a07e2` `og:url`, `9c99167` e2e de SEO, `7bdf494` datos desde el entorno, `274307e` guardas de lanzamiento siempre activas.
+- Resultado: título, descripción, canonical, Open Graph y Twitter en `out/index.html`; `sitemap.xml` con solo `/`; `robots.txt` sin `Disallow`; imagen 1200 × 630 y conjunto de iconos aprobados por el usuario; JSON-LD `Person` solo en la home (D-111 a D-119).
+- El teléfono y los datos del titular ya no están en el repositorio: se leen de variables `SITE_*` en el build (D-120 a D-123). El test «que falla mientras `isPlaceholder` sea `true`» se sustituye por la bandera estricta de Production y por guardas siempre activas sobre datos falsos. La condición de entorno de la guarda desaparece (D-98 sustituida).
+- Pruebas: Strict TDD con evidencia rojo → verde por tarea en Engram (`sdd/seo-metadata/apply-progress`). Sin variables, `pnpm build` genera los marcadores «[Pendiente: …]»; con las diez variables y la bandera el build pasa y las páginas legales salen sin ellos; con un grupo incompleto o la bandera sin datos falla nombrando variables y D-22 o D-23, nunca valores.
+- `process.loadEnvFile` no sobrescribe variables ya presentes (comprobado en Node 22): un valor del shell gana al de `.env.local`.
+
+**Lista manual del usuario (el agente no puede hacerla):**
+
+Antes del despliegue:
+- [ ] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca).
+- [ ] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
+- [ ] **Preview**: las mismas diez `SITE_*`, sin `SITE_REQUIRE_REAL_DATA`. Volver a desplegar.
+
+Tras el despliegue:
+- [ ] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
+- [ ] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
+- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200.
+- [ ] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo.
+- [ ] Anotar aquí el resultado de estas comprobaciones.
 
 **Prompt de arranque.**
 
@@ -579,3 +600,8 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 3.1 | El texto no menciona el delegado de protección de datos ni la ausencia de formularios | Un test impide afirmar un formulario o un DPD; basta con no mencionarlos |
 | 2026-12-01 | 3.2 | `/llamar` muestra `contact.phone.display` («600 000 000»), no un número internacional «+34 …» como esbozaba la propuesta | Evita añadir un campo a la configuración (D-108) |
 | 2026-12-01 | 3.2 | El `meta refresh` del `<noscript>` espera 0 s en lugar de una cuenta atrás | Sin JavaScript no hay baliza que esperar con garantías; la especificación admite cualquier número entero no negativo (D-107) |
+| 2026-12-01 | 3.3 | Teléfono y datos del titular salen de variables de entorno de build, no del repositorio (el plan original los fijaba en `src/config`) | El repositorio es público y el usuario no quiere esos datos en git; Cloudflare y `.env.local` los aportan (D-120) |
+| 2026-12-01 | 3.3 | La condición de entorno de la guarda se retira, pero las guardas comprueban datos falsos y no los reales; el bloqueo real es la bandera `SITE_REQUIRE_REAL_DATA=1` solo en Production | La CI no lleva secretos (D-47); un test que exigiera datos reales haría inservible `pnpm test` (D-121, D-123) |
+| 2026-12-01 | 3.3 | Se añade `og:url` (igual al canonical), que el diseño inicial descartaba | La especificación lo pedía y Next no lo emite solo (D-113) |
+| 2026-12-01 | 3.3 | El paso se entrega con `size:exception` de unas 1.730 líneas (el pronóstico inicial era de 650 a 750) | Aprobada y reconfirmada por el usuario; el cambio de origen de datos añadió dos unidades (D-125) |
+| 2026-12-01 | 3.3 | El `noindex` global del paso 0.4 queda superado: solo el alias `pages.dev` lo conserva | Ejecuta D-49 (D-119) |
