@@ -216,6 +216,12 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-139 | Regla de «en pantalla»: un botón de tarjeta cuenta si al menos la mitad de su altura se ve por encima del borde superior del botón fijo (`IntersectionObserver` con `threshold: [0.5]`, comprobación `intersectionRatio >= 0.5` y `rootMargin` inferior igual a menos el alto del contenedor). Un resquicio de menos de la mitad, o la parte que queda en la zona del botón fijo, no lo oculta. El alto se mide con `ResizeObserver` sobre el `border-box` (el área segura es `padding`) y, al cambiar, se recrea el observador. Consecuencia aceptada: el tabulador se salta el botón fijo mientras está oculto, también cerca del final de la página, donde el botón de la CTA final está en pantalla | Evita el parpadeo con un solo píxel visible y mantiene el borde correcto al girar el móvil o cambiar el área segura | Tomada | 2026-12-02 |
 | D-140 | El cambio `launch-readiness` (paso 4.2) se entrega con excepción de tamaño (`size:exception`), aceptada por el usuario antes de aplicar: un solo PR y unas 1.300 líneas añadidas frente a 800 (previstas 850 a 1.050) | Dos tercios son tests: los E2E del botón fijo se reescribieron para estados de scroll explícitos y el ayudante tiene 15 tests unitarios | Tomada | 2026-12-02 |
 
+### Lanzamiento (paso 4.3)
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-142 | Fila del teléfono del Hero (cambio `hero-contact-row`): el número y «Llamar ahora» nunca se parten (`whitespace-nowrap`, solo en `Hero`; el átomo `Button` no cambia). La fila es `flex-wrap` y el enlace baja a la línea siguiente, alineado a la izquierda, solo cuando no cabe. Entre el botón de WhatsApp y la etiqueta «Teléfono» hay un margen fijo de 16 px (`mt-4`), que sustituye al centrado en `min-h-14`. El relleno inferior de la tarjeta pasa a `pb-4.5` y `wide:pb-6.5` para conservar el aire bajo el número. Plan B aprobado y no usado: `px-5` en móvil si «Llamar ahora» no cabía a 320 px con el texto al 130 % | Nota del usuario en un iPhone con el texto ampliado: el número y el enlace salían en dos líneas y la etiqueta quedaba pegada al botón (0 a 7 px). Medido en producción: también fallaba a 320 px con el texto al 100 %. La matriz de anchos (D-128) solo comprobaba el desbordamiento. Un E2E nuevo cubre 4 anchos por 3 tamaños de texto | Tomada | 2026-12-03 |
+
 ## Abiertas
 
 Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta en ningún documento.

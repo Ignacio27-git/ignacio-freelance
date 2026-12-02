@@ -668,6 +668,18 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
   - Emulación de Android Chrome con Playwright (Pixel 7) para el recuento de Web Analytics (D-110) y la fila 16 de `docs/real-device-checklist.md`.
   - La fila D-135 de `docs/real-device-checklist.md` en el móvil del usuario.
   - Empezar a compartir la URL y marcar el paso como hecho.
+- 2026-12-02 (23:57) · **Comprobado tras el bloqueo.** MásMóvil, Orange y Vodafone (parcialmente) ya no bloqueaban; DIGI seguía. Desde la conexión del equipo, con `curl`:
+  - `/`, `/aviso-legal`, `/politica-privacidad`, `/whatsapp`, `/llamar`, `/sitemap.xml` y `/robots.txt` responden 200, sin «[Pendiente:».
+  - El raíz no envía `x-robots-tag`, `Set-Cookie` ni HSTS; `pages.dev` sí envía `noindex`; `www` redirige con 301.
+  - Título completo, baliza `cloudflareinsights`, `og:image` 200 (`image/png`) y el relevo del botón fijo en el HTML (`data-dock-handoff`, `data-dock-state="pending"`).
+- 2026-12-02 · **Android en Web Analytics (emulación).** Playwright con el perfil Pixel 7 sobre producción: portada, `/whatsapp` y `/llamar`, con 3 balizas enviadas. La misma emulación confirma D-135: botón fijo oculto con el botón de la tarjeta en pantalla y visible al salir. Falta que el usuario vea las visitas de Android en el panel.
+- 2026-12-03 · **Fila D-135 en iOS.** El usuario la vio fallar en un primer momento porque la página no se había recargado desde la versión anterior; tras recargar, el relevo funciona.
+- 2026-12-03 · **Cambio SDD `hero-contact-row` (D-142).** Nace de la nota del usuario en el iPhone con el texto ampliado: el número de teléfono y «Llamar ahora» salían en dos líneas y «TELÉFONO» quedaba pegado al botón de WhatsApp. Medido en producción con Playwright: también fallaba a 320 px con el texto al 100 % y el hueco era de 0 a 7 px.
+  - Decisiones del usuario: la fila baja solo si no cabe, margen fijo de 16 px y enlace alineado a la izquierda al bajar. Plan B aprobado (`px-5`), que no hizo falta.
+  - Dos commits: 42c4847 (`fix(hero)`) y 3f8844a (`test(hero)`), unas 240 líneas.
+  - Puertas: `pnpm lint`, `pnpm typecheck`, `pnpm test` (479, antes 475) y `pnpm test:e2e` (259 pasados y 99 omitidos, antes 247 y 87; el spec nuevo solo corre en móvil) en verde. Verify: PASS WITH WARNINGS, 0 CRITICAL.
+  - Avisos de verify: los tests unitarios se llaman HS-8.a–d (convención de `Hero.test.tsx`) y la especificación usa HC-*, con cobertura completa; la evidencia RED → GREEN está en prosa en Engram.
+  - Pendiente del usuario: comprobar en el iPhone, con el texto ampliado, que el número y «Llamar ahora» ya no se parten (tras el despliegue).
 
 **Prompt de arranque.**
 
@@ -750,3 +762,5 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-02 | 4.2 | HO-1.d se comprueba en una ventana corta (390 × 230) y SF-4.a, LV-2.b y LV-2.d miden contra `innerHeight - offsetHeight` del contenedor | Con la página en su final el botón de la CTA final sigue en pantalla en cualquier móvil real, así que el botón fijo está oculto y su zona reservada se mide sin `translate` |
 | 2026-12-02 | 4.2 | HO-4.a (carga con ancla) se ejecuta con movimiento reducido | La página tiene `scroll-behavior: smooth`: con ancla el desplazamiento se anima desde arriba y cruza estados «visible» de forma legítima. Con movimiento reducido el salto es instantáneo y se aísla el estado de la hidratación |
 | 2026-12-02 | 4.2 | Una ejecución de las cuatro del E2E final falló en axe sobre `/whatsapp` en escritorio, página sin botón fijo | No guarda relación con este cambio: la página redirige tras 1,5 s y la comprobación compite con la navegación. Pasó en las otras tres ejecuciones |
+| 2026-12-03 | 4.3 | El paso, previsto sin cambio SDD, abre `hero-contact-row` (D-142) en la rama `feature-4-launch-closeout` y lo entrega en el PR de cierre de la fase | Nota del usuario en el iPhone: el número y «Llamar ahora» se partían y la etiqueta quedaba pegada al botón. El usuario eligió hacerlo dentro del 4.3 |
+| 2026-12-03 | 4.3 | Los tests unitarios del cambio se llaman HS-8.a–d y no HC-* como la especificación | Siguen la convención de `Hero.test.tsx`; verify comprobó que todos los escenarios HC tienen cobertura |
