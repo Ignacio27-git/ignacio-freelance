@@ -477,7 +477,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Lista manual del usuario (el agente no puede hacerla; bloquea el lanzamiento, no el merge):**
 
 Antes del despliegue:
-- [ ] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca).
+- [x] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca). Confirmado por el usuario el 2026-12-02: las diez `SITE_*` rellenas.
 - [ ] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
 - [ ] **Preview**: las mismas diez `SITE_*`, sin `SITE_REQUIRE_REAL_DATA`. Volver a desplegar.
 
@@ -593,6 +593,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Depende de.** 4.1.
 
 **Notas:**
+- 2026-12-02 · `.env.local` relleno con las diez `SITE_*` (confirmado por el usuario; el agente no lee ese archivo). Quedan las variables en Cloudflare (Production con `SITE_REQUIRE_REAL_DATA=1` y Preview sin la bandera).
 
 **Prompt de arranque.**
 
