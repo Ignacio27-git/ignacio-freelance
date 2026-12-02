@@ -213,6 +213,6 @@ Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta e
 
 | ID | Tema | Detalle | Estado | Se decide en |
 |---|---|---|---|---|
-| D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.2 o antes de los primeros clientes |
-| D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar. La estructura está lista (D-97); los valores reales se facilitan como variables de entorno (D-120) y siguen pendientes de configurar por el usuario en `.env.local` y en Cloudflare | Abierta | Antes del lanzamiento (4.1) |
+| D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.3 o antes de los primeros clientes |
+| D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar. La estructura está lista (D-97); los valores reales se facilitan como variables de entorno (D-120) y siguen pendientes de configurar por el usuario en `.env.local` y en Cloudflare | Abierta | Antes del lanzamiento (4.2) |
 | D-26 | Restricción comercial de Vercel Hobby | Confirmar en las directrices de uso justo de Vercel. Solo informativa: D-05 ya está tomada | Abierta | Sin paso (informativa) |

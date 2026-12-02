@@ -555,7 +555,58 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 4.2 · Lanzamiento
+## [ ] 4.2 · Cierre de pendientes previos al lanzamiento
+
+**Objetivo.** Resolver todo lo que quedó pendiente en las fases 0 a 4.1 antes de publicar y compartir la URL.
+
+**Cambio SDD.** Ninguno por defecto: comprobaciones y acciones del usuario. Si algún pendiente exige código, se abre un cambio SDD `launch-readiness`.
+
+**Entregables.**
+- Revisión del 2026-12-02 sobre el sitio publicado. Producción no sirve la última versión de `main`, que ya incluye la fusión del paso 3.3 (6ff8fbc):
+  - El título es solo «Ignacio Jiménez».
+  - No hay `description`, Open Graph, Twitter ni `og:image`.
+  - El dominio raíz devuelve `x-robots-tag: noindex`, cuando `_headers` solo lo aplica a `pages.dev` (D-49).
+  - Hay que revisar en Cloudflare Pages > Deployments por qué no se desplegó, corregirlo y volver a comprobarlo.
+- Datos reales: D-23 en `.env.local` y en Cloudflare (Production con `SITE_REQUIRE_REAL_DATA=1`, Preview sin la bandera), y la lista manual del paso 3.3.
+- Legal y administración (paso 3.1):
+  - Revisión de los textos por una persona con conocimientos legales.
+  - Consulta a la gestoría sobre el alta de autónomo.
+  - Entrada de Cloudflare en el registro del Marco de Privacidad de Datos.
+  - Página de ayuda de WhatsApp sobre el chat con enlace.
+  - Texto de «Cookies y medición» con la medición activa.
+- Pruebas sobre el sitio publicado:
+  - Lista de móvil real (`docs/real-device-checklist.md`).
+  - Iconos de 22 px (paso 2.2).
+  - Conteo de `/whatsapp` y `/llamar` en Web Analytics (D-110).
+  - PageSpeed Insights (informativo).
+- Revisión final de textos con el usuario.
+- Restos menores: volver a ejecutar `/gentle-sdd-init`, pendiente desde el paso 0.2.
+
+**Ya comprobado el 2026-12-02 (sin acción):**
+- `www` redirige con 301 al raíz.
+- `pages.dev` devuelve `x-robots-tag: noindex`.
+- La baliza `cloudflareinsights` está en el HTML (paso 0.4).
+- El raíz no envía `Set-Cookie`.
+- Ninguna página publicada contiene «Pendiente».
+- `protect-main` está en vigor (D-54).
+
+**Depende de.** 4.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 4.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: cerrar los pendientes previos al lanzamiento, empezando por el despliegue de producción desactualizado.
+Comprueba el sitio publicado, marca lo resuelto y pregunta antes de decidir cualquier cosa abierta.
+Si algún pendiente exige código, abre /gentle-sdd-new launch-readiness.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 4.3 · Lanzamiento
 
 **Objetivo.** Publicar en producción y empezar a compartir la URL.
 
@@ -566,7 +617,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Comprobación de que Web Analytics registra visitas y contactos.
 - Revisar D-19 (oferta a cambio de testimonio) y D-23 (alta de autónomo antes de facturar).
 
-**Depende de.** 4.1.
+**Depende de.** 4.2.
 
 **Notas:**
 
@@ -633,3 +684,4 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-02 | 4.1 | `tsconfig.json` añade `allowImportingTsExtensions` | El script de Lighthouse importa `./lighthouse-thresholds.ts` y Node con `--experimental-strip-types` exige la extensión |
 | 2026-12-02 | 4.1 | El ciclo RED del test de umbrales de Lighthouse no se observó | La instalación lenta dejó `node_modules` a medias; el test se ejecutó después y pasó |
 | 2026-12-02 | 4.1 | axe no halló violaciones en la primera pasada; los cambios B1–B4 salen de la revisión previa | La puerta queda como protección permanente |
+| 2026-12-02 | 4.2 | Se inserta el paso 4.2 «Cierre de pendientes previos al lanzamiento» y el lanzamiento pasa a 4.3; D-19 se remite al 4.3 y D-23 al 4.2 | Revisión del usuario tras el 4.1: hay pendientes repartidos por varios pasos y el sitio publicado sirve una versión antigua con `noindex` en el raíz |
