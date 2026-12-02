@@ -519,6 +519,21 @@ Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista p
 **Depende de.** Fases 2 y 3.
 
 **Notas:**
+- En curso (2026-12-02). Hechos los bloques 0–4 del cambio `launch-qa`, con Strict TDD:
+  - Aviso oculto «se abre en una pestaña nueva» en los enlaces que abren pestaña nueva.
+  - La cabecera de la portada (Hero) pasa de `<header>` a `<section>`.
+  - Estado visible al pulsar los botones y enlaces.
+  - Etiqueta a 14 px.
+  - Comprobación axe WCAG 2.2 A/AA siempre activa en las 5 rutas.
+  - Comprobación de anchos (320–412 px más horizontal) con foco no oculto y tamaño mínimo de los objetivos táctiles.
+- axe no encontró ninguna violación. Pruebas: 432 unitarias y 212 e2e en verde.
+- Tamaños de `out/` antes del cambio (bytes): HTML 161 511, JS 586 907, CSS 27 561 y woff2 65 244.
+- Node local actualizado de 22.17.0 a 22.23.5 (requisito de lighthouse 13.6.0).
+- Pendiente:
+  - Bloque 5: script `pnpm lighthouse`.
+  - Bloque 6: tamaños de `out/` después del cambio.
+  - Bloque 7: documentos (D-126 en adelante, ARCHITECTURE, DESIGN, lista para móvil real y lista de pendientes que bloquean el lanzamiento).
+  - Bloque 8: verificación final.
 
 **Prompt de arranque.**
 
