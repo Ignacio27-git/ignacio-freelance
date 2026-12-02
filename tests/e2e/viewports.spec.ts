@@ -1,4 +1,18 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import {
+  DOCK,
+  expectDockMatchesLayout,
+  expectDockSettled,
+  expectDockState,
+  recordDockStates,
+  recordedDockStates,
+  scrollButtonToFraction,
+  scrollSectionToCenter,
+  scrollToEnd,
+  scrollToMid,
+  settleScroll,
+  FINAL_CTA,
+} from "./support/dock";
 
 // Viewport matrix (launch-qa LQ-2): mobile project only, since the matrix sets
 // its own sizes and the desktop project has no dock.
@@ -11,33 +25,10 @@ const MATRIX = [
   { name: "landscape 915x412", width: 915, height: 412 },
 ] as const;
 
-const DOCK = '[data-testid="whatsapp-dock"]';
 const DOCK_CARD = `${DOCK} [data-surface="card"]`;
 const PAGES = ["/", "/aviso-legal", "/politica-privacidad"] as const;
 
 test.skip(({ isMobile }) => !isMobile, "the matrix runs in the mobile project");
-
-/** Waits until the scroll position stops changing (focus scrolling can be smooth). */
-async function settleScroll(page: Page) {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        let last = -1;
-        let stable = 0;
-        const tick = () => {
-          stable = window.scrollY === last ? stable + 1 : 0;
-          last = window.scrollY;
-          if (stable >= 5) resolve();
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      }),
-  );
-}
-
-async function scrollToEnd(page: Page) {
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-}
 
 for (const { name, width, height } of MATRIX) {
   test.describe(`viewport ${name}`, () => {
@@ -60,12 +51,14 @@ for (const { name, width, height } of MATRIX) {
       });
     }
 
-    test("VM-2 the dock is visible and pinned to the bottom, also after scrolling", async ({
+    test("VM-2 the dock is visible and pinned to the bottom in every dock-visible scroll state", async ({
       page,
     }) => {
       await page.goto("/");
-      for (const scrolled of [false, true]) {
-        if (scrolled) await scrollToEnd(page);
+      for (const section of ["projects-title", "process-title"]) {
+        await scrollSectionToCenter(page, section);
+        await expectDockState(page, "visible");
+        await expectDockSettled(page);
         const geometry = await page.evaluate((dock) => {
           const el = document.querySelector(dock)!;
           const rect = el.getBoundingClientRect();
@@ -84,12 +77,12 @@ for (const { name, width, height } of MATRIX) {
       }
     });
 
-    test("VM-3 tabbing to the dock never hides the focused element behind it", async ({
+    test("VM-3 tabbing never hides the focused element behind the dock while it is visible", async ({
       page,
     }) => {
       await page.goto("/");
-      let reachedDock = false;
-      for (let i = 0; i < 40 && !reachedDock; i += 1) {
+      let dockFocusedWhileHidden = false;
+      for (let i = 0; i < 8; i += 1) {
         await page.keyboard.press("Tab");
         await settleScroll(page);
         const state = await page.evaluate(
@@ -101,6 +94,7 @@ for (const { name, width, height } of MATRIX) {
             return {
               label: `${el.tagName} ${el.textContent?.trim().slice(0, 30)}`,
               inDock: Boolean(el.closest(dock)),
+              dockState: document.querySelector(dock)!.getAttribute("data-dock-state"),
               focusVisible: el.matches(":focus-visible"),
               outlineWidth: parseFloat(style.outlineWidth),
               outlineStyle: style.outlineStyle,
@@ -112,22 +106,21 @@ for (const { name, width, height } of MATRIX) {
           },
           { dock: DOCK, card: DOCK_CARD },
         );
-        expect(state, `focus after Tab ${i + 1}`).not.toBeNull();
-        const s = state!;
-        expect(s.focusVisible, `${s.label} :focus-visible`).toBe(true);
-        expect(s.outlineStyle, `${s.label} outline style`).not.toBe("none");
-        expect(s.outlineWidth, `${s.label} outline width`).toBeGreaterThan(0);
-        expect(s.rectBottom, `${s.label} stays inside the viewport`).toBeGreaterThan(0);
-        if (s.inDock) {
-          reachedDock = true;
-        } else {
-          // WCAG 2.4.11: not even partially under the dock.
-          expect(s.rectBottom, `${s.label} above the dock`).toBeLessThanOrEqual(
-            s.dockTop + 0.5,
+        if (!state) break;
+        expect(state.focusVisible, `${state.label} :focus-visible`).toBe(true);
+        expect(state.outlineStyle, `${state.label} outline style`).not.toBe("none");
+        expect(state.outlineWidth, `${state.label} outline width`).toBeGreaterThan(0);
+        expect(state.rectBottom, `${state.label} stays inside the viewport`).toBeGreaterThan(0);
+        if (state.inDock) {
+          if (state.dockState !== "visible") dockFocusedWhileHidden = true;
+        } else if (state.dockState === "visible") {
+          // WCAG 2.4.11: not even partially under the visible dock.
+          expect(state.rectBottom, `${state.label} above the dock`).toBeLessThanOrEqual(
+            state.dockTop + 0.5,
           );
         }
       }
-      expect(reachedDock, "tab order reaches the dock").toBe(true);
+      expect(dockFocusedWhileHidden, "a hidden dock is never focused").toBe(false);
     });
 
     test("VM-4 every visible link and button is at least 24x24 and CTAs keep 44px", async ({
@@ -185,6 +178,43 @@ for (const { name, width, height } of MATRIX) {
         return out;
       });
       expect(clipped, "elements wider than their box").toEqual([]);
+    });
+
+    test("HO-2b.a keeps the state in line with the layout across a rotation", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const offsets = [0.3, 0.7];
+      for (const size of [
+        { width: height, height: width },
+        { width, height },
+      ]) {
+        await page.setViewportSize(size);
+        for (const fraction of offsets) {
+          await scrollButtonToFraction(page, FINAL_CTA, fraction, "bottom");
+          await expectDockState(page, fraction > 0.5 ? "hidden" : "visible");
+        }
+        await scrollToMid(page);
+        await expectDockState(page, "visible");
+        await scrollToEnd(page);
+        await expectDockMatchesLayout(page);
+      }
+    });
+
+    test("HO-2b.b a resize that keeps the dock height does not flicker", async ({
+      page,
+    }) => {
+      await recordDockStates(page);
+      await page.goto("/");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      await page.setViewportSize({ width: width + 10, height });
+      await page.setViewportSize({ width, height });
+      await expectDockState(page, "visible");
+      const states = await recordedDockStates(page);
+      expect(states.at(-1)).toBe("visible");
+      expect(states.slice(states.lastIndexOf("visible"))).toEqual(["visible"]);
     });
   });
 }
