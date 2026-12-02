@@ -13,8 +13,5 @@ Bloquea el lanzamiento, no el merge. Probar en iOS Safari y en Android Chrome so
 | Modo horizontal: sin desbordamiento y con botón fijo usable | [X] | [X] |
 | Iconos de 22 px de «Servicios» legibles (arrastre del paso 2.2) | [X] | [X] |
 | Respuesta visual al pulsar botones y enlaces (`:active`; en iOS puede no aplicarse, D-132) | [X] | [X] |
-| Cloudflare Web Analytics registra la portada, `/whatsapp` y `/llamar` (D-110, paso 0.4) | [ ] | [ ] |
+| Cloudflare Web Analytics registra la portada, `/whatsapp` y `/llamar` (D-110, paso 0.4) | [X] | [ ] |
 | Relevo del botón fijo (D-135): se oculta con el botón de la tarjeta a la vista y vuelve al salir; al bajar y subir, el cambio ocurre al verse la mitad del botón; con la barra de direcciones que se encoge o se expande el borde sigue correcto; al girar el móvil el estado coincide con lo que se ve; al recargar con la página desplazada no hay destello; el botón fijo oculto no recibe el foco con el tabulador | [ ] | [ ] |
-
-# Anotación importante: 
-El botón fijo en móvil y tablet debe estar oculto mientras se esté mostrando las tarjetas, porque queda raro que se repita el "Escríbeme por whatsapp".
