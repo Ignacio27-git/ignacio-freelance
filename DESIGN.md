@@ -68,7 +68,7 @@ typography:
     lineHeight: 1.2
   label:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.09em"
@@ -178,7 +178,7 @@ Paleta de dos materiales casi neutros, un verde frío y profundo, y nada más.
 - **Lead** (400, 19px / 21px, 1.55, máximo 46ch): entradilla bajo el titular; también filas de listas y el problema de cada proyecto (19px).
 - **Body** (400, 18px, 1.55, entre 34ch y 52ch según bloque): texto corrido.
 - **Action** (700, 20px; 18px en la barra fija): etiqueta del botón de WhatsApp.
-- **Label** (700, 13px, tracking 0.09em, mayúsculas): solo las etiquetas de campo de las filas de la tarjeta («Teléfono», «Pásala»).
+- **Label** (700, 14px, tracking 0.09em, mayúsculas): solo las etiquetas de campo de las filas de la tarjeta («Teléfono», «Pásala»).
 - Notas secundarias: oficio en la tarjeta (19px / 22px, `ink-muted`), frase de entrada sobre el escritorio (16px / 18px, `on-desk-muted`), pie (15px).
 - Numerales de paso: 800, 40px, `on-desk-muted`, cifras tabulares.
 
