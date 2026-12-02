@@ -648,10 +648,24 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Merge a `main` y despliegue en producción en `ignaciojimenezramirez.com`.
 - Comprobación de que Web Analytics registra visitas y contactos.
 - Revisar D-19 (oferta a cambio de testimonio) y D-23 (alta de autónomo antes de facturar).
+- Pendientes no bloqueantes del paso 4.2:
+  - Fila del relevo del botón fijo (D-135) en `docs/real-device-checklist.md`, en iOS Safari y Android Chrome.
+  - Visitas desde Android Chrome en Web Analytics (D-110), aplazadas por los bloqueos de LaLiga (D-141).
+  - PageSpeed Insights sobre la URL publicada desde pagespeed.web.dev (informativo).
 
 **Depende de.** 4.2.
 
 **Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 4.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: fusionar feature-4-launch en main, confirmar el despliegue de producción en ignaciojimenezramirez.com y empezar a compartir la URL.
+Comprueba el sitio publicado y los pendientes no bloqueantes del paso 4.2 (fila D-135 de la lista de móvil real, Android en Web Analytics y PageSpeed Insights), y revisa D-19 y D-23.
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
 
 ---
 
