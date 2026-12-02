@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/atoms/Button";
 import { Icon } from "@/components/atoms/Icon";
+import { newTabHint } from "@/content/a11y";
 
 describe("Button", () => {
   it("UA-1.a renders a link when href is given", () => {
@@ -74,7 +75,7 @@ describe("Button", () => {
         Fuera
       </Button>,
     );
-    const rel = screen.getByRole("link", { name: "Fuera" }).getAttribute("rel");
+    const rel = screen.getByRole("link", { name: /^Fuera/ }).getAttribute("rel");
     expect(rel).toContain("noopener");
     expect(rel).toContain("noreferrer");
     expect(rel).toContain("nofollow");
@@ -86,7 +87,7 @@ describe("Button", () => {
         Fuera
       </Button>,
     );
-    expect(screen.getByRole("link", { name: "Fuera" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Fuera/ })).toHaveAttribute(
       "rel",
       "noopener noreferrer",
     );
@@ -98,7 +99,7 @@ describe("Button", () => {
         Escribir
       </Button>,
     );
-    const link = screen.getByRole("link", { name: "Escribir" });
+    const link = screen.getByRole("link", { name: /^Escribir/ });
     expect(link.getAttribute("rel")).toBe("noopener");
     expect(link).not.toHaveAttribute("allowreferrer");
   });
@@ -120,7 +121,7 @@ describe("Button", () => {
         X
       </Button>,
     );
-    expect(screen.getByRole("link", { name: "X" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^X/ })).toHaveAttribute(
       "rel",
       "noopener",
     );
@@ -153,5 +154,48 @@ describe("Button", () => {
       </Button>,
     );
     expect(screen.getByTestId("b")).toHaveClass("w-full", "bg-green");
+  });
+
+  it("LS-B2 target _blank appends a visually hidden hint after the label", () => {
+    render(
+      <Button href="/whatsapp" target="_blank">
+        Escribir
+      </Button>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveAccessibleName(`Escribir${newTabHint}`);
+    expect(link.textContent?.startsWith("Escribir")).toBe(true);
+    const hint = link.querySelector(".sr-only");
+    expect(hint).toHaveTextContent(newTabHint);
+    expect(link.lastElementChild).toBe(hint);
+  });
+
+  it("LS-B2 gives no hint without target _blank (tel and internal links)", () => {
+    render(
+      <>
+        <Button href="tel:+34600000000">Llamar</Button>
+        <Button href="/llamar" target="_self">
+          Interno
+        </Button>
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "Llamar" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Interno" })).toBeInTheDocument();
+    expect(document.querySelector(".sr-only")).toBeNull();
+  });
+
+  it("DS-B4 primary darkens when pressed and keeps the motion-safe scale", () => {
+    render(<Button>Primary</Button>);
+    expect(screen.getByRole("button")).toHaveClass(
+      "active:bg-green-deep",
+      "motion-safe:active:scale-[0.985]",
+    );
+  });
+
+  it("DS-B4 secondary underlines when pressed and has no pressed background", () => {
+    render(<Button variant="secondary">Secondary</Button>);
+    const button = screen.getByRole("button");
+    expect(button).toHaveClass("active:underline");
+    expect(button.className).not.toMatch(/active:bg-/);
   });
 });

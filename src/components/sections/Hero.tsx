@@ -11,7 +11,10 @@ const { phone, routes } = contact;
 // The reference "business card": the note sits above it, on the desk.
 export function Hero() {
   return (
-    <header className="px-gutter pt-7 wide:px-gutter-wide wide:pt-18">
+    <section
+      aria-labelledby="hero-name"
+      className="px-gutter pt-7 wide:px-gutter-wide wide:pt-18"
+    >
       <div className="mx-auto max-w-card">
         <p className="mb-4.5 text-on-desk-muted">{hero.note}</p>
         <article
@@ -50,6 +53,6 @@ export function Hero() {
           </div>
         </article>
       </div>
-    </header>
+    </section>
   );
 }

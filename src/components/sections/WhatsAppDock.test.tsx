@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { WhatsAppDock } from "@/components/sections/WhatsAppDock";
 import { contact } from "@/config/contact";
+import { newTabHint } from "@/content/a11y";
 import { hero } from "@/content/hero";
 
 describe("WhatsAppDock", () => {
@@ -9,7 +10,9 @@ describe("WhatsAppDock", () => {
     render(<WhatsAppDock />);
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(1);
-    expect(links[0]).toHaveAccessibleName(hero.whatsappCta);
+    expect(links[0]).toHaveAccessibleName(
+      `${hero.whatsappCta}${newTabHint}`,
+    );
     expect(links[0]).toHaveAttribute("href", contact.routes.whatsapp);
     expect(links[0]).toHaveAttribute("target", "_blank");
     expect(links[0]!.getAttribute("rel")).toBe("noopener");
@@ -17,7 +20,7 @@ describe("WhatsAppDock", () => {
 
   it("MD-1.b has no other text and no button", () => {
     const { container } = render(<WhatsAppDock />);
-    expect(container.textContent).toBe(hero.whatsappCta);
+    expect(container.textContent).toBe(`${hero.whatsappCta}${newTabHint}`);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

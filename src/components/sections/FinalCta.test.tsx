@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { finalCta } from "@/content/final-cta";
+import { newTabHint } from "@/content/a11y";
 import { hero } from "@/content/hero";
 
 const follows = Node.DOCUMENT_POSITION_FOLLOWING;
@@ -37,7 +38,7 @@ describe("FinalCta", () => {
     const hr = container.querySelector("hr")!;
     const h2 = screen.getByRole("heading", { level: 2 });
     const text = screen.getByText(finalCta.text);
-    const button = screen.getByRole("link", { name: hero.whatsappCta });
+    const button = screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` });
     const call = screen.getByRole("link", { name: finalCta.callLink });
     expect(screen.getAllByText(finalCta.trade)).toHaveLength(1);
     expect(trade.closest("a, h1, h2, h3")).toBeNull();
@@ -51,7 +52,9 @@ describe("FinalCta", () => {
   it("FC-3.a opens WhatsApp in a new tab keeping the referrer, and the call link in the same tab", () => {
     const { container } = render(<FinalCta />);
     expect(container.querySelectorAll("a[href]")).toHaveLength(2);
-    const whatsapp = screen.getByRole("link", { name: "Escríbeme por WhatsApp" });
+    const whatsapp = screen.getByRole("link", {
+      name: `Escríbeme por WhatsApp${newTabHint}`,
+    });
     expect(whatsapp).toHaveAttribute("href", "/whatsapp");
     expect(whatsapp).toHaveAttribute("target", "_blank");
     expect(whatsapp.getAttribute("rel")).toContain("noopener");

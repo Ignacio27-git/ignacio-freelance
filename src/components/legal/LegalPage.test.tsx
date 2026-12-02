@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { contact } from "@/config/contact";
 import { owner } from "@/config/owner";
+import { newTabHint } from "@/content/a11y";
 import type { LegalDocument } from "@/content/legal/types";
 
 const doc = {
@@ -110,11 +111,18 @@ describe("LegalPage", () => {
 
   it("opens external links in a new tab with a safe rel", () => {
     render(<LegalPage doc={doc} />);
-    const link = screen.getByRole("link", { name: "un enlace" });
+    const link = screen.getByRole("link", { name: /^un enlace/ });
     expect(link).toHaveAttribute("href", "https://example.com/x");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.getAttribute("rel")).toMatch(/noopener/);
     expect(link.getAttribute("rel")).toMatch(/noreferrer/);
+  });
+
+  it("LS-B2 external links expose the new-tab hint after the label", () => {
+    render(<LegalPage doc={doc} />);
+    const link = screen.getByRole("link", { name: /^un enlace/ });
+    expect(link).toHaveAccessibleName(`un enlace${newTabHint}`);
+    expect(link.lastElementChild).toHaveClass("sr-only");
   });
 
   it("LP-4.c renders sections in array order and lists as ul", () => {

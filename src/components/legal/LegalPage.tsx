@@ -1,6 +1,7 @@
 import { Heading } from "@/components/atoms/Heading";
 import { Link } from "@/components/atoms/Link";
 import { Text } from "@/components/atoms/Text";
+import { newTabHint } from "@/content/a11y";
 import type { Block, Inline, LegalDocument } from "@/content/legal/types";
 import { ownerField } from "@/lib/legal-owner";
 import { withSafeRel } from "@/lib/safe-rel";
@@ -29,6 +30,7 @@ function InlineContent({ nodes }: { nodes: readonly Inline[] }) {
         className={LINK_CLASS}
       >
         {node.link.label}
+        <span className="sr-only">{newTabHint}</span>
       </a>
     );
   });

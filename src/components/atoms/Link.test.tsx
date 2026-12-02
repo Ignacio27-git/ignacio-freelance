@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Link } from "@/components/atoms/Link";
+import { newTabHint } from "@/content/a11y";
 
 describe("Link", () => {
   it("UA-2.a renders an anchor with href and merged className", () => {
@@ -55,5 +56,33 @@ describe("Link", () => {
       </Link>,
     );
     expect(screen.getByRole("link")).not.toHaveAttribute("rel");
+  });
+
+  it("LS-B2 target _blank appends a visually hidden hint after the label", () => {
+    render(
+      <Link href="https://example.com" target="_blank">
+        Externo
+      </Link>,
+    );
+    const link = screen.getByRole("link");
+    expect(link).toHaveAccessibleName(`Externo${newTabHint}`);
+    const hint = link.querySelector(".sr-only");
+    expect(hint).toHaveTextContent(newTabHint);
+    expect(link.lastElementChild).toBe(hint);
+  });
+
+  it("LS-B2 gives no hint to internal or tel links", () => {
+    render(
+      <>
+        <Link href="/privacidad">Privacidad</Link>
+        <Link href="tel:+34600000000">Llamar</Link>
+      </>,
+    );
+    expect(document.querySelector(".sr-only")).toBeNull();
+  });
+
+  it("DS-B4 un-underlines the link when pressed, like hover", () => {
+    render(<Link href="/x">Ir</Link>);
+    expect(screen.getByRole("link")).toHaveClass("active:no-underline");
   });
 });
