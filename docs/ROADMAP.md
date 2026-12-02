@@ -555,7 +555,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 4.2 · Cierre de pendientes previos al lanzamiento
+## [x] 4.2 · Cierre de pendientes previos al lanzamiento
 
 **Objetivo.** Resolver todo lo que quedó pendiente en las fases 0 a 4.1 antes de publicar y compartir la URL.
 
@@ -618,6 +618,10 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
     - PageSpeed Insights: la API sin clave sigue con la cuota diaria agotada. Queda ejecutarlo desde pagespeed.web.dev.
     - Android Chrome en Web Analytics: el usuario no tiene un Android a mano y eligió una emulación con Playwright (perfil Pixel 7) sobre la web publicada. Está pendiente porque, desde la conexión del equipo, la web no carga por un bloqueo de LaLiga (ver abajo). La emulación solo cierra el recuento, no la prueba en un dispositivo real.
   - **Riesgo nuevo: bloqueos de LaLiga (D-141).** El 2026-12-02, a partir de las 18:47 (hora peninsular), DIGI, MásMóvil, Orange y Vodafone bloquearon las dos IP de Cloudflare que sirven el sitio, según hayahora.futbol. Movistar también lo hace en los fines de semana de partido. Tras comparar alternativas (Netlify Free, BunnyCDN y otras), el usuario decidió seguir en Cloudflare y asumir el riesgo.
+- 2026-12-02 · **Paso cerrado por el usuario.** Quedan anotados como no cruciales, sin bloquear el lanzamiento:
+  - Android Chrome en Web Analytics: falta la emulación con Playwright (Pixel 7), que no se pudo hacer porque la web estaba bloqueada desde la conexión del equipo durante los partidos (D-141). iOS ya está confirmado.
+  - PageSpeed Insights sobre la URL publicada (informativo): la API sin clave tenía la cuota diaria agotada.
+  - La fila del relevo del botón fijo (D-135) en la lista de móvil real se prueba después del despliegue, en el paso 4.3.
 - 2026-12-02 · **Cambio SDD `launch-readiness` (relevo del botón fijo, D-135 a D-139).** Nace de la nota del usuario en la lista de móvil real: el «Escríbeme por WhatsApp» repetido queda raro. En móvil y tablet (< 1024 px) el botón fijo se oculta mientras un botón de WhatsApp de las tarjetas (Hero o CTA final) está en pantalla (al menos la mitad por encima del borde superior del botón fijo) y vuelve en cualquier otro caso. Una isla de cliente mínima (`src/components/dock/`) lo gobierna; sin JavaScript se ve siempre por debajo de 1024 px (`<noscript>`).
   - Puertas locales: `pnpm lint`, `pnpm typecheck`, `pnpm test` (475 tests, antes 444), `pnpm build` y `pnpm test:e2e` (247 pasados y 87 omitidos entre los proyectos móvil y escritorio, antes 195 pasados, 54 omitidos y 17 fallidos por el cambio de comportamiento) en verde.
   - Pendiente del usuario: la fila nueva de `docs/real-device-checklist.md` (iOS Safari y Android Chrome), que cubre lo que la emulación no reproduce: la barra de direcciones que se encoge, el giro real y el destello al recargar.
