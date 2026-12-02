@@ -478,15 +478,15 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Antes del despliegue:
 - [x] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca). Confirmado por el usuario el 2026-12-02: las diez `SITE_*` rellenas.
-- [ ] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
+- [x] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
 - [ ] **Preview**: las mismas diez `SITE_*`, sin `SITE_REQUIRE_REAL_DATA`. Volver a desplegar.
 
 Tras el despliegue:
-- [ ] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
-- [ ] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
-- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200.
-- [ ] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo.
-- [ ] Anotar aquí el resultado de estas comprobaciones.
+- [x] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
+- [x] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
+- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200 (comprobado; falta la vista previa en WhatsApp).
+- [x] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo (observado sin querer; ver notas del paso 4.2).
+- [x] Anotar aquí el resultado de estas comprobaciones (2026-12-02, en las notas del paso 4.2).
 
 **Prompt de arranque.**
 
@@ -587,13 +587,22 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - `pages.dev` devuelve `x-robots-tag: noindex`.
 - La baliza `cloudflareinsights` está en el HTML (paso 0.4).
 - El raíz no envía `Set-Cookie`.
-- Ninguna página publicada contiene «Pendiente».
+- Ninguna página publicada contiene «Pendiente» (falso positivo en la primera revisión: las páginas legales daban 404; confirmado tras el nuevo despliegue).
 - `protect-main` está en vigor (D-54).
 
 **Depende de.** 4.1.
 
 **Notas:**
 - 2026-12-02 · `.env.local` relleno con las diez `SITE_*` (confirmado por el usuario; el agente no lee ese archivo). Quedan las variables en Cloudflare (Production con `SITE_REQUIRE_REAL_DATA=1` y Preview sin la bandera).
+- 2026-12-02 · **Producción desactualizada: resuelto.**
+  - Causa: el build de Production de 6ff8fbc falló con `D-23: incomplete variable group, missing: SITE_OWNER_NAME`, y Cloudflare mantuvo el despliegue anterior, de la fase 2. La comprobación de D-23 funcionó como estaba diseñada.
+  - Un **Retry deployment** volvió a fallar con el mismo error. Tras corregir la variable, un despliegue nuevo de `main` salió en verde.
+- Comprobado tras el nuevo despliegue, con `curl` sobre el raíz:
+  - Ya no devuelve `x-robots-tag` y `pages.dev` sí devuelve `noindex`; `www` redirige con 301.
+  - Título completo, 24 metadatos, canonical al raíz y baliza `cloudflareinsights`.
+  - `og:image` responde 200 (`image/png`).
+  - `/aviso-legal`, `/politica-privacidad`, `/whatsapp`, `/llamar`, `/sitemap.xml` y `/robots.txt` responden 200, sin «Pendiente» ni datos provisionales. `/llamar` enlaza el número real.
+- Sin comprobar: las variables de **Preview** y la vista previa de la tarjeta en WhatsApp.
 
 **Prompt de arranque.**
 
