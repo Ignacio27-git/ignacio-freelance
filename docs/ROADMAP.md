@@ -610,9 +610,13 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
   - Web Analytics (D-110): en **Page views**, `/whatsapp` registra 2 vistas y `/llamar` 1, todas desde iOS. No aparece ninguna vista desde Android: falta repetir la prueba en Android Chrome para cerrar la fila.
   - «Cookies y medición»: el texto publicado ya describe Web Analytics activo.
   - `/gentle-sdd-init`: descartado por el usuario. El contexto SDD ya se refrescó el 2026-11-27 y no quedan ciclos que lo necesiten.
+  - Registro del Marco de Privacidad de Datos (dataprivacyframework.gov/list, consultado con un navegador sin interfaz): resuelto.
+    - Cloudflare, Inc. figura como activo en el marco UE-EE. UU., en el de Suiza-EE. UU. y en la extensión del Reino Unido.
+    - Meta Platforms, Inc. (WhatsApp) figura como activo en el marco UE-EE. UU. y en el de Suiza-EE. UU. Coincide con lo que afirma la política de privacidad.
+  - FAQ de WhatsApp «Cómo usar la función de clic para chatear»: resuelto. Indica `https://wa.me/<número>`, con el número internacional completo y sin ceros, paréntesis ni guiones, que es el formato que genera `src/lib/contact-links.ts` (D-27).
   - Sin cerrar:
-    - El registro del Marco de Privacidad de Datos y la FAQ de WhatsApp sobre el chat con enlace: las dos páginas se cargan con JavaScript y hay que abrirlas en un navegador.
-    - PageSpeed Insights: la API sin clave agotó la cuota diaria; queda ejecutarlo desde pagespeed.web.dev.
+    - PageSpeed Insights: la API sin clave sigue con la cuota diaria agotada. Queda ejecutarlo desde pagespeed.web.dev.
+    - Android Chrome en Web Analytics: el usuario no tiene un Android a mano y eligió una emulación con Playwright (perfil Pixel 7) sobre la web publicada. Está pendiente porque, desde la conexión del equipo, las IP de Cloudflare que sirven el sitio y `pages.dev` agotan el tiempo de espera, mientras que otros sitios responden; la causa probable es un bloqueo de la operadora. La emulación solo cierra el recuento, no la prueba en un dispositivo real.
 - 2026-12-02 · **Cambio SDD `launch-readiness` (relevo del botón fijo, D-135 a D-139).** Nace de la nota del usuario en la lista de móvil real: el «Escríbeme por WhatsApp» repetido queda raro. En móvil y tablet (< 1024 px) el botón fijo se oculta mientras un botón de WhatsApp de las tarjetas (Hero o CTA final) está en pantalla (al menos la mitad por encima del borde superior del botón fijo) y vuelve en cualquier otro caso. Una isla de cliente mínima (`src/components/dock/`) lo gobierna; sin JavaScript se ve siempre por debajo de 1024 px (`<noscript>`).
   - Puertas locales: `pnpm lint`, `pnpm typecheck`, `pnpm test` (475 tests, antes 444), `pnpm build` y `pnpm test:e2e` (247 pasados y 87 omitidos entre los proyectos móvil y escritorio, antes 195 pasados, 54 omitidos y 17 fallidos por el cambio de comportamiento) en verde.
   - Pendiente del usuario: la fila nueva de `docs/real-device-checklist.md` (iOS Safari y Android Chrome), que cubre lo que la emulación no reproduce: la barra de direcciones que se encoge, el giro real y el destello al recargar.
