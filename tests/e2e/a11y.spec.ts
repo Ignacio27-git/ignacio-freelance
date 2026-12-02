@@ -26,11 +26,11 @@ for (const route of ROUTES) {
 test("LQ-1 the gate fails and names the rule on an injected violation", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "networkidle" });
   await page.evaluate(() => {
     const img = document.createElement("img");
     img.src = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
-    document.querySelector("main")?.append(img);
+    document.body.append(img);
   });
   await expect(expectNoAxeViolations(page)).rejects.toThrow(/image-alt/);
 });
