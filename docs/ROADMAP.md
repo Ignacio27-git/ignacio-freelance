@@ -602,7 +602,20 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
   - Título completo, 24 metadatos, canonical al raíz y baliza `cloudflareinsights`.
   - `og:image` responde 200 (`image/png`).
   - `/aviso-legal`, `/politica-privacidad`, `/whatsapp`, `/llamar`, `/sitemap.xml` y `/robots.txt` responden 200, sin «Pendiente» ni datos provisionales. `/llamar` enlaza el número real.
-- Sin comprobar: las variables de **Preview** y la vista previa de la tarjeta en WhatsApp.
+- 2026-12-02 · **Revisión de pendientes con el usuario (segunda sesión):**
+  - Producción sigue al día (nueva comprobación con `curl`: título, 25 metadatos, `og:image` 200, sin `x-robots-tag` ni `Set-Cookie` en el raíz). La aparición de «pendiente» en `/politica-privacidad` es un falso positivo: forma parte de la palabra «independiente».
+  - Variables de **Preview**: resuelto. Las diez `SITE_*` sin la bandera; tras un **Retry deployment**, la vista previa de `feature-4-launch` no muestra «[Pendiente:» y `/llamar` enlaza el número real.
+  - Hecho por el usuario: vista previa de la tarjeta en WhatsApp, revisión legal, consulta a la gestoría, iconos de 22 px y revisión final de textos.
+  - Lista de móvil real: 9 de 10 filas correctas en iOS Safari y Android Chrome.
+  - Web Analytics (D-110): en **Page views**, `/whatsapp` registra 2 vistas y `/llamar` 1, todas desde iOS. No aparece ninguna vista desde Android: falta repetir la prueba en Android Chrome para cerrar la fila.
+  - «Cookies y medición»: el texto publicado ya describe Web Analytics activo.
+  - `/gentle-sdd-init`: descartado por el usuario. El contexto SDD ya se refrescó el 2026-11-27 y no quedan ciclos que lo necesiten.
+  - Sin cerrar:
+    - El registro del Marco de Privacidad de Datos y la FAQ de WhatsApp sobre el chat con enlace: las dos páginas se cargan con JavaScript y hay que abrirlas en un navegador.
+    - PageSpeed Insights: la API sin clave agotó la cuota diaria; queda ejecutarlo desde pagespeed.web.dev.
+- 2026-12-02 · **Cambio SDD `launch-readiness` (relevo del botón fijo, D-135 a D-139).** Nace de la nota del usuario en la lista de móvil real: el «Escríbeme por WhatsApp» repetido queda raro. En móvil y tablet (< 1024 px) el botón fijo se oculta mientras un botón de WhatsApp de las tarjetas (Hero o CTA final) está en pantalla (al menos la mitad por encima del borde superior del botón fijo) y vuelve en cualquier otro caso. Una isla de cliente mínima (`src/components/dock/`) lo gobierna; sin JavaScript se ve siempre por debajo de 1024 px (`<noscript>`).
+  - Puertas locales: `pnpm lint`, `pnpm typecheck`, `pnpm test` (475 tests, antes 444), `pnpm build` y `pnpm test:e2e` (247 pasados y 87 omitidos entre los proyectos móvil y escritorio, antes 195 pasados, 54 omitidos y 17 fallidos por el cambio de comportamiento) en verde.
+  - Pendiente del usuario: la fila nueva de `docs/real-device-checklist.md` (iOS Safari y Android Chrome), que cubre lo que la emulación no reproduce: la barra de direcciones que se encoge, el giro real y el destello al recargar.
 
 **Prompt de arranque.**
 
@@ -695,3 +708,10 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-02 | 4.1 | El ciclo RED del test de umbrales de Lighthouse no se observó | La instalación lenta dejó `node_modules` a medias; el test se ejecutó después y pasó |
 | 2026-12-02 | 4.1 | axe no halló violaciones en la primera pasada; los cambios B1–B4 salen de la revisión previa | La puerta queda como protección permanente |
 | 2026-12-02 | 4.2 | Se inserta el paso 4.2 «Cierre de pendientes previos al lanzamiento» y el lanzamiento pasa a 4.3; D-19 se remite al 4.3 y D-23 al 4.2 | Revisión del usuario tras el 4.1: hay pendientes repartidos por varios pasos y el sitio publicado sirve una versión antigua con `noindex` en el raíz |
+| 2026-12-02 | 4.2 | El cambio `launch-readiness` se entrega con `size:exception`: un solo PR y unas 1.300 líneas añadidas frente al presupuesto de 800 (previstas 850 a 1.050) | El usuario lo aceptó antes de aplicar. Dos tercios son tests (unitarios y E2E reescritos para los estados de scroll del botón fijo) |
+| 2026-12-02 | 4.2 | El ayudante observa el contenedor con `ResizeObserver` en `border-box`, no en la caja de contenido por defecto | El área segura es `padding`: con la caja de contenido un cambio de `padding-bottom` no disparaba el observador y quedaba un `rootMargin` obsoleto (lo detectó el test E2E HO-2b.a) |
+| 2026-12-02 | 4.2 | Sin botones que observar o sin `IntersectionObserver`/`ResizeObserver`, el ayudante informa «nada en pantalla» (el botón fijo se ve); la tarea 1.2 decía `onChange(true)` | `true` significa «hay un botón en pantalla» y ocultaría el botón fijo: era una inversión del texto de la tarea, no del diseño («fail-open → visible») |
+| 2026-12-02 | 4.2 | El `<noscript>` va dentro del contenedor del botón fijo, no a su lado | Un hermano más dentro de `<main>` rompía el contrato HP-1.a (los hijos de `main`) |
+| 2026-12-02 | 4.2 | HO-1.d se comprueba en una ventana corta (390 × 230) y SF-4.a, LV-2.b y LV-2.d miden contra `innerHeight - offsetHeight` del contenedor | Con la página en su final el botón de la CTA final sigue en pantalla en cualquier móvil real, así que el botón fijo está oculto y su zona reservada se mide sin `translate` |
+| 2026-12-02 | 4.2 | HO-4.a (carga con ancla) se ejecuta con movimiento reducido | La página tiene `scroll-behavior: smooth`: con ancla el desplazamiento se anima desde arriba y cruza estados «visible» de forma legítima. Con movimiento reducido el salto es instantáneo y se aísla el estado de la hidratación |
+| 2026-12-02 | 4.2 | Una ejecución de las cuatro del E2E final falló en axe sobre `/whatsapp` en escritorio, página sin botón fijo | No guarda relación con este cambio: la página redirige tras 1,5 s y la comprobación compite con la navegación. Pasó en las otras tres ejecuciones |

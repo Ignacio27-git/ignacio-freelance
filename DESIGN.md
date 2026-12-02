@@ -244,7 +244,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
 ### Dock (componente firma)
-El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con `translateY(calc(100% + 24px))` → `0` en 0.6s con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido. Mientras está oculto, su enlace sale del orden de tabulación. Solo por debajo de 1024px.
+El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 200ms con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido (D-138). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
 
 ## Do's and Don'ts
 

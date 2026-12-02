@@ -56,7 +56,7 @@ Una sola página (D-17), en este orden:
 | 7 | CTA final | Repetición de WhatsApp y llamada con «primera consulta sin compromiso» (D-12) |
 | 8 | Pie | Enlaces a Aviso legal y Política de privacidad (D-18) |
 
-En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por debajo de 1024 px y solo el botón (D-20 enmendada). Sin formulario ni calendario (D-11).
+En móvil, un botón fijo de WhatsApp en la parte inferior, por debajo de 1024 px y solo el botón (D-20 enmendada). Se oculta mientras algún botón de WhatsApp de las tarjetas (Hero o CTA final) está en pantalla (D-135, D-139). Sin formulario ni calendario (D-11).
 
 ### Problema y servicios (paso 2.2)
 
@@ -94,9 +94,10 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 Tras el paso 4.1 el Hero es una `<section aria-labelledby="hero-name">`, no un `<header>` (D-129).
 
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
-- Ambos son Server Components, sin `"use client"`. Los textos salen de `src/content/hero.ts` y los datos de contacto de `src/config/contact.ts` (D-69).
+- `Hero` y `WhatsAppDock` son Server Components, sin `"use client"`; el botón fijo delega su visibilidad en la isla de cliente `DockHandoff` (D-135, D-136). Los textos salen de `src/content/hero.ts` y los datos de contacto de `src/config/contact.ts` (D-69).
 - Los CTA de WhatsApp y de llamada enlazan a `/whatsapp` y `/llamar` (D-08). El de WhatsApp abre en una pestaña nueva con `rel="noopener"` mediante `allowReferrer` (D-66, D-67); el número se muestra como texto plano y `formatDetection.telephone: false` evita que iOS lo convierta en enlace (D-70).
-- **Hueco inferior.** `globals.css` define `--dock-clearance: 96px` en la capa base y lo aplica a `body` (`padding-bottom`) y a `html` (`scroll-padding-bottom`) solo por debajo de 1024 px. Primero va el valor en píxeles y, dentro de `@supports (padding: env(safe-area-inset-bottom))`, el mismo valor más `env(safe-area-inset-bottom, 0px)`. El botón fijo suma esa zona segura a su propio `padding-bottom`. `viewport` exporta `viewportFit: 'cover'` para que `env()` tenga valor (D-73).
+- **Hueco inferior.** `globals.css` define `--dock-clearance: 96px` en la capa base y lo aplica a `body` (`padding-bottom`) y a `html` (`scroll-padding-bottom`) solo por debajo de 1024 px. Primero va el valor en píxeles y, dentro de `@supports (padding: env(safe-area-inset-bottom))`, el mismo valor más `env(safe-area-inset-bottom, 0px)`. El botón fijo suma esa zona segura a su propio `padding-bottom`. `viewport` exporta `viewportFit: 'cover'` para que `env()` tenga valor (D-73). El hueco se reserva también mientras el botón fijo está oculto.
+- **Relevo del botón fijo (D-135 a D-139).** `WhatsAppDock` compone la isla `src/components/dock/DockHandoff.tsx` y le pasa la tarjeta como `children`; la isla pinta el contenedor fijo con `data-dock-state` (`pending`, `hidden`, `visible`) e `inert` solo en `hidden`. El ayudante `observe-handoff.ts` busca los botones marcados con `data-dock-handoff` (el de WhatsApp de `Hero` y de `FinalCta`, que siguen siendo Server Components), mide el contenedor con un `ResizeObserver` (`border-box`) y crea un `IntersectionObserver` con `threshold: [0.5]` y `rootMargin` inferior igual al alto medido; si el alto cambia, lo recrea. El HTML estático sale en `pending` (oculto por CSS) y un `<noscript><style>` lo fuerza visible sin JavaScript. La transición es de 200 ms sobre `opacity`, `translate` y `visibility`. Sin botones que observar o sin esas APIs, el botón fijo se muestra.
 
 ### Rutas
 
@@ -168,6 +169,7 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `src/components/legal/` | `LegalPage.tsx`, el renderizador de las páginas legales (paso 3.1) |
 | `src/components/atoms/` | Piezas mínimas: botón, enlace, título, texto, icono y monograma (D-62) |
 | `src/components/molecules/` | Combinaciones pequeñas: par de CTA. La tarjeta de proyecto y el paso del proceso no existen: van inline en `Projects.tsx` y `Process.tsx` (D-81) |
+| `src/components/dock/` | Isla de cliente del botón fijo: `DockHandoff.tsx` y el ayudante `observe-handoff.ts`, con sus tests (cambio `launch-readiness`, paso 4.2; D-136) |
 | `src/components/sections/` | Una sección de la landing por archivo (Hero, Problem, Services, Process, Projects, About, FinalCta, Footer) y el botón fijo de WhatsApp. Existen `Hero.tsx`, `Problem.tsx`, `Services.tsx`, `Process.tsx`, `Projects.tsx`, `About.tsx`, `FinalCta.tsx`, `Footer.tsx` y `WhatsAppDock.tsx`, con su `hygiene.test.ts` (pasos 2.1 a 2.4); `Footer.tsx` lo pinta el layout |
 | `src/content/` | Textos de la web en español como datos tipados (servicios, proyectos, pasos, experiencia). Existen `hero.ts` (paso 2.1), `problem.ts` y `services.ts` (paso 2.2), `process.ts` y `projects.ts` (paso 2.3), `about.ts`, `final-cta.ts` y `footer.ts` (paso 2.4); `legal/` con `types.ts`, `notice.ts` y `privacy.ts` (paso 3.1); `contact-redirect.ts` (paso 3.2) |
 | `src/config/` | Configuración pública: datos de contacto y URL del sitio. Existen `contact.ts` (paso 2.1) `legal.ts` con las rutas legales (paso 2.4) y `owner.ts` con los datos del titular (paso 3.1); `site.ts` (URL del sitio y rutas indexables) y `site-env.ts` (lectura validada del entorno, paso 3.3) |
@@ -175,7 +177,7 @@ Diseño atómico ligero y patrón contenedor-presentacional solo donde haya lóg
 | `public/` | Imágenes y `_headers` de Cloudflare Pages. `public/projects/` guarda las capturas de los proyectos (`buscahogar.webp`, `ignacioymaria.webp`; 1200 × 900, menos de 150 KB; D-83); `public/about/ignacio.webp` es el retrato (800 × 1000, menos de 150 KB; D-90) |
 | `assets/brand/` | Fuentes SVG de la tarjeta para compartir (`og-card.svg`); el monograma es `src/app/icon.svg` (paso 3.3, D-115) |
 | `scripts/` | `generate-brand-assets.ts`, generador de PNG e ICO que se ejecuta a mano con `pnpm assets:brand` (paso 3.3) |
-| `tests/e2e/` | Pruebas E2E con Playwright |
+| `tests/e2e/` | Pruebas E2E con Playwright. `support/dock.ts` reúne los ayudantes de estado de scroll del botón fijo (`scrollToMid`, `expectDockState`, comprobación contra la geometría); `home.spec.ts` y `viewports.spec.ts` los usan |
 | `tests/architecture/` | Tests de contrato de la configuración del repositorio (p. ej., el flujo de CI, D-47, y las cabeceras de Cloudflare, D-48) |
 | `.github/workflows/` | Flujos de GitHub Actions: CI (D-44) |
 | `docs/design/` | Referencia visual estática (`reference.html`, D-20, D-56); no se publica en la web |
