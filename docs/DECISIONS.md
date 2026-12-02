@@ -138,6 +138,8 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-16 | Web solo en español (supuesto comunicado al usuario) | El público es local e hispanohablante | Tomada | 2026-11-27 |
 | D-17 | Estructura de una sola página: 1 Hero (nombre, frase de valor, CTA de WhatsApp y llamada); 2 Problema; 3 Servicios (webs y automatizaciones con ejemplos concretos); 4 Cómo trabajo (consulta gratuita → propuesta a medida → desarrollo y entrega); 5 Proyectos; 6 Sobre mí (experiencia y foto); 7 CTA final; 8 Pie con enlaces legales. En móvil, botón fijo de WhatsApp en la parte inferior | Estructura aprobada por el usuario | Tomada | 2026-11-27 |
 | D-18 | Páginas obligatorias en España: Aviso legal (LSSI) y Política de privacidad | Requisito legal para una web con actividad económica | Tomada | 2026-11-27 |
+| D-19 | Oferta de lanzamiento: los primeros 1–2 clientes recomendados reciben un precio reducido a cambio de un testimonio o un caso de estudio. Se acuerda en privado y no aparece en la web (D-12). Los testimonios se publican cuando existan (candidata «Testimonios y casos de estudio») | Decisión del usuario en el paso 4.3: acepta la recomendación registrada. Es una decisión comercial y no cambia la web | Tomada | 2026-12-02 |
+| D-23 | Datos de identificación legal: los valores reales (nombre, NIF, domicilio, correo y teléfono) vienen de las variables `SITE_*` de Cloudflare Production con `SITE_REQUIRE_REAL_DATA=1` y de `.env.local` (D-97, D-120, D-121). Alta de autónomo: el usuario no se da de alta ni emite facturas ni contratos al principio | La LSSI exige los datos de identificación en el Aviso legal; se publicaron en el paso 4.2. Lo del alta lo decidió el usuario en el paso 4.3, tras consultar a la gestoría en el 4.2. Los textos legales ya son coherentes con esa decisión: el Aviso legal no menciona el alta (lo vigila un test) y la Política de privacidad solo trata la facturación «si se emite factura» | Tomada | 2026-12-02 |
 
 ### Convenciones
 
@@ -220,6 +222,4 @@ Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta e
 
 | ID | Tema | Detalle | Estado | Se decide en |
 |---|---|---|---|---|
-| D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.3 o antes de los primeros clientes |
-| D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar. La estructura está lista (D-97); los valores reales se facilitan como variables de entorno (D-120) y siguen pendientes de configurar por el usuario en `.env.local` y en Cloudflare | Abierta | Antes del lanzamiento (4.2) |
 | D-26 | Restricción comercial de Vercel Hobby | Confirmar en las directrices de uso justo de Vercel. Solo informativa: D-05 ya está tomada | Abierta | Sin paso (informativa) |

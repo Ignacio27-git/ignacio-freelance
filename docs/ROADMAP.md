@@ -638,7 +638,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 4.3 · Lanzamiento
+## [~] 4.3 · Lanzamiento
 
 **Objetivo.** Publicar en producción y empezar a compartir la URL.
 
@@ -656,6 +656,18 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Depende de.** 4.2.
 
 **Notas:**
+- 2026-12-02 · **Fusión y despliegue.** El PR #6 (`feature-4-launch`, 21 commits) estaba en verde (`checks`, `e2e` y la vista previa de Cloudflare Pages) y sin conflictos. El usuario lo fusionó desde GitHub a las 20:51 (hora peninsular); el commit de fusión en `main` es cfb9053. Con cfb9053, `checks`, `e2e` y el build de Production de Cloudflare Pages terminaron en verde (el usuario lo confirmó en el panel y coincide con el check de GitHub).
+- 2026-12-02 · **Bloqueo de LaLiga durante el lanzamiento (D-141).** Desde las 18:47 (hora peninsular), las dos IP del sitio (`188.114.96.5` y `188.114.97.5`) estaban bloqueadas en DIGI, MásMóvil, Orange y Vodafone, según `hayahora.futbol/estado/data.json`; en Movistar no. Desde la conexión del equipo, el dominio y `pages.dev` daban tiempo de espera agotado, mientras Google y GitHub respondían. Las comprobaciones desde España se aplazaron hasta que se levantara el bloqueo.
+- 2026-12-02 · **PageSpeed Insights (informativo): resuelto.** La API sin clave seguía con la cuota diaria agotada (429); se ejecutó desde pagespeed.web.dev, que analiza desde los servidores de Google y no le afecta el bloqueo. Lighthouse 13.6.0, a las 20:56:
+  - Móvil (Moto G Power emulado, 4G lenta): Rendimiento, Accesibilidad, Prácticas recomendadas y SEO = 100. FCP 0,9 s, LCP 0,9 s, TBT 10 ms, CLS 0 y SI 2,4 s.
+  - Ordenador: las cuatro categorías = 100. FCP 0,2 s, LCP 0,2 s, TBT 40 ms, CLS 0 y SI 0,4 s.
+  - Sin datos de usuarios reales (CrUX), como es lógico en un sitio recién publicado.
+- 2026-12-02 · **D-19 y D-23: tomadas.** D-19: el usuario acepta la recomendación (precio reducido a los primeros 1–2 clientes a cambio de testimonio, acordado en privado). D-23: la parte web ya estaba cerrada en el 4.2; el usuario no se da de alta como autónomo ni emite facturas ni contratos al principio. Los textos legales ya son coherentes con eso y no cambian.
+- 2026-12-02 · **Pausa por el bloqueo.** El usuario apaga el equipo hasta que se levante. Faltan, con el sitio accesible desde España (comprobar antes `hayahora.futbol/estado/data.json` para `188.114.96.5` y `188.114.97.5`):
+  - Repaso del sitio publicado con `curl`: las rutas (`/`, legales, `/whatsapp`, `/llamar`, `sitemap.xml`, `robots.txt`, `og:image`), sin `x-robots-tag` ni `Set-Cookie` en el raíz, la baliza y el botón fijo nuevo (D-135) en el HTML.
+  - Emulación de Android Chrome con Playwright (Pixel 7) para el recuento de Web Analytics (D-110) y la fila 16 de `docs/real-device-checklist.md`.
+  - La fila D-135 de `docs/real-device-checklist.md` en el móvil del usuario.
+  - Empezar a compartir la URL y marcar el paso como hecho.
 
 **Prompt de arranque.**
 
