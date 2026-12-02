@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Hero } from "@/components/sections/Hero";
 import { contact } from "@/config/contact";
+import { newTabHint } from "@/content/a11y";
 import { hero } from "@/content/hero";
 
 const CARD = '[data-surface="card"]';
@@ -63,12 +64,19 @@ describe("Hero", () => {
   it("HS-3.a the WhatsApp CTA points to /whatsapp in a new tab keeping the referrer", () => {
     const { container } = render(<Hero />);
     const cta = within(card(container)).getByRole("link", {
-      name: hero.whatsappCta,
+      name: `${hero.whatsappCta}${newTabHint}`,
     });
     expect(cta).toHaveAttribute("href", contact.routes.whatsapp);
     expect(cta).toHaveAttribute("target", "_blank");
     expect(cta.getAttribute("rel")).toBe("noopener");
     expect(cta.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("HO-2 marks only the WhatsApp CTA for the dock handoff", () => {
+    const { container } = render(<Hero />);
+    const marked = container.querySelectorAll("[data-dock-handoff]");
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveAttribute("href", contact.routes.whatsapp);
   });
 
   it("HS-4.a shows the number as plain text, not inside a link", () => {
@@ -95,7 +103,7 @@ describe("Hero", () => {
     const user = userEvent.setup();
     render(<Hero />);
     await user.tab();
-    expect(screen.getByRole("link", { name: hero.whatsappCta })).toHaveFocus();
+    expect(screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("link", { name: hero.callLink })).toHaveFocus();
   });
@@ -103,10 +111,20 @@ describe("Hero", () => {
   it("HS-6.b keeps both hit areas at 44px or more", () => {
     render(<Hero />);
     expect(
-      screen.getByRole("link", { name: hero.whatsappCta }),
+      screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` }),
     ).toHaveClass("min-h-15");
     expect(screen.getByRole("link", { name: hero.callLink })).toHaveClass(
       "min-h-11",
     );
+  });
+
+  it("LS-B1 the root is a region named by the h1, not a header or banner", () => {
+    const { container } = render(<Hero />);
+    const region = screen.getByRole("region", { name: hero.name });
+    expect(region.tagName).toBe("SECTION");
+    expect(region).toHaveAttribute("aria-labelledby", "hero-name");
+    expect(container.querySelector("header")).toBeNull();
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });

@@ -35,6 +35,7 @@ Next.js (App Router) + React + TypeScript estricto + Tailwind, con exportación 
 | `pnpm typecheck` | disponible: `next typegen && tsc --noEmit` |
 | `pnpm test` | disponible: Vitest en una sola pasada (`src/**/*.test.ts(x)`) |
 | `pnpm test:e2e` | disponible: `next build` y Playwright sobre `out/` (puerto 4173) |
+| `pnpm lighthouse` | disponible: `next build` y Lighthouse x3 sobre `/` (local, no en la CI; Node >= 22.19) |
 
 ## Registro obligatorio
 

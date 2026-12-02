@@ -1,16 +1,21 @@
 import { Button } from "@/components/atoms/Button";
 import { Icon } from "@/components/atoms/Icon";
+import { DockHandoff } from "@/components/dock/DockHandoff";
 import { contact } from "@/config/contact";
 import { hero } from "@/content/hero";
 
-// Always visible below the desktop breakpoint: no scroll or reveal logic.
-// Page clearance for it lives in globals.css (--dock-clearance).
+// Without JS the island never resolves `pending`, so the dock would stay
+// hidden. Unlayered CSS beats the layered Tailwind utilities, and it sets no
+// `display`, so the desktop `display: none` still applies.
+const NO_JS_VISIBLE =
+  "[data-dock-state]{visibility:visible;opacity:1;translate:none}";
+
+// Server-rendered card, handed to the client island that shows and hides it
+// around the hero and final CTAs (D-135). Page clearance for it lives in
+// globals.css (--dock-clearance).
 export function WhatsAppDock() {
   return (
-    <div
-      data-testid="whatsapp-dock"
-      className="fixed inset-x-0 bottom-0 z-10 px-3 pb-3 supports-[padding:env(safe-area-inset-bottom)]:pb-[calc(12px+env(safe-area-inset-bottom,0px))] desktop:hidden"
-    >
+    <DockHandoff>
       <div
         data-surface="card"
         className="mx-auto max-w-card rounded-card bg-card p-2.5 shadow-dock"
@@ -26,6 +31,9 @@ export function WhatsAppDock() {
           {hero.whatsappCta}
         </Button>
       </div>
-    </div>
+      <noscript>
+      <style>{NO_JS_VISIBLE}</style>
+      </noscript>
+    </DockHandoff>
   );
 }

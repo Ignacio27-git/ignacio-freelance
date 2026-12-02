@@ -1,8 +1,27 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { newTabHint } from "../../src/content/a11y";
+import {
+  DOCK,
+  FINAL_CTA,
+  HERO_CTA,
+  ctaFractions,
+  dockTopOf,
+  expectDockMatchesLayout,
+  expectDockSettled,
+  expectDockState,
+  recordDockStates,
+  recordedDockStates,
+  scrollButtonToFraction,
+  scrollSectionToCenter,
+  scrollToEnd,
+  scrollToMid,
+  scrollToTop,
+  settleScroll,
+  usableWhatsAppLinks,
+} from "./support/dock";
 
 const CTA = "Escríbeme por WhatsApp";
-const DOCK = '[data-testid="whatsapp-dock"]';
 
 const builtHtml = () => readFileSync("out/index.html", "utf8");
 
@@ -460,10 +479,13 @@ test.describe("about, final CTA and footer", () => {
 test.describe("mobile dock", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024);
 
-  test("MD-2.b stays pinned to the viewport bottom, also after scrolling", async ({
+  test("MD-2.b stays pinned to the viewport bottom in every dock-visible scroll state", async ({
     page,
   }) => {
     await page.goto("/");
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
+    await expectDockSettled(page);
     await expect(dockLink(page)).toBeVisible();
 
     const pinned = async () => {
@@ -474,14 +496,20 @@ test.describe("mobile dock", () => {
     };
 
     const before = await pinned();
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(dockLink(page)).toBeVisible();
+    await scrollSectionToCenter(page, "process-title");
+    await expectDockState(page, "visible");
+    await expectDockSettled(page);
     expect(await pinned()).toEqual(before);
   });
 
   test("MD-3.b shows a focus ring on the dock link", async ({ page }) => {
     await page.goto("/");
-    await tabUntil(page, `${DOCK} a`);
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
+    await page
+      .locator(FINAL_CALL)
+      .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+    await page.keyboard.press("Tab");
 
     const link = dockLink(page);
     await expect(link).toBeFocused();
@@ -503,6 +531,7 @@ test.describe("mobile dock", () => {
   }) => {
     await page.goto("/");
     await tabUntil(page, FINAL_CALL);
+    await settleScroll(page);
 
     // It is the last /llamar link in main: only the dock follows it.
     expect(
@@ -513,20 +542,19 @@ test.describe("mobile dock", () => {
       ),
     ).toBe(true);
     const focus = await boxOf(page, FINAL_CALL);
-    const dock = await boxOf(page, `${DOCK} a`);
-    expect(focus.y + focus.height <= dock.y || focus.y >= dock.y + dock.height).toBe(
-      true,
-    );
+    // The dock may be hidden here, but its clearance is still reserved.
+    expect(focus.y + focus.height).toBeLessThanOrEqual(await dockTopOf(page));
   });
 
-  test("SF-4.d/e tabs final WhatsApp, o llámame, dock, then the legal links", async ({
+  test("SF-4.d/e tabs final WhatsApp, o llámame, then the legal links, skipping the hidden dock", async ({
     page,
   }) => {
     await page.goto("/");
 
     const order: string[] = [];
-    for (let i = 0; i < 7; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       await page.keyboard.press("Tab");
+      await settleScroll(page);
       order.push(
         await page.evaluate(() => document.activeElement?.getAttribute("href") ?? ""),
       );
@@ -534,10 +562,11 @@ test.describe("mobile dock", () => {
     expect(order.slice(2)).toEqual([
       "/whatsapp",
       "/llamar",
-      "/whatsapp",
       "/aviso-legal",
       "/politica-privacidad",
     ]);
+    // DOM order is untouched: the dock still sits after the call link and
+    // before the legal links, it is only out of the focus order.
     const positions = await page.evaluate(
       ({ dock, call }) => {
         const before = (a: Element, b: Element) =>
@@ -552,23 +581,45 @@ test.describe("mobile dock", () => {
     expect(positions).toEqual([true, true, true]);
   });
 
-  test("MD-2.c shows three WhatsApp links below 1024px: hero, final CTA and dock", async ({
+  test("SF-4.e2 lands on the dock after o llámame while the dock is visible", async ({
     page,
   }) => {
     await page.goto("/");
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
+    await page
+      .locator(FINAL_CALL)
+      .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
 
-    await expect(page.getByRole("link", { name: CTA })).toHaveCount(3);
+    await page.keyboard.press("Tab");
+    await expect(dockLink(page)).toBeFocused();
+    await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(() => document.activeElement?.getAttribute("href")),
+    ).toBe("/aviso-legal");
   });
 
-  test("SF-4.a keeps the footer and its links above the dock and tappable", async ({
+  test("MD-2.c keeps three WhatsApp links in the DOM below 1024px and shows one per scroll state", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+    await expect(page.locator('a[href="/whatsapp"]')).toHaveCount(3);
+    for (const scroll of [scrollToTop, scrollToMid, scrollToEnd]) {
+      await scroll(page);
+      await expectDockMatchesLayout(page);
+      await expect.poll(() => usableWhatsAppLinks(page)).toBe(1);
+    }
+  });
+
+  test("SF-4.a keeps the footer and its links above the reserved dock zone and tappable", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await scrollToEnd(page);
 
     const footer = await boxOf(page, FOOTER);
-    const dock = await boxOf(page, `${DOCK} a`);
-    expect(footer.y + footer.height).toBeLessThanOrEqual(dock.y);
+    expect(footer.y + footer.height).toBeLessThanOrEqual(await dockTopOf(page));
     const links = page.locator("footer nav a");
     await expect(links).toHaveCount(2);
     for (let i = 0; i < 2; i += 1) {
@@ -583,11 +634,11 @@ test.describe("mobile dock", () => {
     }
   });
 
-  test("LV-2.d content ends above the dock at the end of the page", async ({
+  test("LV-2.d content ends above the reserved dock zone at the end of the page", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await scrollToEnd(page);
 
     const contentBottom = await page.evaluate((dock) => {
       let bottom = 0;
@@ -600,8 +651,331 @@ test.describe("mobile dock", () => {
       }
       return bottom;
     }, DOCK);
-    const dock = await boxOf(page, `${DOCK} a`);
-    expect(contentBottom).toBeLessThanOrEqual(dock.y);
+    expect(contentBottom).toBeLessThanOrEqual(await dockTopOf(page));
+  });
+});
+
+test.describe("dock handoff", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 1024);
+
+  test("HO-1.a hides the dock while the hero button is on screen, out of focus order and a11y tree", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expectDockState(page, "hidden");
+    await expect(dockLink(page)).toBeHidden();
+    await expect(page.locator(DOCK)).toHaveAttribute("inert", "");
+    await expect(page.getByRole("link", { name: CTA })).toHaveCount(2);
+    expect(
+      await dockLink(page).evaluate((el) => getComputedStyle(el).visibility),
+    ).toBe("hidden");
+  });
+
+  test("HO-1.b shows the dock, pinned, when no card button is on screen", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await scrollToMid(page);
+
+    await expectDockState(page, "visible");
+    await expectDockSettled(page);
+    await expect(dockLink(page)).toBeVisible();
+    await expect(page.locator(DOCK)).not.toHaveAttribute("inert", /.*/);
+    const wrapper = await boxOf(page, DOCK);
+    const height = await page.evaluate(() => window.innerHeight);
+    expect(Math.abs(wrapper.y + wrapper.height - height)).toBeLessThanOrEqual(1);
+  });
+
+  test("HO-1.c hides the dock at the end of the page and leaves exactly one usable WhatsApp button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await scrollToEnd(page);
+
+    await expectDockState(page, "hidden");
+    await expect.poll(() => usableWhatsAppLinks(page)).toBe(1);
+    expect(
+      await page.locator(FINAL_CTA).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= window.innerHeight;
+      }),
+    ).toBe(true);
+  });
+
+  test("HO-1.d shows the dock again once the final button has scrolled out of view", async ({
+    page,
+  }) => {
+    // Short viewport: at the very end of the page the final button is pushed
+    // out through the top, below the 50% threshold.
+    await page.setViewportSize({ width: 390, height: 230 });
+    await page.goto("/");
+    await scrollToEnd(page);
+
+    const [, finalFraction] = await ctaFractions(page);
+    expect(finalFraction, "precondition: button mostly out of view").toBeLessThan(0.5);
+    await expectDockState(page, "visible");
+  });
+
+  test("HO-1.e toggles in both directions at the 50% crossing of the final button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await scrollButtonToFraction(page, FINAL_CTA, 0.3, "bottom");
+    await expectDockState(page, "visible");
+    await scrollButtonToFraction(page, FINAL_CTA, 0.7, "bottom");
+    await expectDockState(page, "hidden");
+    await scrollButtonToFraction(page, FINAL_CTA, 0.3, "bottom");
+    await expectDockState(page, "visible");
+  });
+
+  test("HO-1.e toggles in both directions at the 50% crossing of the hero button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await scrollButtonToFraction(page, HERO_CTA, 0.7, "top");
+    await expectDockState(page, "hidden");
+    await scrollButtonToFraction(page, HERO_CTA, 0.3, "top");
+    await expectDockState(page, "visible");
+    await scrollToTop(page);
+    await expectDockState(page, "hidden");
+  });
+
+  test("HO-1.g keeps the dock while only a sliver of the button shows, hides it from 50%", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await scrollButtonToFraction(page, FINAL_CTA, 0.2, "bottom");
+    await expectDockState(page, "visible");
+    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
+    await expectDockState(page, "hidden");
+    await scrollButtonToFraction(page, FINAL_CTA, 0.2, "bottom");
+    await expectDockState(page, "visible");
+  });
+
+  test("HO-1.h does not count the part of the button under the dock top edge", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // 40% above the edge, 60% in the dock zone: fully inside the viewport,
+    // yet not "on screen".
+    await scrollButtonToFraction(page, FINAL_CTA, 0.4, "bottom");
+    const inside = await page.locator(FINAL_CTA).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight;
+    });
+    expect(inside, "precondition: button fully in the viewport").toBe(true);
+    await expectDockState(page, "visible");
+    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
+    await expectDockState(page, "hidden");
+  });
+
+  test("HO-2b.a re-measures the dock height: no stale rootMargin after it changes", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const setPadding = (px: number) =>
+      page
+        .locator(DOCK)
+        .evaluate((el, value) => ((el as HTMLElement).style.paddingBottom = `${value}px`), px);
+
+    // 60% above the edge: hidden. A taller dock moves the edge up, so the
+    // button drops below it and the dock must come back.
+    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
+    await expectDockState(page, "hidden");
+    await setPadding(72);
+    await expectDockState(page, "visible");
+    await setPadding(12);
+    await expectDockState(page, "hidden");
+
+    // 40% above the edge: visible. A shorter dock moves the edge down.
+    await scrollButtonToFraction(page, FINAL_CTA, 0.4, "bottom");
+    await expectDockState(page, "visible");
+    await setPadding(0);
+    await expectDockState(page, "hidden");
+  });
+
+  test("HO-3.b ships the dock hidden-pending and not inert in the built HTML", () => {
+    const html = builtHtml();
+    const dock = /<div[^>]*data-testid="whatsapp-dock"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(dock).toContain('data-dock-state="pending"');
+    expect(dock).not.toContain("inert");
+    expect(html).toContain(
+      "<noscript><style>[data-dock-state]{visibility:visible;opacity:1;translate:none}</style></noscript>",
+    );
+    expect(html.match(/data-dock-handoff/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
+  // The page sets `scroll-behavior: smooth`, so a fragment load animates from
+  // the top and legitimately crosses dock-visible positions on the way. Reduced
+  // motion makes that jump instant, which isolates the hydration state.
+  test("HO-4.a loading on the final CTA anchor never flashes the visible state", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await recordDockStates(page);
+    await page.goto("/#final-cta-title");
+
+    await expectDockState(page, "hidden");
+    const states = await recordedDockStates(page);
+    expect(states).not.toContain("visible");
+    expect(states.at(-1)).toBe("hidden");
+  });
+
+  test("HO-4.a loading on a mid-page anchor settles visible and never flips back", async ({
+    page,
+  }) => {
+    // `pending` and `hidden` look the same (both invisible), so only a flip
+    // back from `visible` would be a visible flash.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await recordDockStates(page);
+    await page.goto("/#projects-title");
+
+    await expectDockState(page, "visible");
+    const states = await recordedDockStates(page);
+    expect(states.slice(states.indexOf("visible"))).toEqual(["visible"]);
+  });
+
+  test("HO-4.a a reload keeps the scroll position and the matching state", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
+    await page.reload();
+
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expectDockMatchesLayout(page);
+  });
+
+  test("HO-5.a never lands on the dock while it is hidden", async ({ page }) => {
+    await page.goto("/");
+
+    const reached: string[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press("Tab");
+      await settleScroll(page);
+      reached.push(
+        await page.evaluate(
+          (dock) => {
+            const el = document.activeElement;
+            return el?.closest(dock) ? "dock" : (el?.getAttribute("href") ?? "");
+          },
+          DOCK,
+        ),
+      );
+    }
+    expect(reached).not.toContain("dock");
+  });
+
+  test("HO-5.b the visible dock is focusable, named per D-130 and 44px or more", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
+
+    await expect(dockLink(page)).toHaveAccessibleName(
+      new RegExp(`^${CTA}\\s*${newTabHint}$`),
+    );
+    await dockLink(page).focus();
+    await expect(dockLink(page)).toBeFocused();
+    expect((await boxOf(page, `${DOCK} a`)).height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("HO-5b.a Tab from o llámame skips the hidden dock and goes to the legal links", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await tabUntil(page, FINAL_CALL);
+    await settleScroll(page);
+    await expectDockState(page, "hidden");
+
+    await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(() => document.activeElement?.getAttribute("href")),
+    ).toBe("/aviso-legal");
+  });
+
+  test("HO-6.a animates only opacity, translate and visibility in under 300ms, with no delay", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const transition = await page.locator(DOCK).evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        properties: style.transitionProperty.split(",").map((p) => p.trim()),
+        durations: style.transitionDuration
+          .split(",")
+          .map((d) => Number.parseFloat(d) * 1000),
+        delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
+      };
+    });
+    expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
+    for (const duration of transition.durations) {
+      expect(duration).toBeGreaterThan(0);
+      expect(duration).toBeLessThan(300);
+    }
+    expect(transition.delays.every((delay) => delay === 0)).toBe(true);
+  });
+
+  test.describe("reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("HO-6.b switches instantly", async ({ page }) => {
+      await page.goto("/");
+
+      const durations = await page.locator(DOCK).evaluate((el) =>
+        getComputedStyle(el)
+          .transitionDuration.split(",")
+          .map((d) => Number.parseFloat(d) * 1000),
+      );
+      for (const duration of durations) expect(duration).toBeLessThanOrEqual(0.01 + 1e-9);
+    });
+  });
+
+  test("HO-1 stays consistent with the layout across the whole page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const total = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    let checked = 0;
+    for (let y = 0; y <= total; y += 180) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      if (await expectDockMatchesLayout(page)) checked += 1;
+    }
+    expect(checked).toBeGreaterThan(5);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("HO-3.a the noscript style shows the dock below 1024px and desktop keeps it hidden", async ({
+    page,
+    viewport,
+  }) => {
+    await page.goto("/");
+
+    if ((viewport?.width ?? 0) < 1024) {
+      await expect(dockLink(page)).toBeVisible();
+      expect(
+        await page.locator(DOCK).evaluate((el) => getComputedStyle(el).opacity),
+      ).toBe("1");
+    } else {
+      await expect(dockLink(page)).toBeHidden();
+      expect(
+        await page.locator(DOCK).evaluate((el) => getComputedStyle(el).display),
+      ).toBe("none");
+    }
   });
 });
 
@@ -634,18 +1008,37 @@ test.describe("desktop", () => {
     await expect(dockLink(page)).toBeHidden();
   });
 
-  test("MD-2.d shows the dock at 1023px and hides it at 1024px", async ({
+  test("MD-2.d and HO-1.f apply the handoff at 1023px and hide the dock at 1024px", async ({
     page,
   }) => {
     await page.goto("/");
 
     await page.setViewportSize({ width: 1023, height: 800 });
+    await scrollToTop(page);
+    await expectDockState(page, "hidden");
+    await expect(dockLink(page)).toBeHidden();
+    await scrollToMid(page);
+    await expectDockState(page, "visible");
     await expect(dockLink(page)).toBeVisible();
     await page.setViewportSize({ width: 1024, height: 800 });
     await expect(dockLink(page)).toBeHidden();
     expect(
       await page.locator(DOCK).evaluate((el) => getComputedStyle(el).display),
     ).toBe("none");
+  });
+
+  test("HO-8.a never shows the dock at 1024px or wider, whatever the scroll", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    for (const scroll of [scrollToTop, scrollToMid, scrollToEnd]) {
+      await scroll(page);
+      await expect(dockLink(page)).toBeHidden();
+      expect(
+        await page.locator(DOCK).evaluate((el) => getComputedStyle(el).display),
+      ).toBe("none");
+    }
   });
 
   test("LV-2.c reserves no dock clearance", async ({ page }) => {

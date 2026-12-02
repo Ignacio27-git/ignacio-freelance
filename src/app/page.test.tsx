@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home, { metadata } from "@/app/page";
 import { about } from "@/content/about";
+import { newTabHint } from "@/content/a11y";
 import { finalCta } from "@/content/final-cta";
 import { problem } from "@/content/problem";
 import { howIWork } from "@/content/process";
@@ -47,7 +48,7 @@ describe("Home page", () => {
 
     const main = screen.getByRole("main");
     expect([...main.children]).toEqual([
-      screen.getByRole("heading", { level: 1 }).closest("header"),
+      screen.getByRole("region", { name: "Ignacio Jiménez" }),
       screen.getByRole("region", { name: problem.title }),
       screen.getByRole("region", { name: services.title }),
       screen.getByRole("region", { name: howIWork.title }),
@@ -60,11 +61,12 @@ describe("Home page", () => {
     expect(main.querySelector("footer")).toBeNull();
   });
 
-  it("HP-2.c names six regions by their h2", () => {
+  it("HP-2.c names seven regions: the hero by its h1, the rest by their h2", () => {
     render(<Home />);
     expect(
       screen.getAllByRole("region").map((r) => r.getAttribute("aria-labelledby")),
     ).toEqual([
+      "hero-name",
       "problem-title",
       "services-title",
       "process-title",
@@ -80,10 +82,18 @@ describe("Home page", () => {
     const main = screen.getByRole("main");
     expect(main.lastElementChild).toBe(screen.getByTestId("whatsapp-dock"));
     expect(
-      screen.getAllByRole("link", { name: "Escríbeme por WhatsApp" }),
+      screen.getAllByRole("link", { name: `Escríbeme por WhatsApp${newTabHint}` }),
     ).toHaveLength(3);
     expect(screen.getByRole("link", { name: "Llamar ahora" })).toBeVisible();
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+  });
+
+  it("LS-B1 has one main, one h1 and no banner or header inside main", () => {
+    const { container } = render(<Home />);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.queryByRole("banner")).not.toBeInTheDocument();
+    expect(container.querySelector("main header")).toBeNull();
   });
 
   it("HS-5.a shows no price or currency text", () => {

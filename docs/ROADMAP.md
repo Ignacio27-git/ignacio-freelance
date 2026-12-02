@@ -70,7 +70,7 @@ Rama: `feature-0-foundations`. Al terminar esta fase hay un esqueleto probado qu
 - Evidencia rojo → verde. Unitario: `src/app/page.test.tsx` falló primero con «Failed to resolve import "@/app/page"» y pasó (2 tests) al crear `page.tsx`. E2E: `tests/e2e/home.spec.ts` falló primero porque `next build` no encontraba un *root layout* y pasó (4 tests: Pixel 7 y Desktop Chrome) al crear `layout.tsx`.
 - Versiones fijadas exactas. Tras cerrar el paso se realinearon con las probadas en Worth4Team: Node 22, pnpm 11.25.0, TypeScript 5.9.3, ESLint 9.39.5, jsdom 30.1.3, `@testing-library/jest-dom` 7.0.1, `@types/node` 22.20.5, Vitest 5.1.1 y Vite 8.3.8 (D-33, D-34, D-35, D-37, D-38). Las seis órdenes vuelven a pasar en limpio con Node 22.17.0 y no hizo falta tocar ninguna configuración.
 - Con ESLint 9.39.5 `pnpm peers check` no encuentra problemas de dependencias *peer* (con ESLint 10 había avisos de plugins de la configuración de Next); el lint detecta errores y avisos (comprobado con un archivo temporal). pnpm marca ESLint 9.39.5 como obsoleto (*deprecated*), sin efecto en el lint.
-- jsdom 30.1.3 declara `engines.node` `^22.22.2 || ^24.15.0 || >=26.0.0`: el Node 22.17.0 local queda por debajo, aunque pnpm no avisa y los tests pasan. Conviene actualizar a Node 22.22.2 o superior.
+- jsdom 30.1.3 declara `engines.node` `^22.22.2 || ^24.15.0 || >=26.0.0`: el Node 22.17.0 local quedaba por debajo, aunque pnpm no avisaba y los tests pasaban. Resuelto en el paso 4.1: Node local actualizado a 22.23.5.
 - pnpm 11.25.0 no pidió aprobar ningún script de instalación: no se añadió `allowBuilds` ni `onlyBuiltDependencies`. Se eliminó del `pnpm-lock.yaml` el documento inicial que fijaba pnpm 12.23.0 (`packageManagerDependencies`), que pnpm 11 no reescribe.
 - Se añadió `"type": "module"` a `package.json` para que Vite 8 cargue `vitest.config.ts` sin el aviso de CommonJS.
 - `next dev` genera un `AGENTS.md` propio de Next cuando detecta un agente de IA; se versiona y `CLAUDE.md` lo importa (D-43).
@@ -477,16 +477,16 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 **Lista manual del usuario (el agente no puede hacerla; bloquea el lanzamiento, no el merge):**
 
 Antes del despliegue:
-- [ ] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca).
-- [ ] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
+- [x] Crear `.env.local` a partir de `.env.example` con los valores reales (se ignora por `.env.*`; no se versiona nunca). Confirmado por el usuario el 2026-12-02: las diez `SITE_*` rellenas.
+- [x] Cloudflare Pages > proyecto > Settings > Variables and Secrets > **Production**: las diez `SITE_*` y `SITE_REQUIRE_REAL_DATA=1`. Si los secretos cifrados no llegan al paso de build, usar variables en texto plano (los valores acaban en el HTML público).
 - [ ] **Preview**: las mismas diez `SITE_*`, sin `SITE_REQUIRE_REAL_DATA`. Volver a desplegar.
 
 Tras el despliegue:
-- [ ] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
-- [ ] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
-- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200.
-- [ ] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo.
-- [ ] Anotar aquí el resultado de estas comprobaciones.
+- [x] `view-source` de `/aviso-legal` y `/politica-privacidad` sin «[Pendiente:»; `/llamar` muestra el número real.
+- [x] `curl.exe -sI https://ignacio-freelance.pages.dev` devuelve `x-robots-tag: noindex`; `curl.exe -sI https://ignaciojimenezramirez.com` no devuelve esa cabecera; `www` redirige con 301 al raíz.
+- [ ] Vista previa de WhatsApp del dominio raíz con la tarjeta; la URL de `og:image` responde 200 (comprobado; falta la vista previa en WhatsApp).
+- [x] Opcional: un build de Production con la bandera y una variable ausente falla nombrando variables y el despliegue anterior sigue activo (observado sin querer; ver notas del paso 4.2).
+- [x] Anotar aquí el resultado de estas comprobaciones (2026-12-02, en las notas del paso 4.2).
 
 **Prompt de arranque.**
 
@@ -505,7 +505,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista para compartir.
 
-## [ ] 4.1 · Revisión previa al lanzamiento
+## [x] 4.1 · Revisión previa al lanzamiento
 
 **Objetivo.** Comprobar rendimiento, accesibilidad y experiencia real en móvil.
 
@@ -519,6 +519,29 @@ Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista p
 **Depende de.** Fases 2 y 3.
 
 **Notas:**
+- Cambio `launch-qa` entregado (2026-12-02) con Strict TDD. Quedan pendientes las listas manuales, que bloquean el lanzamiento, no el merge (precedente del paso 3.1).
+- Correcciones: aviso oculto «se abre en una pestaña nueva» en los enlaces que abren pestaña (D-130); Hero de `<header>` a `<section>` (D-129); etiqueta a 14 px (D-131); estado «presionado» (D-132).
+- Puertas nuevas: axe WCAG 2.2 A/AA en las 5 rutas y en los dos proyectos, siempre activo (D-126); matriz de anchos 320–412 px y horizontal con foco no oculto y objetivos táctiles (D-128); `pnpm lighthouse` local (D-127).
+- axe no encontró ninguna violación en la primera pasada. Matriz: 42 pruebas en verde sin cambios de la app.
+- Lighthouse (`/`, móvil, 4G simulada, 3 ejecuciones): Rendimiento 0,93 / 1 / 1 (mediana 1); Accesibilidad, Buenas prácticas y SEO = 100 en las tres; LCP mediana 765 ms; CLS 0. PageSpeed Insights (informativo) se ejecuta tras el despliegue.
+- Pruebas finales: 444 unitarias y 212 e2e en verde (54 omitidas por diseño: la matriz solo corre en el proyecto móvil).
+- Tamaños de `out/` (bytes), antes → después: HTML 161 511 → 163 642; JS 586 907 → 586 923; CSS 27 561 → 27 884; woff2 65 244 → 65 244.
+- Node local actualizado de 22.17.0 a 22.23.5 con winget (`OpenJS.NodeJS.22`): lighthouse 13.6.0 exige Node >= 22.19.
+- Honestidad del TDD: el paso RED de `scripts/lighthouse-thresholds.test.ts` no se observó, porque la instalación de dependencias era muy lenta y `node_modules` estaba a medias; el test se ejecutó después y pasó (12/12).
+- Lista para el móvil real: [`docs/real-device-checklist.md`](real-device-checklist.md).
+- **Pendientes que bloquean el lanzamiento, no el merge:**
+
+| Pendiente | Responsable | Estado |
+|---|---|---|
+| Datos reales D-23 en Cloudflare Production y `SITE_REQUIRE_REAL_DATA=1` | Usuario | Pendiente |
+| Revisión legal o de gestoría del aviso legal y de la política de privacidad («Cookies y medición») | Usuario | Pendiente |
+| Revisión final de textos con el usuario | Usuario | Pendiente |
+| Comprobaciones de Cloudflare del paso 3.3 (lista manual) | Usuario | Pendiente |
+| Conteo de `/whatsapp` y `/llamar` en Web Analytics (D-110) | Usuario | Pendiente |
+| Comprobación de los iconos de 22 px (paso 2.2) | Usuario | Pendiente |
+| Baliza de Web Analytics (paso 0.4) | Usuario | Pendiente |
+| Prueba en iOS Safari y Android Chrome (lista de móvil real) | Usuario | Pendiente |
+| PageSpeed Insights sobre la URL desplegada (informativo) | Usuario | Pendiente |
 
 **Prompt de arranque.**
 
@@ -532,7 +555,90 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [ ] 4.2 · Lanzamiento
+## [x] 4.2 · Cierre de pendientes previos al lanzamiento
+
+**Objetivo.** Resolver todo lo que quedó pendiente en las fases 0 a 4.1 antes de publicar y compartir la URL.
+
+**Cambio SDD.** Ninguno por defecto: comprobaciones y acciones del usuario. Si algún pendiente exige código, se abre un cambio SDD `launch-readiness`.
+
+**Entregables.**
+- Revisión del 2026-12-02 sobre el sitio publicado. Producción no sirve la última versión de `main`, que ya incluye la fusión del paso 3.3 (6ff8fbc):
+  - El título es solo «Ignacio Jiménez».
+  - No hay `description`, Open Graph, Twitter ni `og:image`.
+  - El dominio raíz devuelve `x-robots-tag: noindex`, cuando `_headers` solo lo aplica a `pages.dev` (D-49).
+  - Hay que revisar en Cloudflare Pages > Deployments por qué no se desplegó, corregirlo y volver a comprobarlo.
+- Datos reales: D-23 en `.env.local` y en Cloudflare (Production con `SITE_REQUIRE_REAL_DATA=1`, Preview sin la bandera), y la lista manual del paso 3.3.
+- Legal y administración (paso 3.1):
+  - Revisión de los textos por una persona con conocimientos legales.
+  - Consulta a la gestoría sobre el alta de autónomo.
+  - Entrada de Cloudflare en el registro del Marco de Privacidad de Datos.
+  - Página de ayuda de WhatsApp sobre el chat con enlace.
+  - Texto de «Cookies y medición» con la medición activa.
+- Pruebas sobre el sitio publicado:
+  - Lista de móvil real (`docs/real-device-checklist.md`).
+  - Iconos de 22 px (paso 2.2).
+  - Conteo de `/whatsapp` y `/llamar` en Web Analytics (D-110).
+  - PageSpeed Insights (informativo).
+- Revisión final de textos con el usuario.
+- Restos menores: volver a ejecutar `/gentle-sdd-init`, pendiente desde el paso 0.2.
+
+**Ya comprobado el 2026-12-02 (sin acción):**
+- `www` redirige con 301 al raíz.
+- `pages.dev` devuelve `x-robots-tag: noindex`.
+- La baliza `cloudflareinsights` está en el HTML (paso 0.4).
+- El raíz no envía `Set-Cookie`.
+- Ninguna página publicada contiene «Pendiente» (falso positivo en la primera revisión: las páginas legales daban 404; confirmado tras el nuevo despliegue).
+- `protect-main` está en vigor (D-54).
+
+**Depende de.** 4.1.
+
+**Notas:**
+- 2026-12-02 · `.env.local` relleno con las diez `SITE_*` (confirmado por el usuario; el agente no lee ese archivo). Quedan las variables en Cloudflare (Production con `SITE_REQUIRE_REAL_DATA=1` y Preview sin la bandera).
+- 2026-12-02 · **Producción desactualizada: resuelto.**
+  - Causa: el build de Production de 6ff8fbc falló con `D-23: incomplete variable group, missing: SITE_OWNER_NAME`, y Cloudflare mantuvo el despliegue anterior, de la fase 2. La comprobación de D-23 funcionó como estaba diseñada.
+  - Un **Retry deployment** volvió a fallar con el mismo error. Tras corregir la variable, un despliegue nuevo de `main` salió en verde.
+- Comprobado tras el nuevo despliegue, con `curl` sobre el raíz:
+  - Ya no devuelve `x-robots-tag` y `pages.dev` sí devuelve `noindex`; `www` redirige con 301.
+  - Título completo, 24 metadatos, canonical al raíz y baliza `cloudflareinsights`.
+  - `og:image` responde 200 (`image/png`).
+  - `/aviso-legal`, `/politica-privacidad`, `/whatsapp`, `/llamar`, `/sitemap.xml` y `/robots.txt` responden 200, sin «Pendiente» ni datos provisionales. `/llamar` enlaza el número real.
+- 2026-12-02 · **Revisión de pendientes con el usuario (segunda sesión):**
+  - Producción sigue al día (nueva comprobación con `curl`: título, 25 metadatos, `og:image` 200, sin `x-robots-tag` ni `Set-Cookie` en el raíz). La aparición de «pendiente» en `/politica-privacidad` es un falso positivo: forma parte de la palabra «independiente».
+  - Variables de **Preview**: resuelto. Las diez `SITE_*` sin la bandera; tras un **Retry deployment**, la vista previa de `feature-4-launch` no muestra «[Pendiente:» y `/llamar` enlaza el número real.
+  - Hecho por el usuario: vista previa de la tarjeta en WhatsApp, revisión legal, consulta a la gestoría, iconos de 22 px y revisión final de textos.
+  - Lista de móvil real: 9 de 10 filas correctas en iOS Safari y Android Chrome.
+  - Web Analytics (D-110): en **Page views**, `/whatsapp` registra 2 vistas y `/llamar` 1, todas desde iOS. No aparece ninguna vista desde Android: falta repetir la prueba en Android Chrome para cerrar la fila.
+  - «Cookies y medición»: el texto publicado ya describe Web Analytics activo.
+  - `/gentle-sdd-init`: descartado por el usuario. El contexto SDD ya se refrescó el 2026-11-27 y no quedan ciclos que lo necesiten.
+  - Registro del Marco de Privacidad de Datos (dataprivacyframework.gov/list, consultado con un navegador sin interfaz): resuelto.
+    - Cloudflare, Inc. figura como activo en el marco UE-EE. UU., en el de Suiza-EE. UU. y en la extensión del Reino Unido.
+    - Meta Platforms, Inc. (WhatsApp) figura como activo en el marco UE-EE. UU. y en el de Suiza-EE. UU. Coincide con lo que afirma la política de privacidad.
+  - FAQ de WhatsApp «Cómo usar la función de clic para chatear»: resuelto. Indica `https://wa.me/<número>`, con el número internacional completo y sin ceros, paréntesis ni guiones, que es el formato que genera `src/lib/contact-links.ts` (D-27).
+  - Sin cerrar:
+    - PageSpeed Insights: la API sin clave sigue con la cuota diaria agotada. Queda ejecutarlo desde pagespeed.web.dev.
+    - Android Chrome en Web Analytics: el usuario no tiene un Android a mano y eligió una emulación con Playwright (perfil Pixel 7) sobre la web publicada. Está pendiente porque, desde la conexión del equipo, la web no carga por un bloqueo de LaLiga (ver abajo). La emulación solo cierra el recuento, no la prueba en un dispositivo real.
+  - **Riesgo nuevo: bloqueos de LaLiga (D-141).** El 2026-12-02, a partir de las 18:47 (hora peninsular), DIGI, MásMóvil, Orange y Vodafone bloquearon las dos IP de Cloudflare que sirven el sitio, según hayahora.futbol. Movistar también lo hace en los fines de semana de partido. Tras comparar alternativas (Netlify Free, BunnyCDN y otras), el usuario decidió seguir en Cloudflare y asumir el riesgo.
+- 2026-12-02 · **Paso cerrado por el usuario.** Quedan anotados como no cruciales, sin bloquear el lanzamiento:
+  - Android Chrome en Web Analytics: falta la emulación con Playwright (Pixel 7), que no se pudo hacer porque la web estaba bloqueada desde la conexión del equipo durante los partidos (D-141). iOS ya está confirmado.
+  - PageSpeed Insights sobre la URL publicada (informativo): la API sin clave tenía la cuota diaria agotada.
+  - La fila del relevo del botón fijo (D-135) en la lista de móvil real se prueba después del despliegue, en el paso 4.3.
+- 2026-12-02 · **Cambio SDD `launch-readiness` (relevo del botón fijo, D-135 a D-139).** Nace de la nota del usuario en la lista de móvil real: el «Escríbeme por WhatsApp» repetido queda raro. En móvil y tablet (< 1024 px) el botón fijo se oculta mientras un botón de WhatsApp de las tarjetas (Hero o CTA final) está en pantalla (al menos la mitad por encima del borde superior del botón fijo) y vuelve en cualquier otro caso. Una isla de cliente mínima (`src/components/dock/`) lo gobierna; sin JavaScript se ve siempre por debajo de 1024 px (`<noscript>`).
+  - Puertas locales: `pnpm lint`, `pnpm typecheck`, `pnpm test` (475 tests, antes 444), `pnpm build` y `pnpm test:e2e` (247 pasados y 87 omitidos entre los proyectos móvil y escritorio, antes 195 pasados, 54 omitidos y 17 fallidos por el cambio de comportamiento) en verde.
+  - Pendiente del usuario: la fila nueva de `docs/real-device-checklist.md` (iOS Safari y Android Chrome), que cubre lo que la emulación no reproduce: la barra de direcciones que se encoge, el giro real y el destello al recargar.
+
+**Prompt de arranque.**
+
+```text
+Paso 4.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: cerrar los pendientes previos al lanzamiento, empezando por el despliegue de producción desactualizado.
+Comprueba el sitio publicado, marca lo resuelto y pregunta antes de decidir cualquier cosa abierta.
+Si algún pendiente exige código, abre /gentle-sdd-new launch-readiness.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 4.3 · Lanzamiento
 
 **Objetivo.** Publicar en producción y empezar a compartir la URL.
 
@@ -542,10 +648,24 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 - Merge a `main` y despliegue en producción en `ignaciojimenezramirez.com`.
 - Comprobación de que Web Analytics registra visitas y contactos.
 - Revisar D-19 (oferta a cambio de testimonio) y D-23 (alta de autónomo antes de facturar).
+- Pendientes no bloqueantes del paso 4.2:
+  - Fila del relevo del botón fijo (D-135) en `docs/real-device-checklist.md`, en iOS Safari y Android Chrome.
+  - Visitas desde Android Chrome en Web Analytics (D-110), aplazadas por los bloqueos de LaLiga (D-141).
+  - PageSpeed Insights sobre la URL publicada desde pagespeed.web.dev (informativo).
 
-**Depende de.** 4.1.
+**Depende de.** 4.2.
 
 **Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 4.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: fusionar feature-4-launch en main, confirmar el despliegue de producción en ignaciojimenezramirez.com y empezar a compartir la URL.
+Comprueba el sitio publicado y los pendientes no bloqueantes del paso 4.2 (fila D-135 de la lista de móvil real, Android en Web Analytics y PageSpeed Insights), y revisa D-19 y D-23.
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
 
 ---
 
@@ -605,3 +725,16 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 3.3 | Se añade `og:url` (igual al canonical), que el diseño inicial descartaba | La especificación lo pedía y Next no lo emite solo (D-113) |
 | 2026-12-01 | 3.3 | El paso se entrega con `size:exception` de 1.844 líneas añadidas, 1.739 sin documentación (el pronóstico inicial era de 650 a 750) | Aprobada y reconfirmada por el usuario; el cambio de origen de datos añadió dos unidades (D-125) |
 | 2026-12-01 | 3.3 | El `noindex` global del paso 0.4 queda superado: solo el alias `pages.dev` lo conserva | Ejecuta D-49 (D-119) |
+| 2026-12-02 | 4.1 | El paso se entrega con `size:exception`: 828 líneas escritas frente al presupuesto de 800 (sin el lockfile) | El usuario lo aprobó. El script de Lighthouse y sus tests ocuparon unas 300 líneas frente a las 180 previstas (D-134) |
+| 2026-12-02 | 4.1 | Prerrequisito añadido: Node local de 22.17.0 a 22.23.5 | lighthouse 13.6.0 exige Node >= 22.19 (D-127) |
+| 2026-12-02 | 4.1 | `tsconfig.json` añade `allowImportingTsExtensions` | El script de Lighthouse importa `./lighthouse-thresholds.ts` y Node con `--experimental-strip-types` exige la extensión |
+| 2026-12-02 | 4.1 | El ciclo RED del test de umbrales de Lighthouse no se observó | La instalación lenta dejó `node_modules` a medias; el test se ejecutó después y pasó |
+| 2026-12-02 | 4.1 | axe no halló violaciones en la primera pasada; los cambios B1–B4 salen de la revisión previa | La puerta queda como protección permanente |
+| 2026-12-02 | 4.2 | Se inserta el paso 4.2 «Cierre de pendientes previos al lanzamiento» y el lanzamiento pasa a 4.3; D-19 se remite al 4.3 y D-23 al 4.2 | Revisión del usuario tras el 4.1: hay pendientes repartidos por varios pasos y el sitio publicado sirve una versión antigua con `noindex` en el raíz |
+| 2026-12-02 | 4.2 | El cambio `launch-readiness` se entrega con `size:exception`: un solo PR y unas 1.300 líneas añadidas frente al presupuesto de 800 (previstas 850 a 1.050) | El usuario lo aceptó antes de aplicar. Dos tercios son tests (unitarios y E2E reescritos para los estados de scroll del botón fijo) |
+| 2026-12-02 | 4.2 | El ayudante observa el contenedor con `ResizeObserver` en `border-box`, no en la caja de contenido por defecto | El área segura es `padding`: con la caja de contenido un cambio de `padding-bottom` no disparaba el observador y quedaba un `rootMargin` obsoleto (lo detectó el test E2E HO-2b.a) |
+| 2026-12-02 | 4.2 | Sin botones que observar o sin `IntersectionObserver`/`ResizeObserver`, el ayudante informa «nada en pantalla» (el botón fijo se ve); la tarea 1.2 decía `onChange(true)` | `true` significa «hay un botón en pantalla» y ocultaría el botón fijo: era una inversión del texto de la tarea, no del diseño («fail-open → visible») |
+| 2026-12-02 | 4.2 | El `<noscript>` va dentro del contenedor del botón fijo, no a su lado | Un hermano más dentro de `<main>` rompía el contrato HP-1.a (los hijos de `main`) |
+| 2026-12-02 | 4.2 | HO-1.d se comprueba en una ventana corta (390 × 230) y SF-4.a, LV-2.b y LV-2.d miden contra `innerHeight - offsetHeight` del contenedor | Con la página en su final el botón de la CTA final sigue en pantalla en cualquier móvil real, así que el botón fijo está oculto y su zona reservada se mide sin `translate` |
+| 2026-12-02 | 4.2 | HO-4.a (carga con ancla) se ejecuta con movimiento reducido | La página tiene `scroll-behavior: smooth`: con ancla el desplazamiento se anima desde arriba y cruza estados «visible» de forma legítima. Con movimiento reducido el salto es instantáneo y se aísla el estado de la hidratación |
+| 2026-12-02 | 4.2 | Una ejecución de las cuatro del E2E final falló en axe sobre `/whatsapp` en escritorio, página sin botón fijo | No guarda relación con este cambio: la página redirige tras 1,5 s y la comprobación compite con la navegación. Pasó en las otras tres ejecuciones |

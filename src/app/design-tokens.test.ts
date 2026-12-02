@@ -131,6 +131,10 @@ describe("DT-2 type scale", () => {
     expect(theme.get("--text-action-dock")).toBe("1.125rem");
   });
 
+  it("DS-B3 sets the label size to 14px", () => {
+    expect(theme.get("--text-label")).toBe("0.875rem");
+  });
+
   it("DT-2.b never uses weight 600", () => {
     const weights = [...theme]
       .filter(([name]) => name.endsWith("--font-weight"))

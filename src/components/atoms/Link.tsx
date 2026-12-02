@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes } from "react";
+import { newTabHint } from "@/content/a11y";
 import { cx } from "@/lib/cx";
 import { withSafeRel } from "@/lib/safe-rel";
 
@@ -15,14 +16,18 @@ export function Link({
   rel,
   target,
   allowReferrer,
+  children,
   ...rest
 }: LinkProps) {
   return (
     <a
-      className={cx("inline-flex min-h-11 items-center underline hover:no-underline", className)}
+      className={cx("inline-flex min-h-11 items-center underline hover:no-underline active:no-underline", className)}
       rel={withSafeRel(target, rel, { allowReferrer })}
       target={target}
       {...rest}
-    />
+    >
+      {children}
+      {target === "_blank" && <span className="sr-only">{newTabHint}</span>}
+    </a>
   );
 }

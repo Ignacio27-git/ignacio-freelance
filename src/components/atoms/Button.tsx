@@ -1,4 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import { newTabHint } from "@/content/a11y";
 import { cx } from "@/lib/cx";
 import { withSafeRel } from "@/lib/safe-rel";
 
@@ -31,9 +32,9 @@ const BASE =
   "inline-flex items-center justify-center font-bold transition-[background-color,transform] duration-200 ease-out-expo motion-safe:active:scale-[0.985]";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "gap-2.5 rounded-button bg-green px-5 text-on-green hover:bg-green-deep",
+  primary: "gap-2.5 rounded-button bg-green px-5 text-on-green hover:bg-green-deep active:bg-green-deep",
   // Text action: never a second filled button (DESIGN.md, acción secundaria).
-  secondary: "gap-2 text-current hover:underline",
+  secondary: "gap-2 text-current hover:underline active:underline",
 };
 
 // Hit areas: the filled button is 60px (52px in the dock); the text action
@@ -63,14 +64,17 @@ export function Button({
   );
 
   if (rest.href !== undefined) {
-    const { rel, target, allowReferrer, ...anchor } = rest;
+    const { rel, target, allowReferrer, children, ...anchor } = rest;
     return (
       <a
         className={classes}
         rel={withSafeRel(target, rel, { allowReferrer })}
         target={target}
         {...anchor}
-      />
+      >
+        {children}
+        {target === "_blank" && <span className="sr-only">{newTabHint}</span>}
+      </a>
     );
   }
 

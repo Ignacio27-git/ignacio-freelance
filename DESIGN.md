@@ -68,7 +68,7 @@ typography:
     lineHeight: 1.2
   label:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.09em"
@@ -178,7 +178,7 @@ Paleta de dos materiales casi neutros, un verde frío y profundo, y nada más.
 - **Lead** (400, 19px / 21px, 1.55, máximo 46ch): entradilla bajo el titular; también filas de listas y el problema de cada proyecto (19px).
 - **Body** (400, 18px, 1.55, entre 34ch y 52ch según bloque): texto corrido.
 - **Action** (700, 20px; 18px en la barra fija): etiqueta del botón de WhatsApp.
-- **Label** (700, 13px, tracking 0.09em, mayúsculas): solo las etiquetas de campo de las filas de la tarjeta («Teléfono», «Pásala»).
+- **Label** (700, 14px, tracking 0.09em, mayúsculas): solo las etiquetas de campo de las filas de la tarjeta («Teléfono», «Pásala»).
 - Notas secundarias: oficio en la tarjeta (19px / 22px, `ink-muted`), frase de entrada sobre el escritorio (16px / 18px, `on-desk-muted`), pie (15px).
 - Numerales de paso: 800, 40px, `on-desk-muted`, cifras tabulares.
 
@@ -221,7 +221,7 @@ Esquinas de cartulina troquelada: 14px en tarjeta, reverso, barra fija, retrato 
 Botón de WhatsApp: firme, ancho, inequívoco.
 - **Shape:** esquinas suaves (10px).
 - **Primary:** fondo `green`, texto `on-green` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
-- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985; transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
+- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985 y, como estado presionado, copia el hover (verde presionado en el botón primario, subrayado en el secundario); transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
 - **Dock:** misma pieza a 52px de alto, 18px de texto y etiqueta corta («WhatsApp»).
 - **Acción secundaria:** la llamada y el compartir son enlaces o botones de texto en 700 con icono de trazo y subrayado al pasar el cursor; nunca un segundo botón relleno.
 
@@ -244,7 +244,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
 ### Dock (componente firma)
-El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con `translateY(calc(100% + 24px))` → `0` en 0.6s con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido. Mientras está oculto, su enlace sale del orden de tabulación. Solo por debajo de 1024px.
+El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 200ms con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido (D-138). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
 
 ## Do's and Don'ts
 

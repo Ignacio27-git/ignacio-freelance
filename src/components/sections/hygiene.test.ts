@@ -35,6 +35,14 @@ const contactComponents = ["ContactInterstitial.tsx"].map((file) => ({
   file,
   text: readFileSync(new URL(`../contact/${file}`, dir), "utf8"),
 }));
+// HO-9: the dock handoff island. The "use client" island and its helper
+// (IntersectionObserver, ResizeObserver, document) are exempt from the
+// Server Component and observer bans on purpose: they are the only browser
+// side of the dock. Every other ban still applies to them.
+const dockDir = new URL("../dock/", import.meta.url);
+const dockSources = readdirSync(dockDir)
+  .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+  .map((file) => ({ file, text: readFileSync(new URL(file, dockDir), "utf8") }));
 const sources = [
   ...sections,
   ...copyModules,
@@ -58,6 +66,10 @@ describe("section hygiene", () => {
     expect(legalComponents.map((s) => s.file)).toEqual(["LegalPage.tsx"]);
     expect(contactComponents.map((s) => s.file)).toEqual([
       "ContactInterstitial.tsx",
+    ]);
+    expect(dockSources.map((s) => s.file).sort()).toEqual([
+      "DockHandoff.tsx",
+      "observe-handoff.ts",
     ]);
     expect(copyModules.map((s) => s.file)).toEqual([
       "about.ts",
@@ -103,5 +115,21 @@ describe("section hygiene", () => {
         /IntersectionObserver|tabindex="-1"|tabIndex=\{-1\}|tabIndex:\s*-1/,
       );
     }
+  });
+
+  it("HO-9.a the dock island keeps the colour, outline and contact bans", () => {
+    for (const { file, text } of dockSources) {
+      expect(text, file).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+      expect(text, file).not.toMatch(/outline-none|outline:\s*none|outline-0/);
+      expect(text, file).not.toMatch(/wa\.me|tel:|\d{9,}/);
+      expect(text, file).not.toMatch(/tabindex="-1"|tabIndex=\{-1\}|tabIndex:\s*-1/);
+    }
+  });
+
+  it("HO-9.a only the dock island may use client code or observers", () => {
+    const clientFiles = [...sources, ...dockSources]
+      .filter(({ text }) => /use client|IntersectionObserver/.test(text))
+      .map(({ file }) => file);
+    expect(clientFiles.sort()).toEqual(["DockHandoff.tsx", "observe-handoff.ts"]);
   });
 });
