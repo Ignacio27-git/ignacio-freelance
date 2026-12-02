@@ -205,7 +205,7 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-131 | `--text-label` pasa de 0,8125 rem a 0,875 rem (14 px) | Legibilidad en móvil | Tomada | 2026-12-02 |
 | D-132 | Estado presionado igual al hover: botón primario `active:bg-green-deep`, secundario `active:underline`, `Link` `active:no-underline`. Sin colores nuevos (D-20) | En táctil `hover:` no aplica y no había respuesta al pulsar | Tomada | 2026-12-02 |
 | D-133 | Las comprobaciones que no se pueden automatizar viven en `docs/real-device-checklist.md` y en la tabla de pendientes del ROADMAP 4.1; bloquean el lanzamiento, no el merge | Precedente del paso 3.1 | Tomada | 2026-12-02 |
-| D-134 | El paso 4.1 se entrega con excepción de tamaño (`size:exception`), aprobada por el usuario: un solo PR y unas 900 líneas escritas frente a 800 (sin el lockfile) | El script de Lighthouse y sus tests ocuparon unas 300 líneas frente a las 180 previstas | Tomada | 2026-12-02 |
+| D-134 | El paso 4.1 se entrega con excepción de tamaño (`size:exception`), aprobada por el usuario: un solo PR y 828 líneas escritas frente a 800 (sin el lockfile) | El script de Lighthouse y sus tests ocuparon unas 300 líneas frente a las 180 previstas | Tomada | 2026-12-02 |
 
 ## Abiertas
 
