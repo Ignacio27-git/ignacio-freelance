@@ -91,6 +91,8 @@ En móvil, un botón fijo de WhatsApp en la parte inferior, siempre visible por 
 
 ### Hero y botón fijo (paso 2.1)
 
+Tras el paso 4.1 el Hero es una `<section aria-labelledby="hero-name">`, no un `<header>` (D-129).
+
 - `src/app/page.tsx` compone `Hero` y `WhatsAppDock`; el botón fijo es el último hijo de `<main>` (último en el orden de tabulación) y vive en la página, no en el layout, para que las páginas futuras no lo muestren.
 - Ambos son Server Components, sin `"use client"`. Los textos salen de `src/content/hero.ts` y los datos de contacto de `src/config/contact.ts` (D-69).
 - Los CTA de WhatsApp y de llamada enlazan a `/whatsapp` y `/llamar` (D-08). El de WhatsApp abre en una pestaña nueva con `rel="noopener"` mediante `allowReferrer` (D-66, D-67); el número se muestra como texto plano y `formatDetection.telephone: false` evita que iOS lo convierta en enlace (D-70).
@@ -214,6 +216,8 @@ Strict TDD en cada paso de código (D-01).
 | E2E | Playwright | Sobre el build estático servido localmente: la landing carga, los CTA llevan a las páginas intermedias y estas redirigen al destino correcto; botón fijo visible en un viewport móvil; páginas legales accesibles desde el pie |
 | Contratos de metadatos y lanzamiento | Vitest (entorno `node`) | `brand-assets.contract.test.ts` (tamaños e iconos, texto alternativo), `cloudflare-deploy.contract.test.ts` (`noindex` solo en el alias), `launch-readiness.contract.test.ts` (modo estricto sobre datos falsos, `.env.example`, CI sin secretos, esta documentación) y `owner-single-source.contract.test.ts` (nombres `SITE_*`, `process.env`, módulos de cliente, fuga de valores reales si existe `.env.local`) |
 | SEO en `out/` | Playwright | `tests/e2e/seo.spec.ts` (título, descripción, canonical, `og:*`, `twitter:*`, iconos, `sitemap`, `robots`, JSON-LD) y `tests/e2e/legal-real-data.spec.ts` (sin «[Pendiente:» solo si el build usó datos reales; si no, se omite con motivo) |
+| Accesibilidad | Playwright + axe | `tests/e2e/a11y.spec.ts` escanea las 5 rutas en los dos proyectos con `tests/e2e/support/axe.ts` (D-126) |
+| Anchos | Playwright (proyecto móvil) | `tests/e2e/viewports.spec.ts`: desbordamiento, botón fijo, foco no oculto y objetivos táctiles (D-128) |
 | Visual | MCP de Playwright y skills de diseño | Revisión en móvil y escritorio en los pasos de diseño y contenido |
 
 ### Cómo se sirve `out/` en las pruebas E2E
@@ -225,7 +229,14 @@ Strict TDD en cada paso de código (D-01).
 - Los proyectos son `mobile` (Pixel 7) y `desktop` (Desktop Chrome); los tests unitarios de Vitest no recogen `tests/e2e/` (D-38, D-39).
 - `next-env.d.ts` se genera y no se versiona; `pnpm typecheck` ejecuta antes `next typegen` (D-41).
 
+### Cómo se mide con Lighthouse
+
+`pnpm lighthouse` ejecuta `next build`, sirve `out/` en el puerto 4173 y lanza Lighthouse 3 veces sobre `/` con el Chromium de Playwright (móvil, 4G simulada). Los umbrales viven en `scripts/lighthouse-thresholds.ts` (con test) y la orquestación en `scripts/lighthouse.ts`. Los informes van a `lighthouse-reports/` (ignorada). No corre en la CI (D-127).
+
 ### Carpetas existentes
+
+`tests/e2e/support/` guarda los ayudantes compartidos de Playwright (axe).
+
 
 Tras el paso 3.3 existen `assets/brand/` y `scripts/`, además de `src/app/`, `src/components/atoms/`, `src/components/contact/`, `src/components/legal/`, `src/components/sections/`, `src/config/`, `src/content/`, `src/lib/`, `public/`, `tests/e2e/`, `tests/architecture/`, `.github/workflows/`, `docs/design/` y `.impeccable/surfaces/`. El resto del mapa anterior se crea al usarse por primera vez, sin `.gitkeep` (D-42).
 

@@ -221,7 +221,7 @@ Esquinas de cartulina troquelada: 14px en tarjeta, reverso, barra fija, retrato 
 Botón de WhatsApp: firme, ancho, inequívoco.
 - **Shape:** esquinas suaves (10px).
 - **Primary:** fondo `green`, texto `on-green` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
-- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985; transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
+- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985 y, como estado presionado, copia el hover (verde presionado en el botón primario, subrayado en el secundario); transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
 - **Dock:** misma pieza a 52px de alto, 18px de texto y etiqueta corta («WhatsApp»).
 - **Acción secundaria:** la llamada y el compartir son enlaces o botones de texto en 700 con icono de trazo y subrayado al pasar el cursor; nunca un segundo botón relleno.
 

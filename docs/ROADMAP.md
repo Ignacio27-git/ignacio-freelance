@@ -505,7 +505,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista para compartir.
 
-## [ ] 4.1 · Revisión previa al lanzamiento
+## [x] 4.1 · Revisión previa al lanzamiento
 
 **Objetivo.** Comprobar rendimiento, accesibilidad y experiencia real en móvil.
 
@@ -519,21 +519,29 @@ Rama: `feature-4-launch`. Al terminar esta fase la web está publicada y lista p
 **Depende de.** Fases 2 y 3.
 
 **Notas:**
-- En curso (2026-12-02). Hechos los bloques 0–4 del cambio `launch-qa`, con Strict TDD:
-  - Aviso oculto «se abre en una pestaña nueva» en los enlaces que abren pestaña nueva.
-  - La cabecera de la portada (Hero) pasa de `<header>` a `<section>`.
-  - Estado visible al pulsar los botones y enlaces.
-  - Etiqueta a 14 px.
-  - Comprobación axe WCAG 2.2 A/AA siempre activa en las 5 rutas.
-  - Comprobación de anchos (320–412 px más horizontal) con foco no oculto y tamaño mínimo de los objetivos táctiles.
-- axe no encontró ninguna violación. Pruebas: 432 unitarias y 212 e2e en verde.
-- Tamaños de `out/` antes del cambio (bytes): HTML 161 511, JS 586 907, CSS 27 561 y woff2 65 244.
-- Node local actualizado de 22.17.0 a 22.23.5 (requisito de lighthouse 13.6.0).
-- Pendiente:
-  - Bloque 5: script `pnpm lighthouse`.
-  - Bloque 6: tamaños de `out/` después del cambio.
-  - Bloque 7: documentos (D-126 en adelante, ARCHITECTURE, DESIGN, lista para móvil real y lista de pendientes que bloquean el lanzamiento).
-  - Bloque 8: verificación final.
+- Cambio `launch-qa` entregado (2026-12-02) con Strict TDD. Quedan pendientes las listas manuales, que bloquean el lanzamiento, no el merge (precedente del paso 3.1).
+- Correcciones: aviso oculto «se abre en una pestaña nueva» en los enlaces que abren pestaña (D-130); Hero de `<header>` a `<section>` (D-129); etiqueta a 14 px (D-131); estado «presionado» (D-132).
+- Puertas nuevas: axe WCAG 2.2 A/AA en las 5 rutas y en los dos proyectos, siempre activo (D-126); matriz de anchos 320–412 px y horizontal con foco no oculto y objetivos táctiles (D-128); `pnpm lighthouse` local (D-127).
+- axe no encontró ninguna violación en la primera pasada. Matriz: 42 pruebas en verde sin cambios de la app.
+- Lighthouse (`/`, móvil, 4G simulada, 3 ejecuciones): Rendimiento 0,93 / 1 / 1 (mediana 1); Accesibilidad, Buenas prácticas y SEO = 100 en las tres; LCP mediana 765 ms; CLS 0. PageSpeed Insights (informativo) se ejecuta tras el despliegue.
+- Pruebas finales: 444 unitarias y 212 e2e en verde (54 omitidas por diseño: la matriz solo corre en el proyecto móvil).
+- Tamaños de `out/` (bytes), antes → después: HTML 161 511 → 163 642; JS 586 907 → 586 923; CSS 27 561 → 27 884; woff2 65 244 → 65 244.
+- Node local actualizado de 22.17.0 a 22.23.5 con winget (`OpenJS.NodeJS.22`): lighthouse 13.6.0 exige Node >= 22.19.
+- Honestidad del TDD: el paso RED de `scripts/lighthouse-thresholds.test.ts` no se observó, porque la instalación de dependencias era muy lenta y `node_modules` estaba a medias; el test se ejecutó después y pasó (12/12).
+- Lista para el móvil real: [`docs/real-device-checklist.md`](real-device-checklist.md).
+- **Pendientes que bloquean el lanzamiento, no el merge:**
+
+| Pendiente | Responsable | Estado |
+|---|---|---|
+| Datos reales D-23 en Cloudflare Production y `SITE_REQUIRE_REAL_DATA=1` | Usuario | Pendiente |
+| Revisión legal o de gestoría del aviso legal y de la política de privacidad («Cookies y medición») | Usuario | Pendiente |
+| Revisión final de textos con el usuario | Usuario | Pendiente |
+| Comprobaciones de Cloudflare del paso 3.3 (lista manual) | Usuario | Pendiente |
+| Conteo de `/whatsapp` y `/llamar` en Web Analytics (D-110) | Usuario | Pendiente |
+| Comprobación de los iconos de 22 px (paso 2.2) | Usuario | Pendiente |
+| Baliza de Web Analytics (paso 0.4) | Usuario | Pendiente |
+| Prueba en iOS Safari y Android Chrome (lista de móvil real) | Usuario | Pendiente |
+| PageSpeed Insights sobre la URL desplegada (informativo) | Usuario | Pendiente |
 
 **Prompt de arranque.**
 
@@ -620,3 +628,8 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-01 | 3.3 | Se añade `og:url` (igual al canonical), que el diseño inicial descartaba | La especificación lo pedía y Next no lo emite solo (D-113) |
 | 2026-12-01 | 3.3 | El paso se entrega con `size:exception` de 1.844 líneas añadidas, 1.739 sin documentación (el pronóstico inicial era de 650 a 750) | Aprobada y reconfirmada por el usuario; el cambio de origen de datos añadió dos unidades (D-125) |
 | 2026-12-01 | 3.3 | El `noindex` global del paso 0.4 queda superado: solo el alias `pages.dev` lo conserva | Ejecuta D-49 (D-119) |
+| 2026-12-02 | 4.1 | El paso se entrega con `size:exception`: unas 900 líneas escritas frente al presupuesto de 800 (sin el lockfile) | El usuario lo aprobó. El script de Lighthouse y sus tests ocuparon unas 300 líneas frente a las 180 previstas (D-134) |
+| 2026-12-02 | 4.1 | Prerrequisito añadido: Node local de 22.17.0 a 22.23.5 | lighthouse 13.6.0 exige Node >= 22.19 (D-127) |
+| 2026-12-02 | 4.1 | `tsconfig.json` añade `allowImportingTsExtensions` | El script de Lighthouse importa `./lighthouse-thresholds.ts` y Node con `--experimental-strip-types` exige la extensión |
+| 2026-12-02 | 4.1 | El ciclo RED del test de umbrales de Lighthouse no se observó | La instalación lenta dejó `node_modules` a medias; el test se ejecutó después y pasó |
+| 2026-12-02 | 4.1 | axe no halló violaciones en la primera pasada; los cambios B1–B4 salen de la revisión previa | La puerta queda como protección permanente |

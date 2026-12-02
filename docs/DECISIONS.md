@@ -193,6 +193,20 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-124 | El nombre de marca «Ignacio Jiménez» sigue versionado (`content/hero.ts`, tarjeta, PNG, JSON-LD); solo la identidad legal sale del entorno | Es la marca pública y parte del dominio; moverla obligaría a regenerar el PNG en cada build | Tomada | 2026-12-01 |
 | D-125 | El paso 3.3 se entrega con excepción de tamaño (`size:exception`), aprobada y reconfirmada por el usuario: un solo PR y nueve commits de unidad, 1.844 líneas añadidas frente a `10843fc` (1.739 sin documentación; binarios aparte) | Las unidades dependen unas de otras; partirlas no mejora la revisión | Tomada | 2026-12-01 |
 
+### Revisión previa al lanzamiento (paso 4.1)
+
+| ID | Decisión | Por qué | Estado | Fecha |
+|---|---|---|---|---|
+| D-126 | Puerta de accesibilidad con `@axe-core/playwright` 4.14.1 (versión exacta), etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa`; cualquier impacto falla. Corre siempre en las 5 rutas y en los dos proyectos; `/whatsapp` y `/llamar` con el reloj congelado | Cierra la revisión de contraste, foco y nombres sin lista de excepciones | Tomada | 2026-12-02 |
+| D-127 | `pnpm lighthouse` es local y no corre en la CI: lighthouse 13.6.0 exacta, API de Node, Chromium de Playwright, `out/` servido en 4173, móvil con 4G simulada, 3 ejecuciones, solo `/`. Rendimiento >= 95, LCP <= 2,5 s y CLS <= 0,1 sobre la mediana; Accesibilidad, Buenas prácticas y SEO = 100 en cada ejecución. Requiere Node >= 22.19 (local 22.23.5; la CI y Cloudflare usan 22.23.4 por `.nvmrc`). Los informes van a `lighthouse-reports/`, ignorada | Las páginas legales y de paso son `noindex`, así que el SEO no llegaría a 100 en ellas | Tomada | 2026-12-02 |
+| D-128 | Matriz de anchos (320, 360, 375, 390, 412 y horizontal 915 × 412) en el proyecto móvil: sin desbordamiento horizontal, botón fijo anclado, foco no oculto por el botón fijo y objetivos táctiles >= 24 × 24 (>= 44 en CTA y botón fijo) | WCAG 2.4.11 y 2.5.8 | Tomada | 2026-12-02 |
+| D-129 | El Hero pasa de `<header>` a `<section aria-labelledby="hero-name">` | Un `<header>` dentro de `<main>` no es un landmark `banner` y confundía la estructura | Tomada | 2026-12-02 |
+| D-130 | Los átomos `Button` y `Link` añaden el texto oculto «, se abre en una pestaña nueva» (`src/content/a11y.ts`) cuando `target="_blank"`, también en los enlaces externos de las páginas legales. Enmienda D-67 | Nombre accesible que avisa del cambio de contexto (WCAG 3.2.5) con la etiqueta visible primero (2.5.3) | Tomada | 2026-12-02 |
+| D-131 | `--text-label` pasa de 0,8125 rem a 0,875 rem (14 px) | Legibilidad en móvil | Tomada | 2026-12-02 |
+| D-132 | Estado presionado igual al hover: botón primario `active:bg-green-deep`, secundario `active:underline`, `Link` `active:no-underline`. Sin colores nuevos (D-20) | En táctil `hover:` no aplica y no había respuesta al pulsar | Tomada | 2026-12-02 |
+| D-133 | Las comprobaciones que no se pueden automatizar viven en `docs/real-device-checklist.md` y en la tabla de pendientes del ROADMAP 4.1; bloquean el lanzamiento, no el merge | Precedente del paso 3.1 | Tomada | 2026-12-02 |
+| D-134 | El paso 4.1 se entrega con excepción de tamaño (`size:exception`), aprobada por el usuario: un solo PR y unas 900 líneas escritas frente a 800 (sin el lockfile) | El script de Lighthouse y sus tests ocuparon unas 300 líneas frente a las 180 previstas | Tomada | 2026-12-02 |
+
 ## Abiertas
 
 Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta en ningún documento.
