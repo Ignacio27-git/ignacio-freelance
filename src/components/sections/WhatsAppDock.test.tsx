@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { WhatsAppDock } from "@/components/sections/WhatsAppDock";
 import { contact } from "@/config/contact";
@@ -44,5 +45,29 @@ describe("WhatsAppDock", () => {
   it("uses the 52px dock size", () => {
     render(<WhatsAppDock />);
     expect(screen.getByRole("link")).toHaveClass("min-h-13");
+  });
+
+  it("HO-3.b ships hidden-pending in the static HTML, with no inert", () => {
+    const html = renderToStaticMarkup(<WhatsAppDock />);
+    expect(html).toContain('data-dock-state="pending"');
+    expect(html).not.toContain("inert");
+  });
+
+  it("HO-3.a a noscript style forces the dock visible without JS", () => {
+    const html = renderToStaticMarkup(<WhatsAppDock />);
+    expect(html).toContain(
+      "<noscript><style>[data-dock-state]{visibility:visible;opacity:1;translate:none}</style></noscript>",
+    );
+  });
+
+  it("HO-3.a the noscript style never touches display, so desktop stays hidden", () => {
+    const html = renderToStaticMarkup(<WhatsAppDock />);
+    const style = /<noscript><style>(.*?)<\/style><\/noscript>/.exec(html)![1]!;
+    expect(style).not.toMatch(/display/);
+  });
+
+  it("does not mark the dock link for the handoff (only the card CTAs)", () => {
+    const { container } = render(<WhatsAppDock />);
+    expect(container.querySelector("[data-dock-handoff]")).toBeNull();
   });
 });

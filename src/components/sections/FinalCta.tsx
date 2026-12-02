@@ -39,6 +39,7 @@ export function FinalCta() {
         </Text>
         <Button
           href={routes.whatsapp}
+          data-dock-handoff
           target="_blank"
           allowReferrer
           className="w-full"

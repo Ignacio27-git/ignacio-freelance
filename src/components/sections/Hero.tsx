@@ -32,6 +32,7 @@ export function Hero() {
           <hr className="my-5 border-card-line" />
           <Button
             href={routes.whatsapp}
+            data-dock-handoff
             target="_blank"
             allowReferrer
             className="w-full"
