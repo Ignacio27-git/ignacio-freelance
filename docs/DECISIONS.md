@@ -138,6 +138,8 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-16 | Web solo en español (supuesto comunicado al usuario) | El público es local e hispanohablante | Tomada | 2026-11-27 |
 | D-17 | Estructura de una sola página: 1 Hero (nombre, frase de valor, CTA de WhatsApp y llamada); 2 Problema; 3 Servicios (webs y automatizaciones con ejemplos concretos); 4 Cómo trabajo (consulta gratuita → propuesta a medida → desarrollo y entrega); 5 Proyectos; 6 Sobre mí (experiencia y foto); 7 CTA final; 8 Pie con enlaces legales. En móvil, botón fijo de WhatsApp en la parte inferior | Estructura aprobada por el usuario | Tomada | 2026-11-27 |
 | D-18 | Páginas obligatorias en España: Aviso legal (LSSI) y Política de privacidad | Requisito legal para una web con actividad económica | Tomada | 2026-11-27 |
+| D-19 | Oferta de lanzamiento: los primeros 1–2 clientes recomendados reciben un precio reducido a cambio de un testimonio o un caso de estudio. Se acuerda en privado y no aparece en la web (D-12). Los testimonios se publican cuando existan (candidata «Testimonios y casos de estudio») | Decisión del usuario en el paso 4.3: acepta la recomendación registrada. Es una decisión comercial y no cambia la web | Tomada | 2026-12-02 |
+| D-23 | Datos de identificación legal: los valores reales (nombre, NIF, domicilio, correo y teléfono) vienen de las variables `SITE_*` de Cloudflare Production con `SITE_REQUIRE_REAL_DATA=1` y de `.env.local` (D-97, D-120, D-121). Alta de autónomo: el usuario no se da de alta ni emite facturas ni contratos al principio | La LSSI exige los datos de identificación en el Aviso legal; se publicaron en el paso 4.2. Lo del alta lo decidió el usuario en el paso 4.3, tras consultar a la gestoría en el 4.2. Los textos legales ya son coherentes con esa decisión: el Aviso legal no menciona el alta (lo vigila un test) y la Política de privacidad solo trata la facturación «si se emite factura» | Tomada | 2026-12-02 |
 
 ### Convenciones
 
@@ -214,12 +216,16 @@ Registro ligero de las decisiones tomadas y de las que siguen abiertas. Fuente: 
 | D-139 | Regla de «en pantalla»: un botón de tarjeta cuenta si al menos la mitad de su altura se ve por encima del borde superior del botón fijo (`IntersectionObserver` con `threshold: [0.5]`, comprobación `intersectionRatio >= 0.5` y `rootMargin` inferior igual a menos el alto del contenedor). Un resquicio de menos de la mitad, o la parte que queda en la zona del botón fijo, no lo oculta. El alto se mide con `ResizeObserver` sobre el `border-box` (el área segura es `padding`) y, al cambiar, se recrea el observador. Consecuencia aceptada: el tabulador se salta el botón fijo mientras está oculto, también cerca del final de la página, donde el botón de la CTA final está en pantalla | Evita el parpadeo con un solo píxel visible y mantiene el borde correcto al girar el móvil o cambiar el área segura | Tomada | 2026-12-02 |
 | D-140 | El cambio `launch-readiness` (paso 4.2) se entrega con excepción de tamaño (`size:exception`), aceptada por el usuario antes de aplicar: un solo PR y unas 1.300 líneas añadidas frente a 800 (previstas 850 a 1.050) | Dos tercios son tests: los E2E del botón fijo se reescribieron para estados de scroll explícitos y el ayudante tiene 15 tests unitarios | Tomada | 2026-12-02 |
 
+### Lanzamiento (paso 4.3)
+
+| ID | Decisión | Motivo | Estado | Fecha |
+|---|---|---|---|---|
+| D-142 | Fila del teléfono del Hero (cambio `hero-contact-row`): el número y «Llamar ahora» nunca se parten (`whitespace-nowrap`, solo en `Hero`; el átomo `Button` no cambia). La fila es `flex-wrap` y el enlace baja a la línea siguiente, alineado a la izquierda, solo cuando no cabe. Entre el botón de WhatsApp y la etiqueta «Teléfono» hay un margen fijo de 16 px (`mt-4`), que sustituye al centrado en `min-h-14`. El relleno inferior de la tarjeta pasa a `pb-4.5` y `wide:pb-6.5` para conservar el aire bajo el número. Plan B aprobado y no usado: `px-5` en móvil si «Llamar ahora» no cabía a 320 px con el texto al 130 % | Nota del usuario en un iPhone con el texto ampliado: el número y el enlace salían en dos líneas y la etiqueta quedaba pegada al botón (0 a 7 px). Medido en producción: también fallaba a 320 px con el texto al 100 %. La matriz de anchos (D-128) solo comprobaba el desbordamiento. Un E2E nuevo cubre 4 anchos por 3 tamaños de texto | Tomada | 2026-12-03 |
+
 ## Abiertas
 
 Sin resultado decidido. Cada una se cierra en el paso indicado. No se adelanta en ningún documento.
 
 | ID | Tema | Detalle | Estado | Se decide en |
 |---|---|---|---|---|
-| D-19 | Oferta de lanzamiento a cambio de testimonio | Recomendación registrada: los primeros 1–2 clientes recomendados, a precio reducido a cambio de un testimonio o caso de estudio. Es una decisión comercial, no de la web | Abierta | Paso 4.3 o antes de los primeros clientes |
-| D-23 | Datos de identificación legal y alta de autónomo | La LSSI exige nombre, NIF y datos de contacto en el Aviso legal. Alta de autónomo antes de facturar. La estructura está lista (D-97); los valores reales se facilitan como variables de entorno (D-120) y siguen pendientes de configurar por el usuario en `.env.local` y en Cloudflare | Abierta | Antes del lanzamiento (4.2) |
 | D-26 | Restricción comercial de Vercel Hobby | Confirmar en las directrices de uso justo de Vercel. Solo informativa: D-05 ya está tomada | Abierta | Sin paso (informativa) |

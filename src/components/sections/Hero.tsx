@@ -20,7 +20,7 @@ export function Hero() {
         <article
           data-surface="card"
           aria-labelledby="hero-name"
-          className="rounded-card bg-card px-6 pt-7 pb-3 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-5"
+          className="rounded-card bg-card px-6 pt-7 pb-4.5 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-6.5"
         >
           <Monogram className="mb-5" />
           <Heading as="h1" variant="display" id="hero-name">
@@ -40,14 +40,18 @@ export function Hero() {
             <Icon name="chat" />
             {hero.whatsappCta}
           </Button>
-          <div className="flex min-h-14 items-center justify-between gap-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <div className="flex flex-col">
               <Text variant="label" className="text-ink-muted">
                 {hero.phoneLabel}
               </Text>
-              <span className="font-bold">{phone.display}</span>
+              <span className="font-bold whitespace-nowrap">{phone.display}</span>
             </div>
-            <Button variant="secondary" href={routes.call}>
+            <Button
+              variant="secondary"
+              href={routes.call}
+              className="whitespace-nowrap"
+            >
               <Icon name="phone" />
               {hero.callLink}
             </Button>

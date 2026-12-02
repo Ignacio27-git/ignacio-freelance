@@ -236,6 +236,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 
 ### Card rows
 - Fila de 56px mínimo con etiqueta de campo (Label, `ink-muted`) a la izquierda y acción en 700 a la derecha, separadas por filetes `card-line`; la última fila sin filete.
+- Fila del teléfono del anverso (D-142): 16px por encima, respecto al botón de WhatsApp, sin altura mínima. El número y la acción nunca se parten; si no caben en una línea (pantallas estrechas o texto ampliado), la acción baja a la línea siguiente alineada a la izquierda.
 
 ### Navigation
 - No hay menú. El pie lleva los enlaces legales en `on-desk-muted` a 15px con 44px de alto táctil, sobre un filete superior `desk-line`.
