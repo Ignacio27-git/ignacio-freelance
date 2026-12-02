@@ -118,6 +118,56 @@ describe("Hero", () => {
     );
   });
 
+  describe("HS-8 wrap-safe contact row", () => {
+    function callLink(): HTMLElement {
+      return screen.getByRole("link", { name: hero.callLink });
+    }
+    function row(): HTMLElement {
+      const el = callLink().parentElement;
+      if (!el) throw new Error("row not found");
+      return el;
+    }
+
+    it("HS-8.a the row wraps, has a fixed 16px top margin and no min-height", () => {
+      render(<Hero />);
+      expect(row()).toHaveClass(
+        "mt-4",
+        "flex",
+        "flex-wrap",
+        "items-center",
+        "justify-between",
+        "gap-x-4",
+        "gap-y-1",
+      );
+      expect(row()).not.toHaveClass("min-h-14");
+      expect(row()).toContainElement(screen.getByText(contact.phone.display));
+    });
+
+    it("HS-8.b the number and the call link never break internally", () => {
+      render(<Hero />);
+      expect(screen.getByText(contact.phone.display)).toHaveClass(
+        "whitespace-nowrap",
+      );
+      expect(callLink()).toHaveClass("whitespace-nowrap");
+    });
+
+    it("HS-8.c the no-wrap stays local: the WhatsApp CTA does not get it", () => {
+      render(<Hero />);
+      expect(
+        screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` }),
+      ).not.toHaveClass("whitespace-nowrap");
+    });
+
+    it("HS-8.d keeps both hit areas and the card bottom padding that replaces the row min-height", () => {
+      const { container } = render(<Hero />);
+      expect(callLink()).toHaveClass("min-h-11");
+      expect(
+        screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` }),
+      ).toHaveClass("min-h-15");
+      expect(card(container)).toHaveClass("pb-4.5", "wide:pb-6.5");
+    });
+  });
+
   it("LS-B1 the root is a region named by the h1, not a header or banner", () => {
     const { container } = render(<Hero />);
     const region = screen.getByRole("region", { name: hero.name });
