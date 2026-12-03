@@ -638,7 +638,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
-## [~] 4.3 · Lanzamiento
+## [x] 4.3 · Lanzamiento
 
 **Objetivo.** Publicar en producción y empezar a compartir la URL.
 
@@ -672,7 +672,7 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
   - `/`, `/aviso-legal`, `/politica-privacidad`, `/whatsapp`, `/llamar`, `/sitemap.xml` y `/robots.txt` responden 200, sin «[Pendiente:».
   - El raíz no envía `x-robots-tag`, `Set-Cookie` ni HSTS; `pages.dev` sí envía `noindex`; `www` redirige con 301.
   - Título completo, baliza `cloudflareinsights`, `og:image` 200 (`image/png`) y el relevo del botón fijo en el HTML (`data-dock-handoff`, `data-dock-state="pending"`).
-- 2026-12-02 · **Android en Web Analytics (emulación).** Playwright con el perfil Pixel 7 sobre producción: portada, `/whatsapp` y `/llamar`, con 3 balizas enviadas. La misma emulación confirma D-135: botón fijo oculto con el botón de la tarjeta en pantalla y visible al salir. Falta que el usuario vea las visitas de Android en el panel.
+- 2026-12-02 · **Android en Web Analytics (emulación).** Playwright con el perfil Pixel 7 sobre producción: portada, `/whatsapp` y `/llamar`, con 3 balizas enviadas. La misma emulación confirma D-135: botón fijo oculto con el botón de la tarjeta en pantalla y visible al salir. **Corrección (2026-12-03):** el panel no muestra Android. Las 3 vistas emuladas figuran como Linux de escritorio (Chrome 158): Playwright cambia el agente de usuario, pero el navegador sigue siendo un Chromium de escritorio. Además, `/whatsapp` y `/llamar` no sumaron vistas (siguen en 2 y 1, las de iOS del paso 4.2); en `/whatsapp` la navegación salió a los 1,2 s, antes de la redirección de 1,5 s. La emulación no sirve para esta fila.
 - 2026-12-03 · **Fila D-135 en iOS.** El usuario la vio fallar en un primer momento porque la página no se había recargado desde la versión anterior; tras recargar, el relevo funciona.
 - 2026-12-03 · **Cambio SDD `hero-contact-row` (D-142).** Nace de la nota del usuario en el iPhone con el texto ampliado: el número de teléfono y «Llamar ahora» salían en dos líneas y «TELÉFONO» quedaba pegado al botón de WhatsApp. Medido en producción con Playwright: también fallaba a 320 px con el texto al 100 % y el hueco era de 0 a 7 px.
   - Decisiones del usuario: la fila baja solo si no cabe, margen fijo de 16 px y enlace alineado a la izquierda al bajar. Plan B aprobado (`px-5`), que no hizo falta.
@@ -680,6 +680,9 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
   - Puertas: `pnpm lint`, `pnpm typecheck`, `pnpm test` (479, antes 475) y `pnpm test:e2e` (259 pasados y 99 omitidos, antes 247 y 87; el spec nuevo solo corre en móvil) en verde. Verify: PASS WITH WARNINGS, 0 CRITICAL.
   - Avisos de verify: los tests unitarios se llaman HS-8.a–d (convención de `Hero.test.tsx`) y la especificación usa HC-*, con cobertura completa; la evidencia RED → GREEN está en prosa en Engram.
   - Pendiente del usuario: comprobar en el iPhone, con el texto ampliado, que el número y «Llamar ahora» ya no se parten (tras el despliegue).
+- 2026-12-03 · **Despliegue del cambio.** El usuario fusionó el PR #7 (`feature-4-launch-closeout`) en `main` (3fa2994); `checks`, `e2e` y el build de Production de Cloudflare Pages en verde. Medido en producción con Playwright (anchos 320, 360, 390 y 412 px por texto al 100, 115 y 130 %): el número en una línea en las 12 combinaciones, «Llamar ahora» sin partirse (44, 51 y 57 px de alto) y 16, 18 y 21 px entre el botón de WhatsApp y la etiqueta (antes 0 a 7 px). El usuario lo confirmó en el iPhone con el texto ampliado.
+- 2026-12-03 · **Paso cerrado por el usuario.** La web queda publicada y lista para compartir la URL. Queda como pendiente no bloqueante:
+  - Android Chrome en Web Analytics (D-110, fila 16 de `docs/real-device-checklist.md`) y la fila D-135 en Android: solo se pueden confirmar con un Android real. El recuento de `/whatsapp` y `/llamar` ya está demostrado en iOS.
 
 **Prompt de arranque.**
 
