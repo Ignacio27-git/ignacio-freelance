@@ -245,7 +245,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - Círculo de 46px con borde de 2px y letras 800 a 16px en `accent`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
 ### Dock (componente firma)
-El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 200ms con `cubic-bezier(.16, 1, .3, 1)`; con movimiento reducido, solo un fundido de opacidad de 200ms, sin desplazamiento (D-150). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
+El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 200ms con `cubic-bezier(.16, 1, .3, 1)`; con movimiento reducido, solo un fundido de opacidad de 350ms con `ease-out`, sin desplazamiento (D-150). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
 
 ## Do's and Don'ts
 
@@ -258,7 +258,7 @@ El borde superior de la tarjeta que sube desde abajo cuando ningún botón de Wh
   - **Aparición al hacer scroll:** fundido y desplazamiento de 16px por título y por bloque (nunca por una sección entera), vinculados al scroll con `linear` y `entry 0% entry 35%`; sin respaldo temporal donde no hay `animation-timeline`.
   - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 20%`.
   - **Respuesta al pulsar:** fondo en 200ms y escala 0,985 en 160ms (solo con `motion-safe`).
-  - **Relevo del botón fijo:** el gesto de D-138; con movimiento reducido queda solo el fundido de opacidad en 200ms, sin desplazamiento (D-150).
+  - **Relevo del botón fijo:** el gesto de D-138; con movimiento reducido queda solo el fundido de opacidad en 350ms con `ease-out`, sin desplazamiento (D-150).
 - **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
 - **Do** usar iconos SVG de trazo (22px, 1.8) en `currentColor`.
 
