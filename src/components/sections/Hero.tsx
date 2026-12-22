@@ -19,6 +19,7 @@ export function Hero() {
         <p className="enter-note mb-4.5 text-on-desk-muted">{hero.note}</p>
         <article
           data-surface="card"
+          data-dock-handoff
           aria-labelledby="hero-name"
           className="enter-card rounded-card bg-card px-6 pt-7 pb-4.5 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-6.5"
         >
@@ -32,7 +33,6 @@ export function Hero() {
           <hr className="my-5 border-card-line" />
           <Button
             href={routes.whatsapp}
-            data-dock-handoff
             target="_blank"
             allowReferrer
             className="w-full"

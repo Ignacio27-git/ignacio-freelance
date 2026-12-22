@@ -23,6 +23,10 @@ const files = walk(srcDir)
 const PHONE_LITERAL =
   /\+\d{6,}|\b[6-9]\d{2}[\s.-]?\d{3}[\s.-]?\d{3}\b|\b\d{9,}\b/;
 
+// Vendor SVG path data (simple-icons, unaltered) contains digit runs that
+// look like phone numbers; it holds no contact data.
+const PATH_DATA_FILES = ["components/atoms/WhatsAppGlyph.tsx"];
+
 describe("CL-1.c contact single source", () => {
   it("scans the application source", () => {
     expect(files.length).toBeGreaterThan(5);
@@ -31,6 +35,7 @@ describe("CL-1.c contact single source", () => {
   it("keeps phone-number literals in src/config/contact.ts only", () => {
     const offenders = files
       .filter(({ path }) => path !== "config/contact.ts")
+      .filter(({ path }) => !PATH_DATA_FILES.includes(path))
       .filter(({ text }) => PHONE_LITERAL.test(text))
       .map(({ path }) => path);
     expect(offenders).toEqual([]);

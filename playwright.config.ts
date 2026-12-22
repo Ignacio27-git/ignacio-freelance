@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
 // already in the environment win (process.loadEnvFile never overwrites).
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const PORT = 4173;
+const PORT = 4180;
 const BASE_URL = `http://localhost:${PORT}`;
 const isCI = Boolean(process.env.CI);
 

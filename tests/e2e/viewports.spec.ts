@@ -2,17 +2,18 @@ import { expect, test } from "@playwright/test";
 import { settleAnimations } from "./support/motion";
 import {
   DOCK,
+  DOCK_CALL,
+  DOCK_WHATSAPP,
   expectDockMatchesLayout,
   expectDockSettled,
   expectDockState,
-  recordDockStates,
-  recordedDockStates,
-  scrollButtonToFraction,
   scrollSectionToCenter,
   scrollToEnd,
   scrollToMid,
   settleScroll,
-  FINAL_CTA,
+  FINAL_CARD,
+  HERO_CARD,
+  scrollTopOfTo,
 } from "./support/dock";
 
 // Viewport matrix (launch-qa LQ-2): mobile project only, since the matrix sets
@@ -26,7 +27,6 @@ const MATRIX = [
   { name: "landscape 915x412", width: 915, height: 412 },
 ] as const;
 
-const DOCK_CARD = `${DOCK} [data-surface="card"]`;
 const PAGES = ["/", "/aviso-legal", "/politica-privacidad"] as const;
 
 test.skip(({ isMobile }) => !isMobile, "the matrix runs in the mobile project");
@@ -52,7 +52,7 @@ for (const { name, width, height } of MATRIX) {
       });
     }
 
-    test("VM-2 the dock is visible and pinned to the bottom in every dock-visible scroll state", async ({
+    test("VM-2 the dock buttons are visible, 16px from the right and bottom edges in every dock-visible scroll state", async ({
       page,
     }) => {
       await page.goto("/");
@@ -60,21 +60,36 @@ for (const { name, width, height } of MATRIX) {
         await scrollSectionToCenter(page, section);
         await expectDockState(page, "visible");
         await expectDockSettled(page);
-        const geometry = await page.evaluate((dock) => {
-          const el = document.querySelector(dock)!;
-          const rect = el.getBoundingClientRect();
-          return {
-            bottom: rect.bottom,
-            top: rect.top,
-            innerHeight: window.innerHeight,
-            paddingBottom: parseFloat(getComputedStyle(el).paddingBottom),
-          };
-        }, DOCK);
+        const geometry = await page.evaluate(
+          ({ dock, call, whatsapp }) => {
+            const wrapper = document.querySelector(dock)!;
+            const rect = wrapper.getBoundingClientRect();
+            const callRect = document.querySelector(call)!.getBoundingClientRect();
+            const waRect = document.querySelector(whatsapp)!.getBoundingClientRect();
+            return {
+              bottom: rect.bottom,
+              top: rect.top,
+              innerHeight: window.innerHeight,
+              innerWidth: window.innerWidth,
+              paddingBottom: parseFloat(getComputedStyle(wrapper).paddingBottom),
+              callRight: callRect.right,
+              waRight: waRect.right,
+              waBottom: waRect.bottom,
+              gap: waRect.top - callRect.bottom,
+            };
+          },
+          { dock: DOCK, call: DOCK_CALL, whatsapp: DOCK_WHATSAPP },
+        );
         await expect(page.locator(DOCK)).toBeVisible();
         expect(Math.abs(geometry.bottom - geometry.innerHeight)).toBeLessThanOrEqual(1);
         expect(geometry.top).toBeGreaterThanOrEqual(0);
-        // 12px resting padding; env(safe-area-inset-bottom) only adds to it.
-        expect(geometry.paddingBottom).toBeGreaterThanOrEqual(12);
+        // 16px resting padding; env(safe-area-inset-bottom) only adds to it.
+        expect(geometry.paddingBottom).toBeGreaterThanOrEqual(16);
+        // No safe area in the emulation: exactly 16px from the right edge.
+        expect(geometry.innerWidth - geometry.callRight).toBeCloseTo(16, 0);
+        expect(geometry.innerWidth - geometry.waRight).toBeCloseTo(16, 0);
+        expect(geometry.innerHeight - geometry.waBottom).toBeCloseTo(16, 0);
+        expect(geometry.gap).toBeCloseTo(12, 0);
       }
     });
 
@@ -87,7 +102,7 @@ for (const { name, width, height } of MATRIX) {
         await page.keyboard.press("Tab");
         await settleScroll(page);
         const state = await page.evaluate(
-          ({ dock, card }) => {
+          ({ dock, call, whatsapp }) => {
             const el = document.activeElement as HTMLElement | null;
             if (!el || el === document.body) return null;
             const rect = el.getBoundingClientRect();
@@ -101,11 +116,16 @@ for (const { name, width, height } of MATRIX) {
               outlineStyle: style.outlineStyle,
               rectTop: rect.top,
               rectBottom: rect.bottom,
-              dockTop: document.querySelector(card)!.getBoundingClientRect().top,
+              rectLeft: rect.left,
+              rectRight: rect.right,
+              buttons: [call, whatsapp].map((selector) => {
+                const b = document.querySelector(selector)!.getBoundingClientRect();
+                return { top: b.top, bottom: b.bottom, left: b.left, right: b.right };
+              }),
               innerHeight: window.innerHeight,
             };
           },
-          { dock: DOCK, card: DOCK_CARD },
+          { dock: DOCK, call: DOCK_CALL, whatsapp: DOCK_WHATSAPP },
         );
         if (!state) break;
         expect(state.focusVisible, `${state.label} :focus-visible`).toBe(true);
@@ -115,16 +135,21 @@ for (const { name, width, height } of MATRIX) {
         if (state.inDock) {
           if (state.dockState !== "visible") dockFocusedWhileHidden = true;
         } else if (state.dockState === "visible") {
-          // WCAG 2.4.11: not even partially under the visible dock.
-          expect(state.rectBottom, `${state.label} above the dock`).toBeLessThanOrEqual(
-            state.dockTop + 0.5,
-          );
+          // WCAG 2.4.11: not even partially under either visible dock button.
+          for (const b of state.buttons) {
+            const overlaps =
+              state.rectBottom > b.top + 0.5 &&
+              state.rectTop < b.bottom - 0.5 &&
+              state.rectRight > b.left + 0.5 &&
+              state.rectLeft < b.right - 0.5;
+            expect(overlaps, `${state.label} not under a dock button`).toBe(false);
+          }
         }
       }
       expect(dockFocusedWhileHidden, "a hidden dock is never focused").toBe(false);
     });
 
-    test("VM-4 every visible link and button is at least 24x24 and CTAs keep 44px", async ({
+    test("VM-4 every visible link and button is at least 24x24, CTAs keep 44px and the dock buttons 56px", async ({
       page,
     }) => {
       await page.goto("/");
@@ -143,19 +168,26 @@ for (const { name, width, height } of MATRIX) {
       });
       expect(small, "targets under 24x24").toEqual([]);
 
-      const heights = await page.evaluate((dock) => {
-        const links = [...document.querySelectorAll<HTMLAnchorElement>("a")];
-        const whatsapp = links.filter((a) => a.getAttribute("href") === "/whatsapp");
-        return {
-          count: whatsapp.length,
-          dock: links
-            .find((a) => a.closest(dock))
-            ?.getBoundingClientRect().height,
-          all: whatsapp.map((a) => a.getBoundingClientRect().height),
-        };
-      }, DOCK);
+      const heights = await page.evaluate(
+        ({ call, whatsapp: dockWhatsapp }) => {
+          const links = [...document.querySelectorAll<HTMLAnchorElement>("a")];
+          const whatsapp = links.filter((a) => a.getAttribute("href") === "/whatsapp");
+          const size = (selector: string) => {
+            const r = document.querySelector(selector)!.getBoundingClientRect();
+            return [r.width, r.height];
+          };
+          return {
+            count: whatsapp.length,
+            call: size(call),
+            dock: size(dockWhatsapp),
+            all: whatsapp.map((a) => a.getBoundingClientRect().height),
+          };
+        },
+        { call: DOCK_CALL, whatsapp: DOCK_WHATSAPP },
+      );
       expect(heights.count).toBe(3);
-      expect(heights.dock).toBeGreaterThanOrEqual(44);
+      expect(heights.dock).toEqual([56, 56]);
+      expect(heights.call).toEqual([56, 56]);
       for (const h of heights.all) expect(h).toBeGreaterThanOrEqual(44);
     });
 
@@ -185,17 +217,16 @@ for (const { name, width, height } of MATRIX) {
       page,
     }) => {
       await page.goto("/");
-      const offsets = [0.3, 0.7];
       for (const size of [
         { width: height, height: width },
         { width, height },
       ]) {
         await page.setViewportSize(size);
         await settleAnimations(page);
-        for (const fraction of offsets) {
-          await scrollButtonToFraction(page, FINAL_CTA, fraction, "bottom");
-          await expectDockState(page, fraction > 0.5 ? "hidden" : "visible");
-        }
+        await scrollTopOfTo(page, FINAL_CARD, size.height - 4);
+        await expectDockState(page, "hidden");
+        await scrollTopOfTo(page, FINAL_CARD, size.height + 4);
+        await expectDockState(page, "visible");
         await scrollToMid(page);
         await expectDockState(page, "visible");
         await scrollToEnd(page);
@@ -203,20 +234,32 @@ for (const { name, width, height } of MATRIX) {
       }
     });
 
-    test("HO-2b.b a resize that keeps the dock height does not flicker", async ({
+    // HO-2b.b (a resize that keeps the dock height must not rebuild the
+    // observer) is gone: the observer no longer depends on the dock height.
+
+    test("HO-1.i the buttons are hidden at load, visible past the hero card, hidden when the final card enters, and the page end is reported", async ({
       page,
     }) => {
-      await recordDockStates(page);
       await page.goto("/");
-      await scrollToMid(page);
+      await expectDockState(page, "hidden");
+
+      const heroHeight = (await page.locator(HERO_CARD).boundingBox())!.height;
+      await scrollTopOfTo(page, HERO_CARD, -heroHeight - 4);
       await expectDockState(page, "visible");
 
-      await page.setViewportSize({ width: width + 10, height });
-      await page.setViewportSize({ width, height });
-      await expectDockState(page, "visible");
-      const states = await recordedDockStates(page);
-      expect(states.at(-1)).toBe("visible");
-      expect(states.slice(states.lastIndexOf("visible"))).toEqual(["visible"]);
+      await scrollTopOfTo(page, FINAL_CARD, height - 4);
+      await expectDockState(page, "hidden");
+
+      await scrollToEnd(page);
+      const end = await page.locator(FINAL_CARD).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, innerHeight: window.innerHeight };
+      });
+      // Recorded for the report: is the final card still on screen at the end?
+      test.info().annotations.push({ type: "end-of-page", description: JSON.stringify(end) });
+      expect(end.bottom).toBeGreaterThan(0);
+      expect(end.top).toBeLessThan(end.innerHeight);
+      await expectDockState(page, "hidden");
     });
   });
 }

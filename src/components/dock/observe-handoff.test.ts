@@ -18,19 +18,11 @@ type IoRecord = {
   observed: Element[];
   disconnect: Mock<() => void>;
 };
-type RoRecord = {
-  callback: ResizeObserverCallback;
-  observed: Element[];
-  observeOptions: ResizeObserverOptions[];
-  disconnect: Mock<() => void>;
-};
 
 let ios: IoRecord[];
-let ros: RoRecord[];
 
 beforeEach(() => {
   ios = [];
-  ros = [];
   class FakeIo {
     record: IoRecord;
     constructor(
@@ -47,57 +39,20 @@ beforeEach(() => {
       this.record.disconnect();
     }
   }
-  class FakeRo {
-    record: RoRecord;
-    constructor(callback: ResizeObserverCallback) {
-      this.record = {
-        callback,
-        observed: [],
-        observeOptions: [],
-        disconnect: vi.fn(),
-      };
-      ros.push(this.record);
-    }
-    observe(el: Element, options?: ResizeObserverOptions) {
-      this.record.observed.push(el);
-      this.record.observeOptions.push(options ?? {});
-    }
-    disconnect() {
-      this.record.disconnect();
-    }
-  }
   vi.stubGlobal("IntersectionObserver", FakeIo);
-  vi.stubGlobal("ResizeObserver", FakeRo);
+  // The new rule never measures the dock: a ResizeObserver must not be needed.
+  vi.stubGlobal("ResizeObserver", undefined);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function makeDock(height: number) {
-  const dock = document.createElement("div");
-  let current = height;
-  Object.defineProperty(dock, "offsetHeight", {
-    get: () => current,
-    configurable: true,
-  });
-  return {
-    dock,
-    setHeight: (next: number) => {
-      current = next;
-    },
-  };
-}
-
 function makeTargets(count: number) {
-  return Array.from({ length: count }, () => document.createElement("a"));
+  return Array.from({ length: count }, () => document.createElement("article"));
 }
 
-function fireResize() {
-  ros[0]!.callback([], {} as ResizeObserver);
-}
-
-function entry(target: Element, ratio: number, isIntersecting = true) {
+function entry(target: Element, isIntersecting: boolean, ratio = 1) {
   return {
     target,
     intersectionRatio: ratio,
@@ -105,194 +60,101 @@ function entry(target: Element, ratio: number, isIntersecting = true) {
   } as IntersectionObserverEntry;
 }
 
-function fireIo(index: number, entries: IntersectionObserverEntry[]) {
-  ios[index]!.callback(entries, {} as IntersectionObserver);
+function fireIo(entries: IntersectionObserverEntry[]) {
+  ios[0]!.callback(entries, {} as IntersectionObserver);
 }
 
 describe("HANDOFF_SELECTOR", () => {
-  it("targets the data attribute set on the card CTAs", () => {
+  it("targets the data attribute set on the cards", () => {
     expect(HANDOFF_SELECTOR).toBe("[data-dock-handoff]");
   });
 });
 
 describe("observeDockHandoff", () => {
-  it("HO-1b observes the targets with a bottom rootMargin of the dock height and threshold 0.5", () => {
-    const { dock } = makeDock(96);
+  it("HO-1b observes the cards against the plain viewport: no rootMargin, threshold 0", () => {
     const targets = makeTargets(2);
-    observeDockHandoff({ targets, dock, onChange: vi.fn() });
-    expect(ros[0]!.observed).toEqual([dock]);
-    expect(ios).toHaveLength(0);
-
-    fireResize();
-
+    observeDockHandoff({ targets, onChange: vi.fn() });
     expect(ios).toHaveLength(1);
-    expect(ios[0]!.options).toEqual({
-      rootMargin: "0px 0px -96px 0px",
-      threshold: [0.5],
-    });
+    expect(ios[0]!.options).toEqual({ threshold: 0 });
+    expect(ios[0]!.options).not.toHaveProperty("rootMargin");
     expect(ios[0]!.observed).toEqual(targets);
   });
 
-  it("HO-2b observes the border box so a safe-area padding change also fires", () => {
-    const { dock } = makeDock(96);
-    observeDockHandoff({ targets: makeTargets(1), dock, onChange: vi.fn() });
-    expect(ros[0]!.observeOptions).toEqual([{ box: "border-box" }]);
-  });
-
-  it("HO-1b uses the measured height, not a constant", () => {
-    const { dock } = makeDock(112);
-    observeDockHandoff({ targets: makeTargets(1), dock, onChange: vi.fn() });
-    fireResize();
-    expect(ios[0]!.options?.rootMargin).toBe("0px 0px -112px 0px");
-  });
-
-  it("HO-1.g a ratio below 0.5 is not on screen even when isIntersecting is true", () => {
-    const { dock } = makeDock(96);
+  it("HO-1.g any intersecting part counts, whatever the ratio", () => {
     const [a] = makeTargets(1);
     const onChange = vi.fn();
-    observeDockHandoff({ targets: [a!], dock, onChange });
-    fireResize();
+    observeDockHandoff({ targets: [a!], onChange });
 
-    fireIo(0, [entry(a!, 0.2, true)]);
-    expect(onChange).toHaveBeenLastCalledWith(false);
-
-    fireIo(0, [entry(a!, 0.5, true)]);
+    fireIo([entry(a!, true, 0.01)]);
     expect(onChange).toHaveBeenLastCalledWith(true);
 
-    fireIo(0, [entry(a!, 0.49, true)]);
-    expect(onChange).toHaveBeenLastCalledWith(false);
+    fireIo([entry(a!, true, 1)]);
+    expect(onChange).toHaveBeenLastCalledWith(true);
   });
 
   it("HO-1.h an entry that is not intersecting is off screen", () => {
-    const { dock } = makeDock(96);
     const [a] = makeTargets(1);
     const onChange = vi.fn();
-    observeDockHandoff({ targets: [a!], dock, onChange });
-    fireResize();
-    fireIo(0, [entry(a!, 0.8)]);
-    fireIo(0, [entry(a!, 0, false)]);
+    observeDockHandoff({ targets: [a!], onChange });
+    fireIo([entry(a!, true)]);
+    fireIo([entry(a!, false, 0)]);
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
   it("tracks any of N targets", () => {
-    const { dock } = makeDock(96);
     const [a, b] = makeTargets(2);
     const onChange = vi.fn();
-    observeDockHandoff({ targets: [a!, b!], dock, onChange });
-    fireResize();
+    observeDockHandoff({ targets: [a!, b!], onChange });
 
-    fireIo(0, [entry(a!, 1), entry(b!, 0, false)]);
+    fireIo([entry(a!, true), entry(b!, false, 0)]);
     expect(onChange).toHaveBeenLastCalledWith(true);
 
-    fireIo(0, [entry(b!, 0.7)]);
+    fireIo([entry(b!, true)]);
     expect(onChange).toHaveBeenLastCalledWith(true);
 
-    fireIo(0, [entry(a!, 0, false)]);
+    fireIo([entry(a!, false, 0)]);
     expect(onChange).toHaveBeenLastCalledWith(true);
 
-    fireIo(0, [entry(b!, 0.1)]);
+    fireIo([entry(b!, false, 0)]);
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("HO-2b.a recreates the IO with the new rootMargin when the height changes", () => {
-    const { dock, setHeight } = makeDock(96);
-    observeDockHandoff({ targets: makeTargets(1), dock, onChange: vi.fn() });
-    fireResize();
-    expect(ios).toHaveLength(1);
-
-    setHeight(72);
-    fireResize();
-
-    expect(ios[0]!.disconnect).toHaveBeenCalledTimes(1);
-    expect(ios).toHaveLength(2);
-    expect(ios[1]!.options?.rootMargin).toBe("0px 0px -72px 0px");
-  });
-
-  it("HO-2b.a state is re-derived from the fresh IO, not carried from the old one", () => {
-    const { dock, setHeight } = makeDock(96);
+  it("HO-2b never rebuilds the observer as cards enter and leave", () => {
     const [a] = makeTargets(1);
-    const onChange = vi.fn();
-    observeDockHandoff({ targets: [a!], dock, onChange });
-    fireResize();
-    fireIo(0, [entry(a!, 1)]);
-    expect(onChange).toHaveBeenLastCalledWith(true);
-
-    setHeight(72);
-    fireResize();
-    fireIo(1, [entry(a!, 0.4)]);
-    expect(onChange).toHaveBeenLastCalledWith(false);
-  });
-
-  it("HO-2b.b keeps the same IO when the height does not change", () => {
-    const { dock } = makeDock(96);
-    observeDockHandoff({ targets: makeTargets(1), dock, onChange: vi.fn() });
-    fireResize();
-    fireResize();
+    observeDockHandoff({ targets: [a!], onChange: vi.fn() });
+    fireIo([entry(a!, true)]);
+    fireIo([entry(a!, false, 0)]);
     expect(ios).toHaveLength(1);
     expect(ios[0]!.disconnect).not.toHaveBeenCalled();
   });
 
   it("fails open (nothing on screen, so the dock shows) when there are no targets", () => {
-    const { dock } = makeDock(96);
     const onChange = vi.fn();
-    const dispose = observeDockHandoff({ targets: [], dock, onChange });
+    const dispose = observeDockHandoff({ targets: [], onChange });
     expect(onChange).toHaveBeenCalledWith(false);
     expect(ios).toHaveLength(0);
     expect(() => dispose()).not.toThrow();
   });
 
-  it("fails open when the browser lacks IntersectionObserver or ResizeObserver", () => {
-    const { dock } = makeDock(96);
-    for (const name of ["IntersectionObserver", "ResizeObserver"]) {
-      vi.stubGlobal(name, undefined);
-      const onChange = vi.fn();
-      const dispose = observeDockHandoff({
-        targets: makeTargets(1),
-        dock,
-        onChange,
-      });
-      expect(onChange).toHaveBeenCalledWith(false);
-      expect(() => dispose()).not.toThrow();
-    }
-  });
-
-  it("dispose disconnects the RO and the current IO", () => {
-    const { dock } = makeDock(96);
+  it("fails open when the browser lacks IntersectionObserver", () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const onChange = vi.fn();
     const dispose = observeDockHandoff({
       targets: makeTargets(1),
-      dock,
-      onChange: vi.fn(),
+     
+      onChange,
     });
-    fireResize();
-    dispose();
-    expect(ros[0]!.disconnect).toHaveBeenCalledTimes(1);
-    expect(ios[0]!.disconnect).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(false);
+    expect(() => dispose()).not.toThrow();
   });
 
-  it("dispose after a re-creation disconnects each IO exactly once", () => {
-    const { dock, setHeight } = makeDock(96);
+  it("dispose disconnects the IO exactly once", () => {
     const dispose = observeDockHandoff({
       targets: makeTargets(1),
-      dock,
+     
       onChange: vi.fn(),
     });
-    fireResize();
-    setHeight(60);
-    fireResize();
     dispose();
     expect(ios[0]!.disconnect).toHaveBeenCalledTimes(1);
-    expect(ios[1]!.disconnect).toHaveBeenCalledTimes(1);
-  });
-
-  it("dispose before the first resize callback creates no IO", () => {
-    const { dock } = makeDock(96);
-    const dispose = observeDockHandoff({
-      targets: makeTargets(1),
-      dock,
-      onChange: vi.fn(),
-    });
-    dispose();
-    expect(ros[0]!.disconnect).toHaveBeenCalledTimes(1);
-    expect(ios).toHaveLength(0);
   });
 });

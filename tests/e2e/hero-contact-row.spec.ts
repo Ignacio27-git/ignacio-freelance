@@ -63,7 +63,7 @@ for (const { width, height } of WIDTHS) {
           const card = hero.querySelector<HTMLElement>(
             '[data-surface="card"]',
           )!;
-          const cta = hero.querySelector<HTMLElement>("[data-dock-handoff]")!;
+          const cta = hero.querySelector<HTMLElement>('a[href="/whatsapp"]')!;
           const link = hero.querySelector<HTMLElement>('a[href="/llamar"]')!;
           const row = link.parentElement!;
           const column = row.firstElementChild as HTMLElement;

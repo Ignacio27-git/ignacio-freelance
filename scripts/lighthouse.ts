@@ -1,4 +1,4 @@
-// Local launch gate (launch-qa, LQ-3): serves out/ on 4173, drives Playwright's
+// Local launch gate (launch-qa, LQ-3): serves out/ on 4180, drives Playwright's
 // Chromium through the Lighthouse Node API (mobile, simulated 4G, 3 runs) and
 // judges the result with lighthouse-thresholds.ts. Run it with
 // `pnpm lighthouse`. Never runs in CI. Spawns only node and Chromium with fixed
@@ -16,7 +16,7 @@ import {
   type LighthouseResult,
 } from "./lighthouse-thresholds.ts";
 
-const SERVER_PORT = 4173;
+const SERVER_PORT = 4180;
 const DEBUG_PORT = 9223;
 const RUNS = 3;
 const URL_UNDER_TEST = `http://localhost:${SERVER_PORT}/`;
