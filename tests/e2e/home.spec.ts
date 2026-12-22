@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { newTabHint } from "../../src/content/a11y";
 import {
   DOCK,
+  DOCK_CALL,
+  DOCK_WHATSAPP,
   FINAL_CTA,
   HERO_CTA,
   ctaFractions,
@@ -31,7 +33,8 @@ async function boxOf(page: Page, selector: string) {
   return box;
 }
 
-const dockLink = (page: Page) => page.locator(`${DOCK} a`);
+const dockLink = (page: Page) => page.locator(DOCK_WHATSAPP);
+const dockCall = (page: Page) => page.locator(DOCK_CALL);
 
 /** Presses Tab until `isTarget` holds for the active element. */
 async function tabUntil(page: Page, isTarget: string, max = 10) {
@@ -175,6 +178,7 @@ test.describe("problem and services", () => {
     // HP-3.c: the footer adds the two legal links to the five page links.
     expect(hrefs.sort()).toEqual([
       "/aviso-legal",
+      "/llamar",
       "/llamar",
       "/llamar",
       "/politica-privacidad",
@@ -487,12 +491,13 @@ test.describe("mobile dock", () => {
     await expectDockState(page, "visible");
     await expectDockSettled(page);
     await expect(dockLink(page)).toBeVisible();
+    await expect(dockCall(page)).toBeVisible();
 
     const pinned = async () => {
       const wrapper = await boxOf(page, DOCK);
       const height = await page.evaluate(() => window.innerHeight);
       expect(Math.abs(wrapper.y + wrapper.height - height)).toBeLessThanOrEqual(1);
-      return boxOf(page, `${DOCK} a`);
+      return [await boxOf(page, DOCK_CALL), await boxOf(page, DOCK_WHATSAPP)];
     };
 
     const before = await pinned();
@@ -502,28 +507,38 @@ test.describe("mobile dock", () => {
     expect(await pinned()).toEqual(before);
   });
 
-  test("MD-3.b shows a focus ring on the dock link", async ({ page }) => {
+  test("MD-3.b shows the two-tone focus ring on both dock buttons", async ({ page }) => {
     await page.goto("/");
     await scrollToMid(page);
     await expectDockState(page, "visible");
     await page
       .locator(FINAL_CALL)
       .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
-    await page.keyboard.press("Tab");
 
-    const link = dockLink(page);
-    await expect(link).toBeFocused();
-    expect(await link.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
-    const outline = await link.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        style: style.outlineStyle,
-        width: Number.parseFloat(style.outlineWidth),
-      };
-    });
-    expect(outline.style).not.toBe("none");
-    expect(outline.width).toBeGreaterThan(0);
-    expect((await link.getAttribute("style")) ?? "").not.toContain("outline");
+    for (const link of [dockCall(page), dockLink(page)]) {
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+      const ring = await link.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          style: style.outlineStyle,
+          width: Number.parseFloat(style.outlineWidth),
+          color: style.outlineColor,
+          shadow: style.boxShadow,
+          radius: style.borderTopLeftRadius,
+          box: el.getBoundingClientRect().width,
+        };
+      });
+      expect(ring.style).not.toBe("none");
+      expect(ring.width).toBeGreaterThanOrEqual(2);
+      // Outer ring: focus-on-desk (#9dc3f0). Inner ring: ink (#13161b).
+      expect(ring.color).toBe("rgb(157, 195, 240)");
+      expect(ring.shadow).toContain("rgb(19, 22, 27)");
+      // rounded-circle (50%) resolves to half the 56px box.
+      expect(Number.parseFloat(ring.radius)).toBeGreaterThanOrEqual(ring.box / 2 - 0.5);
+      expect((await link.getAttribute("style")) ?? "").not.toContain("outline");
+    }
   });
 
   test("LV-2.b the last focusable before the dock (final CTA call link) is not covered by it", async ({
@@ -533,12 +548,14 @@ test.describe("mobile dock", () => {
     await tabUntil(page, FINAL_CALL);
     await settleScroll(page);
 
-    // It is the last /llamar link in main: only the dock follows it.
+    // It is the last /llamar link in main outside the dock: only the dock follows it.
     expect(
       await page.evaluate(
         () =>
           document.activeElement ===
-          [...document.querySelectorAll('main a[href="/llamar"]')].at(-1),
+          [...document.querySelectorAll('main a[href="/llamar"]')]
+            .filter((a) => !a.closest('[data-testid="whatsapp-dock"]'))
+            .at(-1),
       ),
     ).toBe(true);
     const focus = await boxOf(page, FINAL_CALL);
@@ -572,16 +589,17 @@ test.describe("mobile dock", () => {
         const before = (a: Element, b: Element) =>
           Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
         const callLink = document.querySelector(call)!;
-        const dockLink = document.querySelector(`${dock} a`)!;
+        const dockFirst = document.querySelector(`${dock} a`)!;
+        const dockLast = [...document.querySelectorAll(`${dock} a`)].at(-1)!;
         const legal = [...document.querySelectorAll("footer nav a")];
-        return [before(callLink, dockLink), ...legal.map((l) => before(dockLink, l))];
+        return [before(callLink, dockFirst), ...legal.map((l) => before(dockLast, l))];
       },
       { dock: DOCK, call: FINAL_CALL },
     );
     expect(positions).toEqual([true, true, true]);
   });
 
-  test("SF-4.e2 lands on the dock after o llámame while the dock is visible", async ({
+  test("SF-4.e2 tabs call then WhatsApp after o llámame while the dock is visible", async ({
     page,
   }) => {
     await page.goto("/");
@@ -591,6 +609,8 @@ test.describe("mobile dock", () => {
       .locator(FINAL_CALL)
       .evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
 
+    await page.keyboard.press("Tab");
+    await expect(dockCall(page)).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(dockLink(page)).toBeFocused();
     await page.keyboard.press("Tab");
@@ -665,6 +685,7 @@ test.describe("dock handoff", () => {
 
     await expectDockState(page, "hidden");
     await expect(dockLink(page)).toBeHidden();
+    await expect(dockCall(page)).toBeHidden();
     await expect(page.locator(DOCK)).toHaveAttribute("inert", "");
     await expect(page.getByRole("link", { name: CTA })).toHaveCount(2);
     expect(
@@ -872,7 +893,7 @@ test.describe("dock handoff", () => {
     expect(reached).not.toContain("dock");
   });
 
-  test("HO-5.b the visible dock is focusable, named per D-130 and 44px or more", async ({
+  test("HO-5.b the visible dock buttons are focusable, named per D-130 and 56px", async ({
     page,
   }) => {
     await page.goto("/");
@@ -882,9 +903,16 @@ test.describe("dock handoff", () => {
     await expect(dockLink(page)).toHaveAccessibleName(
       new RegExp(`^${CTA}\\s*${newTabHint}$`),
     );
-    await dockLink(page).focus();
-    await expect(dockLink(page)).toBeFocused();
-    expect((await boxOf(page, `${DOCK} a`)).height).toBeGreaterThanOrEqual(44);
+    await expect(dockCall(page)).toHaveAccessibleName("Llamar ahora");
+    for (const link of [dockCall(page), dockLink(page)]) {
+      await link.focus();
+      await expect(link).toBeFocused();
+    }
+    for (const selector of [DOCK_CALL, DOCK_WHATSAPP]) {
+      const box = await boxOf(page, selector);
+      expect(box.width).toBe(56);
+      expect(box.height).toBe(56);
+    }
   });
 
   test("HO-5b.a Tab from o llámame skips the hidden dock and goes to the legal links", async ({

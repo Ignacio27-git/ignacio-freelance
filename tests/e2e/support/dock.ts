@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
 export const DOCK = '[data-testid="whatsapp-dock"]';
+export const DOCK_WHATSAPP = `${DOCK} a[href="/whatsapp"]`;
+export const DOCK_CALL = `${DOCK} a[href="/llamar"]`;
 export const HERO_CTA = 'article[data-surface="card"] [data-dock-handoff]';
 export const FINAL_CTA = 'section[aria-labelledby="final-cta-title"] [data-dock-handoff]';
 
@@ -42,7 +44,9 @@ export const scrollToMid = (page: Page) => scrollSectionToCenter(page, "projects
 
 /**
  * Top edge of the dock without trusting its transform: the viewport height
- * minus the wrapper's layout height (`offsetHeight` ignores `translate`).
+ * minus the wrapper's layout height (`offsetHeight` ignores `translate`). This is
+ * also the top of the reserved body clearance (140px), so content must end
+ * above it.
  */
 export function dockTopOf(page: Page) {
   return page.evaluate(

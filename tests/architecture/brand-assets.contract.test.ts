@@ -162,7 +162,7 @@ describe("Brand palette guard (SM-4.6)", () => {
   };
 
   it("BPG-1 only uses hex colours that belong to the @theme palette", () => {
-    expect(palette.size).toBe(13);
+    expect(palette.size).toBe(14);
     for (const [name, source] of Object.entries(sources)) {
       expect(foreignHex(source, paletteSet), name).toEqual([]);
     }

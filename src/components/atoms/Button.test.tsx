@@ -48,11 +48,12 @@ describe("Button", () => {
     expect(secondary.className).not.toMatch(/(^|\s)bg-/);
   });
 
-  it("UA-1.d default is 60px/20px and dock is 52px/18px, never below 44px", () => {
+  it("UA-1.d primary is 60px/20px, secondary 44px, and no dock size exists", () => {
     render(
       <>
         <Button>Default</Button>
-        <Button size="dock">Dock</Button>
+        {/* @ts-expect-error the dock size was removed (FCB-10) */}
+        <Button size="dock">Legacy</Button>
         <Button variant="secondary">Link-like</Button>
       </>,
     );
@@ -60,13 +61,13 @@ describe("Button", () => {
       "min-h-15",
       "text-action",
     );
-    expect(screen.getByRole("button", { name: "Dock" })).toHaveClass(
-      "min-h-13",
-      "text-action-dock",
-    );
     expect(screen.getByRole("button", { name: "Link-like" })).toHaveClass(
       "min-h-11",
+      "text-action",
     );
+    const legacy = screen.getByRole("button", { name: "Legacy" });
+    expect(legacy).toHaveClass("min-h-15", "text-action");
+    expect(legacy.className).not.toMatch(/min-h-13|text-action-dock/);
   });
 
   it("UA-1.e adds noopener noreferrer for target _blank", () => {

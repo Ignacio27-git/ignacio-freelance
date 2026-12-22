@@ -20,6 +20,8 @@
   --color-accent-deep: #142b4b;
   --color-on-accent: #ffffff;
   --color-focus-on-desk: #9dc3f0;
+  /* The one brand-recognition exception to the single accent (D-152). */
+  --color-whatsapp: #1daa61;
 
   /* Breakpoints: only the two the design uses (760px and 1024px). */
   --breakpoint-*: initial;
@@ -62,9 +64,6 @@
   --text-action: 1.25rem;
   --text-action--line-height: 1.2;
   --text-action--font-weight: 700;
-  --text-action-dock: 1.125rem;
-  --text-action-dock--line-height: 1.2;
-  --text-action-dock--font-weight: 700;
   --text-label: 0.875rem;
   --text-label--line-height: 1.2;
   --text-label--letter-spacing: 0.09em;
@@ -76,8 +75,6 @@
   --radius-card: 14px;
   --radius-circle: 50%;
   --shadow-desk: 0 2px 4px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.32);
-  --shadow-dock: 0 -2px 4px rgba(0, 0, 0, 0.12),
-    0 -12px 32px rgba(0, 0, 0, 0.28);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Layout. Gutter and section steps both switch at `wide` (760px). */
@@ -130,12 +127,14 @@
   }
 
   /*
-   * Room for the fixed mobile dock (12 + 10 + 52 + 10 + 12 = 96px), only
-   * below the desktop breakpoint. The px value is the fallback; browsers that
-   * understand env() add the home-indicator inset on top of it.
+   * Room for the two floating contact buttons, only below the desktop
+   * breakpoint. One clearance (16 + 56 + 12 + 56 + 16 = 140px) covers the whole
+   * stack, both call and WhatsApp buttons, for body padding (last content ends
+   * above it) and scroll padding (a focused element clears it). The px value is
+   * the fallback; browsers that understand env() add the home-indicator inset.
    */
   :root {
-    --dock-clearance: 96px;
+    --dock-clearance: 140px;
   }
 
   @media (width < 64rem) {

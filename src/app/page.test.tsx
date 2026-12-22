@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import Home, { metadata } from "@/app/page";
 import { about } from "@/content/about";
@@ -84,7 +84,17 @@ describe("Home page", () => {
     expect(
       screen.getAllByRole("link", { name: `Escríbeme por WhatsApp${newTabHint}` }),
     ).toHaveLength(3);
-    expect(screen.getByRole("link", { name: "Llamar ahora" })).toBeVisible();
+    const dock = within(screen.getByTestId("whatsapp-dock"));
+    expect(
+      dock
+        .getAllByRole("link", { hidden: true })
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/llamar", "/whatsapp"]);
+    const calls = screen.getAllByRole("link", { name: "Llamar ahora" });
+    expect(calls).toHaveLength(2);
+    expect(dock.getByRole("link", { name: "Llamar ahora", hidden: true })).toBe(
+      calls.at(-1),
+    );
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
   });
 
@@ -126,6 +136,7 @@ describe("Home page", () => {
     expect(hrefs.sort()).toEqual([
       "/llamar",
       "/llamar",
+      "/llamar",
       "/whatsapp",
       "/whatsapp",
       "/whatsapp",
@@ -156,7 +167,7 @@ describe("Home page", () => {
       const region = screen.getByRole("region", { name });
       expect(region.querySelectorAll("a")).toHaveLength(0);
     }
-    expect(container.querySelectorAll("a")).toHaveLength(5);
+    expect(container.querySelectorAll("a")).toHaveLength(6);
   });
 });
 

@@ -1,5 +1,6 @@
-import { Button } from "@/components/atoms/Button";
+import { FloatingLink } from "@/components/atoms/FloatingLink";
 import { Icon } from "@/components/atoms/Icon";
+import { WhatsAppGlyph } from "@/components/atoms/WhatsAppGlyph";
 import { DockHandoff } from "@/components/dock/DockHandoff";
 import { contact } from "@/config/contact";
 import { hero } from "@/content/hero";
@@ -10,29 +11,27 @@ import { hero } from "@/content/hero";
 const NO_JS_VISIBLE =
   "[data-dock-state]{visibility:visible;opacity:1;translate:none}";
 
-// Server-rendered card, handed to the client island that shows and hides it
-// around the hero and final CTAs (D-135). Page clearance for it lives in
+// Two round contact buttons (call above, WhatsApp below, DOM order = visual
+// order), handed to the client island that shows and hides them together
+// around the hero and final CTAs (D-135). Page clearance for them lives in
 // globals.css (--dock-clearance).
 export function WhatsAppDock() {
   return (
     <DockHandoff>
-      <div
-        data-surface="card"
-        className="mx-auto max-w-card rounded-card bg-card p-2.5 shadow-dock"
+      <FloatingLink href={contact.routes.call} label={hero.callLink} tone="card">
+        <Icon name="phone" width={24} height={24} />
+      </FloatingLink>
+      <FloatingLink
+        href={contact.routes.whatsapp}
+        label={hero.whatsappCta}
+        tone="whatsapp"
+        target="_blank"
+        allowReferrer
       >
-        <Button
-          size="dock"
-          href={contact.routes.whatsapp}
-          target="_blank"
-          allowReferrer
-          className="w-full"
-        >
-          <Icon name="chat" />
-          {hero.whatsappCta}
-        </Button>
-      </div>
+        <WhatsAppGlyph />
+      </FloatingLink>
       <noscript>
-      <style>{NO_JS_VISIBLE}</style>
+        <style>{NO_JS_VISIBLE}</style>
       </noscript>
     </DockHandoff>
   );

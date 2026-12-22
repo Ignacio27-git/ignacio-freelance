@@ -8,15 +8,17 @@ const sources = readdirSync(dir)
   .map((file) => ({ file, text: readFileSync(new URL(file, dir), "utf8") }));
 
 describe("UA-6 atom hygiene", () => {
-  it("finds the seven atoms", () => {
+  it("finds the nine atoms", () => {
     expect(sources.map((s) => s.file).sort()).toEqual([
       "Button.tsx",
+      "FloatingLink.tsx",
       "Heading.tsx",
       "Icon.tsx",
       "JsonLd.tsx",
       "Link.tsx",
       "Monogram.tsx",
       "Text.tsx",
+      "WhatsAppGlyph.tsx",
     ]);
   });
 

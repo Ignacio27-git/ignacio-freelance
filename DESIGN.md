@@ -15,6 +15,7 @@ colors:
   accent-deep: "#142b4b"
   on-accent: "#ffffff"
   focus-on-desk: "#9dc3f0"
+  whatsapp: "#1daa61"
 typography:
   display:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
@@ -94,12 +95,16 @@ components:
     height: "60px"
   button-whatsapp-hover:
     backgroundColor: "{colors.accent-deep}"
-  button-whatsapp-dock:
-    backgroundColor: "{colors.accent}"
+  floating-whatsapp:
+    backgroundColor: "{colors.whatsapp}"
     textColor: "{colors.on-accent}"
-    rounded: "{rounded.button}"
-    padding: "0 18px"
-    height: "52px"
+    rounded: "{rounded.full}"
+    size: "56px"
+  floating-call:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    size: "56px"
   card:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -113,11 +118,6 @@ components:
     textColor: "{colors.accent}"
     rounded: "{rounded.full}"
     size: "46px"
-  dock-card:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-    padding: "10px 10px 10px 16px"
 ---
 
 # Design System: Ignacio Jiménez
@@ -197,7 +197,7 @@ Columna única centrada con `max-width: 1040px` y margen lateral (`gutter`) de 1
 - **Pasos:** filas con numeral a la izquierda en móvil; tres columnas desde 760px, cada una con filete superior de 2px.
 - **Proyectos:** imagen y texto apilados en móvil; desde 760px, rejilla 1.1fr / 1fr que alterna el lado de la imagen.
 - **Sobre mí:** retrato y texto apilados; desde 760px, columna fija de 340px y texto.
-- **Barra fija:** solo por debajo de 1024px; el `body` reserva `96px + safe-area-inset-bottom` abajo para que no tape el pie.
+- **Botones flotantes:** solo por debajo de 1024px; el `body` reserva `140px + safe-area-inset-bottom` abajo (16 + 56 + 12 + 56 + 16) para que no tapen el pie.
 - Objetivos táctiles de 44px mínimo en enlaces y botones secundarios; 60px en el botón principal.
 
 ## Elevation & Depth
@@ -222,7 +222,7 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - **Shape:** esquinas suaves (10px).
 - **Primary:** fondo `accent`, texto `on-accent` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
 - **Hover / Focus:** hover pasa a `accent-deep`; activo escala a 0.985 y, como estado presionado, copia el hover (azul presionado en el botón primario, subrayado en el secundario); transición de 0.2s con la curva de salida exponencial. Foco de 3px en `accent` dentro de la cartulina.
-- **Dock:** misma pieza a 52px de alto, 18px de texto y etiqueta corta («WhatsApp»).
+- **Botones flotantes:** ya no son una variante de este botón; son círculos de 56px solo con icono (véase «Botones flotantes»).
 - **Acción secundaria:** la llamada y el compartir son enlaces o botones de texto en 700 con icono de trazo y subrayado al pasar el cursor; nunca un segundo botón relleno.
 
 ### Cards / Containers
@@ -244,8 +244,8 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 ### Monogram
 - Círculo de 46px con borde de 2px y letras 800 a 16px en `accent`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
-### Dock (componente firma)
-El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 350ms con `ease-out`; con movimiento reducido, el mismo fundido sin desplazamiento (D-150). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
+### Botones flotantes (componente firma)
+Dos círculos de 56px solo con icono, anclados a la esquina inferior derecha por debajo de 1024px: llamada arriba (cartulina `card` con icono `ink`, 14,3:1 sobre la mesa) y WhatsApp debajo (fondo `whatsapp` `#1daa61`, excepción única a la paleta, con el glifo en `on-accent`, 3,01:1). Separación de 12px entre ellos y margen de 16px más el área segura a la derecha y abajo; sombra `desk`. El orden del DOM coincide con el visual y los nombres accesibles son los de los textos de contacto del Hero; el de WhatsApp avisa de la pestaña nueva. Foco de dos tonos: contorno `focus-on-desk` más un anillo `ink`, visible sobre la mesa y sobre la cartulina. Al pulsar, escala 0,94 en 160ms (solo con `motion-safe`). Entran y salen juntos con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 350ms con `ease-out`; con movimiento reducido, el mismo fundido sin desplazamiento (D-150). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior de la pila (D-139). Mientras están ocultos, salen del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Decisiones D-151 a D-155.
 
 ## Do's and Don'ts
 
@@ -253,12 +253,12 @@ El borde superior de la tarjeta que sube desde abajo cuando ningún botón de Wh
 - **Do** reservar `accent` para la acción de contacto y el monograma.
 - **Do** componer el contenido de sección como texto directo sobre el escritorio, separado por filetes de 1px `desk-line` y cabeceras de 2px `on-desk`.
 - **Do** mantener cada elemento en un solo material con su par de colores (cartulina: `ink`/`ink-muted`; escritorio: `on-desk`/`on-desk-muted`).
-- **Do** componer el movimiento con una gramática fija de cinco gestos y una sola curva temporal, `cubic-bezier(.16, 1, .3, 1)` (`--ease-out-expo`), y dejar la página estática con `prefers-reduced-motion`, salvo el fundido del botón fijo (D-144, D-146, D-150):
+- **Do** componer el movimiento con una gramática fija de cinco gestos y una sola curva temporal, `cubic-bezier(.16, 1, .3, 1)` (`--ease-out-expo`), y dejar la página estática con `prefers-reduced-motion`, salvo el fundido de los botones flotantes (D-144, D-146, D-150):
   - **Entrada de la tarjeta del Hero:** fundido y desplazamiento de 12px en 500ms al cargar; la nota, solo fundido en 300ms.
   - **Aparición al hacer scroll:** fundido y desplazamiento de 16px por título y por bloque (nunca por una sección entera), vinculados al scroll con `linear` y `entry 0% entry 35%`; sin respaldo temporal donde no hay `animation-timeline`.
   - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 20%`.
   - **Respuesta al pulsar:** fondo en 200ms y escala 0,985 en 160ms (solo con `motion-safe`).
-  - **Relevo del botón fijo:** fundido y desplazamiento de 12px en 350ms con `ease-out` (D-150, enmienda D-138); con movimiento reducido, el mismo fundido sin desplazamiento.
+  - **Relevo de los botones flotantes:** fundido y desplazamiento de 12px en 350ms con `ease-out` (D-150, enmienda D-138); con movimiento reducido, el mismo fundido sin desplazamiento.
 - **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
 - **Do** usar iconos SVG de trazo (22px, 1.8) en `currentColor`.
 

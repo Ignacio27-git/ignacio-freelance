@@ -45,8 +45,30 @@ describe("DockHandoff", () => {
     );
     const wrapper = screen.getByTestId("whatsapp-dock");
     expect(wrapper).toHaveClass("fixed", "desktop:hidden");
-    expect(wrapper.className).toContain("env(safe-area-inset-bottom,0px)");
     expect(wrapper).toContainElement(screen.getByRole("link", { hidden: true }));
+  });
+
+  it("FCB-1 stacks the buttons at the bottom-right, content-sized and tap-through", () => {
+    render(<DockHandoff>x</DockHandoff>);
+    const wrapper = screen.getByTestId("whatsapp-dock");
+    expect(wrapper).toHaveClass(
+      "right-4",
+      "bottom-0",
+      "pb-4",
+      "flex",
+      "flex-col",
+      "gap-3",
+      "pointer-events-none",
+    );
+    expect(wrapper.className).not.toMatch(/(^|\s)inset-x-0/);
+    expect(wrapper.className).not.toMatch(/(^|\s)px-/);
+  });
+
+  it("FCB-1.c offsets right and bottom by the safe-area insets with a 0px fallback", () => {
+    render(<DockHandoff>x</DockHandoff>);
+    const { className } = screen.getByTestId("whatsapp-dock");
+    expect(className).toContain("right-[calc(16px+env(safe-area-inset-right,0px))]");
+    expect(className).toContain("pb-[calc(16px+env(safe-area-inset-bottom,0px))]");
   });
 
   it("observes the marked card CTAs and the wrapper", () => {

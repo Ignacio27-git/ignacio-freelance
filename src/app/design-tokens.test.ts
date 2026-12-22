@@ -67,6 +67,7 @@ const EXPECTED_COLORS: Record<string, string> = {
   "accent-deep": "#142b4b",
   "on-accent": "#ffffff",
   "focus-on-desk": "#9dc3f0",
+  whatsapp: "#1daa61",
 };
 
 function color(name: string): string {
@@ -76,7 +77,7 @@ function color(name: string): string {
 }
 
 describe("DT-1 semantic colours", () => {
-  it("DT-1.a declares exactly the 13 colours with the expected hex", () => {
+  it("DT-1.a declares exactly the 14 colours with the expected hex", () => {
     const declared = Object.fromEntries(
       [...colors].map(([name, value]) => [name.replace("--color-", ""), value]),
     );
@@ -144,7 +145,6 @@ describe("DT-2 type scale", () => {
   it("declares the action sizes and the wide steps", () => {
     for (const name of [
       "action",
-      "action-dock",
       "display-wide",
       "headline-wide",
       "lead-wide",
@@ -152,7 +152,13 @@ describe("DT-2 type scale", () => {
       expect(theme.has(`--text-${name}`), name).toBe(true);
     }
     expect(theme.get("--text-action")).toBe("1.25rem");
-    expect(theme.get("--text-action-dock")).toBe("1.125rem");
+  });
+
+  it("FCB-10 removes the dock-only text size", () => {
+    expect([...theme.keys()].filter((n) => n.includes("action-dock"))).toEqual(
+      [],
+    );
+    expect(css).not.toContain("text-action-dock");
   });
 
   it("DS-B3 sets the label size to 14px", () => {
@@ -180,9 +186,8 @@ describe("DT-3 radii, shadows, easing", () => {
     expect(theme.get("--shadow-desk")).toBe(
       "0 2px 4px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.32)",
     );
-    expect(theme.get("--shadow-dock")).toBe(
-      "0 -2px 4px rgba(0, 0, 0, 0.12), 0 -12px 32px rgba(0, 0, 0, 0.28)",
-    );
+    expect(theme.has("--shadow-dock")).toBe(false);
+    expect(css).not.toContain("shadow-dock");
     expect(theme.get("--ease-out-expo")).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
     const easings = [...theme.keys()].filter((n) => n.startsWith("--ease-"));
     expect(easings).toEqual(["--ease-out-expo"]);
@@ -253,9 +258,7 @@ describe("DT-7 base layer", () => {
       const supportsAt = media.search(supports);
       expect(supportsAt).toBeGreaterThan(-1);
       const before = media.slice(0, supportsAt);
-      expect(before).toMatch(
-        /scroll-padding-bottom:\s*var\(--dock-clearance\)/,
-      );
+      expect(before).toMatch(/scroll-padding-bottom:\s*var\(--dock-clearance\)/);
       expect(before).toMatch(/(^|[\s;{])padding-bottom:\s*var\(--dock-clearance\)/m);
     });
 
@@ -263,20 +266,34 @@ describe("DT-7 base layer", () => {
       const supports = blockAt(
         /@supports\s*\(padding:\s*env\(safe-area-inset-bottom\)\)\s*\{/,
       );
-      const env = /calc\(\s*var\(--dock-clearance\)\s*\+\s*env\(safe-area-inset-bottom,\s*0px\)\s*\)/;
+      const envFor = (name: string) =>
+        `calc\\(\\s*var\\(--${name}\\)\\s*\\+\\s*env\\(safe-area-inset-bottom,\\s*0px\\)\\s*\\)`;
       expect(supports).toMatch(
-        new RegExp(`html\\s*\\{[^}]*scroll-padding-bottom:\\s*${env.source}`, "s"),
+        new RegExp(
+          `html\\s*\\{[^}]*scroll-padding-bottom:\\s*${envFor("dock-clearance")}`,
+          "s",
+        ),
       );
       expect(supports).toMatch(
         new RegExp(
-          `body\\s*\\{[^}]*(^|[\\s;])padding-bottom:\\s*${env.source}`,
+          `body\\s*\\{[^}]*(^|[\\s;])padding-bottom:\\s*${envFor("dock-clearance")}`,
           "s",
         ),
       );
     });
 
-    it("sets --dock-clearance to 96px", () => {
-      expect(css).toMatch(/--dock-clearance:\s*96px/);
+    it("DT-7'.a sets --dock-clearance to 140px (16 + 56 + 12 + 56)", () => {
+      expect(css).toMatch(/--dock-clearance:\s*140px/);
+    });
+
+    it("DT-7'.b uses one clearance variable for both body and scroll padding", () => {
+      expect(css).not.toMatch(/--dock-scroll-clearance/);
+      expect(css).toMatch(/scroll-padding-bottom:\s*var\(--dock-clearance\)/);
+      expect(css).toMatch(/(^|[\s;{])padding-bottom:\s*var\(--dock-clearance\)/m);
+    });
+
+    it("DT-W1.b keeps the whatsapp hex in a single declaration", () => {
+      expect(css.match(/#1daa61/gi)).toHaveLength(1);
     });
   });
 
@@ -314,16 +331,22 @@ describe("DT-8 AA contrast guarantee", () => {
     ["focus-on-desk", "desk-deep", "focus"],
     ["accent", "card", "focus"],
     ["ink", "focus-on-desk", "text"],
+    ["on-accent", "whatsapp", "ui"],
   ];
 
   it("DT-8.a every pair meets its threshold", () => {
-    expect(PAIRS).toHaveLength(15);
+    expect(PAIRS).toHaveLength(16);
     for (const [fg, bg, kind] of PAIRS) {
       const ratio = contrastRatio(color(fg), color(bg));
       expect(ratio, `${fg} on ${bg} (${kind})`).toBeGreaterThanOrEqual(
         THRESHOLD[kind],
       );
     }
+  });
+
+  it("DT-8'.a pins the whatsapp button pair at 3:1 against the exact hex", () => {
+    expect(color("whatsapp").toLowerCase()).toBe("#1daa61");
+    expect(contrastRatio(color("on-accent"), color("whatsapp"))).toBeGreaterThanOrEqual(3);
   });
 
   it("documents the exempt decorative tokens as declared", () => {

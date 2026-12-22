@@ -8,6 +8,11 @@ import {
 
 type DockState = "pending" | "hidden" | "visible";
 
+// Wrapper for the two floating contact buttons: content-sized (56px wide) and
+// tap-through (`pointer-events-none`), so the 12px gap and the 16px padding
+// never swallow taps; the links turn pointer events back on. Bottom padding
+// stays on the wrapper so `offsetHeight` (the handoff rootMargin) covers
+// 16 + 56 + 12 + 56 + 16 plus the safe area.
 // The static HTML ships `pending`, styled as hidden. JS resolves it to
 // `hidden` (a card CTA is on screen) or `visible`. `inert` is added only in
 // `hidden`: it cannot be undone from CSS, so the `<noscript>` fallback could
@@ -15,7 +20,7 @@ type DockState = "pending" | "hidden" | "visible";
 // the only animated properties (no transition-delay needed: `visibility`
 // stays visible for the whole fade-out).
 const WRAPPER_CLASSES = [
-  "fixed inset-x-0 bottom-0 z-10 px-3 pb-3 supports-[padding:env(safe-area-inset-bottom)]:pb-[calc(12px+env(safe-area-inset-bottom,0px))] desktop:hidden",
+  "pointer-events-none fixed right-4 bottom-0 z-10 flex flex-col gap-3 pb-4 supports-[padding:env(safe-area-inset-bottom)]:right-[calc(16px+env(safe-area-inset-right,0px))] supports-[padding:env(safe-area-inset-bottom)]:pb-[calc(16px+env(safe-area-inset-bottom,0px))] desktop:hidden",
   "invisible translate-y-3 opacity-0",
   // Plain ease-out over 350ms (D-150): the expo curve finished the change in
   // ~50ms and read as a pop on a real iPhone.
