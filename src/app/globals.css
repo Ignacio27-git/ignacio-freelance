@@ -176,3 +176,76 @@
     }
   }
 }
+
+/*
+ * Motion (step 5.2). Four from-only keyframes: the end state is the element's
+ * natural style, so `animation: none` leaves it visible and settled. Only
+ * opacity and transform move. Timed gestures use the one curve; scroll-linked
+ * gestures are linear because the scroll position is the clock.
+ */
+@keyframes enter-card {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes enter-note {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes turn-card {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-10deg);
+  }
+}
+
+@layer components {
+  .enter-card {
+    animation: enter-card 500ms var(--ease-out-expo) both;
+  }
+
+  .enter-note {
+    animation: enter-note 300ms var(--ease-out-expo) both;
+  }
+
+  /* No fallback elsewhere: without view timelines the content is just there. */
+  @supports (animation-timeline: view()) {
+    /* `animation` is a shorthand and resets timeline/range: keep it first. */
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    .turn-card {
+      transform-origin: left center;
+      animation: turn-card linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+  }
+
+  /*
+   * Scroll-driven animations ignore duration, so the global 0.01ms rule is
+   * not enough: switch them off. Same specificity, so this block stays last.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .enter-card,
+    .enter-note,
+    .reveal,
+    .turn-card {
+      animation: none;
+    }
+  }
+}
