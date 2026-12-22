@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settleAnimations } from "./support/motion";
 import {
   DOCK,
   expectDockMatchesLayout,
@@ -190,6 +191,7 @@ for (const { name, width, height } of MATRIX) {
         { width, height },
       ]) {
         await page.setViewportSize(size);
+        await settleAnimations(page);
         for (const fraction of offsets) {
           await scrollButtonToFraction(page, FINAL_CTA, fraction, "bottom");
           await expectDockState(page, fraction > 0.5 ? "hidden" : "visible");
