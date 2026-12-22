@@ -933,15 +933,26 @@ test.describe("dock handoff", () => {
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("HO-6.b switches instantly", async ({ page }) => {
+    // D-150: the dock keeps a 200ms opacity fade with no movement, so it never
+    // pops in or out abruptly.
+    test("HO-6.b fades opacity only, 200ms, without moving", async ({ page }) => {
       await page.goto("/");
 
-      const durations = await page.locator(DOCK).evaluate((el) =>
-        getComputedStyle(el)
-          .transitionDuration.split(",")
-          .map((d) => Number.parseFloat(d) * 1000),
-      );
-      for (const duration of durations) expect(duration).toBeLessThanOrEqual(0.01 + 1e-9);
+      const style = await page.locator(DOCK).evaluate((el) => {
+        const computed = getComputedStyle(el);
+        return {
+          properties: computed.transitionProperty.split(",").map((p) => p.trim()),
+          durations: computed.transitionDuration
+            .split(",")
+            .map((d) => Number.parseFloat(d) * 1000),
+          translate: computed.translate,
+        };
+      });
+      expect(style.properties).toEqual(["opacity", "visibility"]);
+      // One value applies to every listed property.
+      expect(style.durations.length).toBeGreaterThan(0);
+      for (const duration of style.durations) expect(duration).toBe(200);
+      expect(style.translate).toBe("none");
     });
   });
 

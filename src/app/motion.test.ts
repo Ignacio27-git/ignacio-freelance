@@ -61,6 +61,26 @@ describe("motion keyframes (PM-4.a)", () => {
   });
 });
 
+describe("dock under reduced motion (D-150)", () => {
+  const base = blockIn(css, /@layer\s+base\s*\{/);
+  const baseReduced = blockIn(base, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{/);
+  const dock = blockIn(baseReduced, /\[data-dock-state\]\s*\{/);
+
+  it("keeps a 200ms opacity fade and drops the movement", () => {
+    expect(dock).toMatch(/transition-property:\s*opacity,\s*visibility\s*!important/);
+    expect(dock).toMatch(/transition-duration:\s*200ms\s*!important/);
+    expect(dock).toMatch(/translate:\s*none\s*!important/);
+  });
+
+  it("lives in the base layer, after the global cut it overrides", () => {
+    // !important reverses layer order, so the exception must share the layer
+    // of the 0.01ms rule and win on specificity, placed after it.
+    expect(baseReduced.indexOf("[data-dock-state]")).toBeGreaterThan(
+      baseReduced.indexOf("transition-duration: 0.01ms"),
+    );
+  });
+});
+
 describe("timed gestures (PM-1, PM-4.b)", () => {
   it("runs the card entrance 500ms and the note 300ms on the single curve", () => {
     expect(rule(components, ".enter-card")).toMatch(
