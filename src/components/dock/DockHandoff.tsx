@@ -17,7 +17,9 @@ type DockState = "pending" | "hidden" | "visible";
 const WRAPPER_CLASSES = [
   "fixed inset-x-0 bottom-0 z-10 px-3 pb-3 supports-[padding:env(safe-area-inset-bottom)]:pb-[calc(12px+env(safe-area-inset-bottom,0px))] desktop:hidden",
   "invisible translate-y-3 opacity-0",
-  "transition-[opacity,translate,visibility] duration-200 ease-out-expo",
+  // Plain ease-out over 350ms (D-150): the expo curve finished the change in
+  // ~50ms and read as a pop on a real iPhone.
+  "transition-[opacity,translate,visibility] duration-350 ease-[ease-out]",
   "data-[dock-state=visible]:visible data-[dock-state=visible]:translate-y-0 data-[dock-state=visible]:opacity-100",
 ].join(" ");
 

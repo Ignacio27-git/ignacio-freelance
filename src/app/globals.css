@@ -176,25 +176,15 @@
     }
 
     /*
-     * The dock appears and disappears while the visitor reads, so it keeps a
-     * gentle opacity fade instead of popping (D-150), with no movement. Plain
-     * ease-out over 350ms: the expo curve reaches ~0.9 within 100ms and, with
-     * no movement to carry it, reads as a pop. Visibility never interpolates
-     * (some iOS Safari versions flip it at 50% progress, hiding the fade): it
-     * flips at once on show and only after the fade on hide. !important
-     * reverses layer order: this must stay in the base layer and win on
-     * specificity over the `*` cut above.
+     * The dock appears and disappears while the visitor reads, so it keeps its
+     * 350ms ease-out fade instead of popping (D-150), with no movement. Only
+     * the duration is restored; properties and curve come from DockHandoff.
+     * !important reverses layer order: this must stay in the base layer and
+     * win on specificity over the `*` cut above.
      */
     [data-dock-state] {
       translate: none !important;
-      transition-property: opacity, visibility !important;
-      transition-duration: 350ms, 0s !important;
-      transition-timing-function: ease-out !important;
-      transition-delay: 0s, 350ms !important;
-    }
-
-    [data-dock-state="visible"] {
-      transition-delay: 0s !important;
+      transition-duration: 350ms !important;
     }
   }
 }

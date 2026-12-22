@@ -906,7 +906,7 @@ test.describe("dock handoff", () => {
   test.describe("with motion", () => {
     test.use({ reducedMotion: "no-preference" });
 
-    test("HO-6.a animates only opacity, translate and visibility in under 300ms, with no delay", async ({
+    test("HO-6.a animates only opacity, translate and visibility in 350ms ease-out, with no delay", async ({
       page,
     }) => {
       await page.goto("/");
@@ -919,23 +919,44 @@ test.describe("dock handoff", () => {
             .split(",")
             .map((d) => Number.parseFloat(d) * 1000),
           delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
+          easings: style.transitionTimingFunction.split(",").map((e) => e.trim()),
         };
       });
       expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
-      for (const duration of transition.durations) {
-        expect(duration).toBeGreaterThan(0);
-        expect(duration).toBeLessThan(300);
-      }
+      for (const duration of transition.durations) expect(duration).toBe(350);
+      for (const easing of transition.easings) expect(easing).toBe("ease-out");
       expect(transition.delays.every((delay) => delay === 0)).toBe(true);
+    });
+
+    // Measured on a real iPhone (iOS 27.2): the 200ms ease-out-expo handoff
+    // reached 0.83 opacity at 60ms and read as a pop.
+    test("HO-6.e the handoff is still midway at 100ms", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const opacity = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 100;
+        return Number(getComputedStyle(el).opacity);
+      });
+      expect(opacity).not.toBeNull();
+      expect(opacity!).toBeGreaterThan(0.25);
+      expect(opacity!).toBeLessThan(0.75);
     });
   });
 
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    // D-150: the dock keeps a 350ms ease-out opacity fade with no movement, so
+    // D-150: the dock keeps the same 350ms ease-out fade with no movement, so
     // it never pops in or out abruptly.
-    test("HO-6.b fades opacity only, 350ms ease-out, without moving", async ({ page }) => {
+    test("HO-6.b keeps the 350ms ease-out fade without moving", async ({ page }) => {
       await page.goto("/");
 
       const style = await page.locator(DOCK).evaluate((el) => {
@@ -949,12 +970,11 @@ test.describe("dock handoff", () => {
           translate: computed.translate,
         };
       });
-      expect(style.properties).toEqual(["opacity", "visibility"]);
-      // One value applies to every listed property.
+      expect(style.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
+      // One value may apply to every listed property.
       expect(style.durations.length).toBeGreaterThan(0);
-      // Opacity fades 350ms; visibility never interpolates (0s step).
-      expect(style.durations).toEqual([350, 0]);
-      expect(style.easing.split(",").map((e) => e.trim())).toEqual(["ease-out", "ease-out"]);
+      for (const duration of style.durations) expect(duration).toBe(350);
+      for (const easing of style.easing.split(",")) expect(easing.trim()).toBe("ease-out");
       expect(style.translate).toBe("none");
     });
 
