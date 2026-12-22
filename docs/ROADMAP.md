@@ -770,6 +770,39 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
+## [ ] 5.3 · Botones flotantes de contacto
+
+**Objetivo.** Sustituir la barra fija «Escríbeme por WhatsApp» de móvil por dos botones redondos a la derecha, solo con icono: WhatsApp (abajo, con su color) y llamada (encima). Se recupera pantalla de lectura, mejora el aspecto y la llamada pasa a estar siempre a mano, manteniendo la jerarquía de D-11 (WhatsApp principal, llamada secundaria).
+
+**Cambio SDD.** `floating-contact-buttons`
+
+**Entregables.**
+- Propuesta visual con `impeccable` sobre la página real (412 px y horizontal) antes de proponer el cambio; el usuario elige tamaño, separación, color del botón de llamada y sombra.
+- Decisiones nuevas: botones flotantes (sustituyen la forma del botón fijo de D-135), verde de WhatsApp fuera de la paleta (excepción a D-143) y hueco inferior (revisa D-73, `--dock-clearance`).
+- Relevo (D-135) extendido a los dos botones: decidir si se ocultan juntos o cada uno con su botón de la tarjeta; fundido de D-150 conservado.
+- Accesibilidad: nombre accesible en cada botón, área táctil de al menos 48 px, foco visible, zona segura y botones ocultos fuera del orden de tabulación; contraste de los iconos (D-63).
+- Medición: los enlaces siguen pasando por `/whatsapp` y `/llamar` (D-110).
+- Tests unitarios y e2e actualizados; Lighthouse sin bajar de los umbrales de 4.1, CLS 0; filas nuevas en `docs/real-device-checklist.md`.
+
+**Depende de.** 5.2.
+
+**Notas:**
+- Propuesto por el usuario el 2026-12-22 tras cerrar el paso 5.2: la barra fija ocupa mucho y se ve poco estética.
+- 2026-12-22 · Cambio SDD `floating-contact-buttons` aplicado con Strict TDD en `feature-5-visual-refresh` (D-151 a D-156). La barra de ancho completo pasa a dos botones redondos de 56 px solo con icono (llamada arriba, WhatsApp debajo, 12 px entre ellos, 16 px más el área segura a la derecha y abajo); el relevo, `inert`, `noscript` y el fundido de D-150 se mantienen y ambos se ocultan juntos. Elecciones del usuario: tamaño, separación, sombra `desk`, botón de llamada en cartulina con tinta y verde de WhatsApp `#1daa61` (3,01:1; el oficial `#25D366` da 1,98:1). Corrección del hueco inferior: se eligieron 88 px y la prueba VM-3 detectó en horizontal el enlace del pie bajo el botón de llamada; el usuario decidió 140 px (D-153). Suite: 537 tests unitarios y 279 e2e en verde. Lighthouse móvil sobre `/` (3 ejecuciones, mediana): una primera medición en el puerto 4174 con la máquina muy cargada dio rendimiento 0,92; repetida con el puerto nuevo (4180, D-156) y la máquina en reposo: rendimiento 0,96 (ejecuciones 0,96, 0,95 y 0,98), LCP 783 ms, CLS 0, accesibilidad, buenas prácticas y SEO 1. Cumple los umbrales del paso 4.1. Las e2e se repitieron en el puerto 4180: 278 pasan y solo falla la intermitente de axe sobre `/whatsapp`, que pasa en serie (12/12). Fallo conocido y ajeno al cambio: axe sobre `/whatsapp` falla de forma intermitente por una carrera con la redirección. La tarea 4.1 y la comprobación en móvil real siguen abiertas. PR pendiente de abrir con permiso del usuario.
+
+**Prompt de arranque.**
+
+```text
+Paso 5.3 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: sustituir el botón fijo de móvil «Escríbeme por WhatsApp» por dos botones redondos a la derecha, solo con icono: WhatsApp abajo con su color y llamada encima.
+Usa impeccable para presentarme la propuesta sobre la página real (412 px y horizontal) antes de proponer el cambio SDD floating-contact-buttons.
+Revisa D-11, D-73, D-135, D-143 y D-150; mantén el relevo con las tarjetas, la medición por /whatsapp y /llamar, la accesibilidad (48 px, nombre accesible, zona segura) y los umbrales de Lighthouse del paso 4.1 (CLS 0).
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
 ## Candidatas
 
 Lista sin orden. Se priorizan más adelante.
@@ -846,3 +879,5 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-22 | 5.2 | La suite E2E corre por defecto con `reducedMotion: 'reduce'` y el movimiento se prueba en un spec propio (`tests/e2e/motion.spec.ts`); `hero-contact-row` y `viewports` esperan a que terminen las transiciones antes de medir (`tests/e2e/support/motion.ts`) | Las animaciones nuevas competían con los tests que miden geometría y con axe; el recorte global de 0,01 ms dejaba transiciones que hacían intermitentes esas medidas |
 | 2026-12-22 | 5.2 | Se cambia `DockHandoff.tsx` (solo sus clases de transición), que el diseño de `motion-polish` dejaba intacto: el relevo del botón fijo pasa a 350 ms con `ease-out` y conserva el fundido con movimiento reducido (D-150) | En el iPhone el relevo de 200 ms con `ease-out-expo` se veía como un golpe; se localizó con una rama de diagnóstico temporal (`diag-dock-fade`, borrada, nunca fusionada) |
 | 2026-12-22 | 5.2 | El paso se cierra con la fila de movimiento reducido de `docs/real-device-checklist.md` sin comprobar | Decisión del usuario: en el iPhone no llegó a activarse `prefers-reduced-motion`; bloquea el lanzamiento, no el merge (D-133) |
+| 2026-12-22 | 5.3 | El hueco inferior pasa de 88 px (primera elección) a 140 px (`--dock-clearance`, D-153) y se elimina `--dock-scroll-clearance` | La prueba VM-3 en horizontal (915x412) mostró el enlace «Política de privacidad» bajo el botón de llamada; el usuario eligió un único valor |
+| 2026-12-22 | 5.3 | Playwright y `pnpm lighthouse` pasan del puerto 4173 al 4180 (D-156) | Un proceso `node` ajeno ocupaba el 4173 y el usuario, en remoto, no podía cerrarlo; fuera de la CI, Playwright reutiliza un servidor activo en su puerto, así que las e2e podían correr contra él |
