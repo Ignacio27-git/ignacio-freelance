@@ -15,3 +15,7 @@ Bloquea el lanzamiento, no el merge. Probar en iOS Safari y en Android Chrome so
 | Respuesta visual al pulsar botones y enlaces (`:active`; en iOS puede no aplicarse, D-132) | [X] | [X] |
 | Cloudflare Web Analytics registra la portada, `/whatsapp` y `/llamar` (D-110, paso 0.4) | [X] | [ ] |
 | Relevo del botón fijo (D-135): se oculta con el botón de la tarjeta a la vista y vuelve al salir; al bajar y subir, el cambio ocurre al verse la mitad del botón; con la barra de direcciones que se encoge o se expande el borde sigue correcto; al girar el móvil el estado coincide con lo que se ve; al recargar con la página desplazada no hay destello; el botón fijo oculto no recibe el foco con el tabulador | [X] | [ ] |
+| Movimiento (D-144 a D-148): la tarjeta del Hero entra al cargar sin parpadeo; los títulos y bloques aparecen al hacer scroll, también en Safari (líneas de tiempo por scroll); en un navegador sin ellas todo se ve sin animar | [ ] | [ ] |
+| Giro de la tarjeta final: se siente natural, no hay desbordamiento horizontal mientras gira y los botones quedan pulsables al llegar al final; el botón fijo se oculta sin saltos (D-133) | [ ] | [ ] |
+| Movimiento reducido activado en el sistema: ninguna animación de entrada, aparición o giro; el pulsado no escala | [ ] | [ ] |
+| Pulsar botones: respuesta de escala breve (0,985) y cambio de fondo sin tirones | [ ] | [ ] |

@@ -133,6 +133,7 @@ Fuente de verdad: `DESIGN.md`. El paso 1.2 lo traslada a código (D-59 a D-65); 
 - **Capa base.** Cuerpo `bg-desk text-on-desk font-sans text-body`, selección en `focus-on-desk` con texto `ink` y movimiento reducido. El anillo de foco usa `--focus-ring`: `focus-on-desk` por defecto y `accent` dentro de cualquier superficie con `data-surface="card"` (tarjeta, reverso y barra fija de la fase 2) (D-64).
 - **Viewport.** `themeColor` `#212833` y `colorScheme` `dark` (D-61), y `viewportFit: 'cover'` para el botón fijo (D-73). No hay modo claro.
 - **Átomos** (`src/components/atoms/`, D-62): `Button` (principal y secundario, `default` y `dock`, `<a>` o `<button>` según `href`), `Link`, `Heading`, `Text`, `Icon` y `Monogram`. Solo usan clases de tokens; los enlaces con `target="_blank"` añaden `rel="noopener noreferrer"`, o solo `noopener` si el átomo recibe `allowReferrer` (D-66).
+- **Movimiento (paso 5.2, D-144 a D-148).** Solo CSS, en `src/app/globals.css`: cuatro `@keyframes` de un fotograma y las clases `.enter-card`, `.enter-note`, `.reveal` y `.turn-card` en `@layer components`, fuera de `@theme`. Las dos vinculadas al scroll viven dentro de `@supports (animation-timeline: view())` (sin respaldo temporal) y las cuatro llevan `animation: none` con `prefers-reduced-motion`. Las secciones son Server Components y solo reciben las clases. `Button` transiciona `background-color` (200 ms) y `scale` (160 ms).
 - **Contraste.** `src/app/design-tokens.test.ts` calcula la razón WCAG de 14 parejas leídas de `globals.css` y falla ante cualquier incumplimiento o token inexistente (D-63).
 
 ## Medición de contactos
@@ -220,6 +221,7 @@ Strict TDD en cada paso de código (D-01).
 | SEO en `out/` | Playwright | `tests/e2e/seo.spec.ts` (título, descripción, canonical, `og:*`, `twitter:*`, iconos, `sitemap`, `robots`, JSON-LD) y `tests/e2e/legal-real-data.spec.ts` (sin «[Pendiente:» solo si el build usó datos reales; si no, se omite con motivo) |
 | Accesibilidad | Playwright + axe | `tests/e2e/a11y.spec.ts` escanea las 5 rutas en los dos proyectos con `tests/e2e/support/axe.ts` (D-126) |
 | Anchos | Playwright (proyecto móvil) | `tests/e2e/viewports.spec.ts`: desbordamiento, botón fijo, foco no oculto y objetivos táctiles (D-128) |
+| Movimiento | Vitest (`node`) + Playwright | `src/app/motion.test.ts` analiza `globals.css` (fotogramas, `@supports`, orden de `animation-timeline`, bloque de movimiento reducido, una sola curva) y los tests de cada sección comprueban las clases. `tests/e2e/motion.spec.ts` (`no-preference`) mide el estado asentado, la aparición al scroll, el giro sin desbordamiento y el pulsado; su bloque `reduce` exige `getAnimations()` vacío y estado estático desde la carga (D-146) |
 | Visual | MCP de Playwright y skills de diseño | Revisión en móvil y escritorio en los pasos de diseño y contenido |
 
 ### Cómo se sirve `out/` en las pruebas E2E
@@ -228,6 +230,7 @@ Strict TDD en cada paso de código (D-01).
 - Playwright arranca `serve` sobre `out/` en el puerto 4173 (`pnpm exec serve out -l 4173 --no-port-switching --no-clipboard`) y reutiliza un servidor ya activo salvo que exista la variable `CI`.
 - `serve` limpia las extensiones `.html` de las URL, como Cloudflare Pages; `trailingSlash` queda en `false` (D-40).
 - `next start` no sirve para esto: no es válido con `output: 'export'`.
+- `playwright.config.ts` fija `reducedMotion: 'reduce'` por defecto: los specs miden la página asentada y los que necesitan movimiento lo piden con `test.use` (D-146).
 - Los proyectos son `mobile` (Pixel 7) y `desktop` (Desktop Chrome); los tests unitarios de Vitest no recogen `tests/e2e/` (D-38, D-39).
 - `next-env.d.ts` se genera y no se versiona; `pnpm typecheck` ejecuta antes `next typegen` (D-41).
 

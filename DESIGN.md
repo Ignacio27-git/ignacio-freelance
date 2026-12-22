@@ -128,7 +128,7 @@ components:
 
 El sistema es una tarjeta de visita de cartulina blanca y gruesa apoyada sobre un escritorio de pizarra oscura. La página no imita una agencia ni una plantilla de freelance: es la tarjeta que un conocido entregó («llámale de mi parte»), ampliada para que funcione. La tarjeta es el único objeto con cuerpo propio; todo lo demás es texto compuesto directamente sobre el escritorio, separado por filetes finos y no por cajas.
 
-La densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra azulada sobre cartulina, texto claro sobre pizarra, y un único azul tinta reservado para la acción de contacto. El movimiento se limita a un gesto: el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.
+La densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra azulada sobre cartulina, texto claro sobre pizarra, y un único azul tinta reservado para la acción de contacto. El movimiento es una gramática corta, con un gesto por intención: la tarjeta del Hero entra al cargar, los bloques de las secciones aparecen al hacer scroll, la tarjeta final gira hacia su sitio, los botones responden al pulsar y el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.
 
 **Key Characteristics:**
 - Dos materiales: cartulina (`card`) y escritorio (`desk`); nada intermedio.
@@ -253,7 +253,12 @@ El borde superior de la tarjeta que sube desde abajo cuando ningún botón de Wh
 - **Do** reservar `accent` para la acción de contacto y el monograma.
 - **Do** componer el contenido de sección como texto directo sobre el escritorio, separado por filetes de 1px `desk-line` y cabeceras de 2px `on-desk`.
 - **Do** mantener cada elemento en un solo material con su par de colores (cartulina: `ink`/`ink-muted`; escritorio: `on-desk`/`on-desk-muted`).
-- **Do** usar un único gesto de movimiento, la subida con `cubic-bezier(.16, 1, .3, 1)`, y anularlo con `prefers-reduced-motion`.
+- **Do** componer el movimiento con una gramática fija de cinco gestos y una sola curva temporal, `cubic-bezier(.16, 1, .3, 1)` (`--ease-out-expo`), y dejar la página totalmente estática con `prefers-reduced-motion` (D-144, D-146):
+  - **Entrada de la tarjeta del Hero:** fundido y desplazamiento de 12px en 500ms al cargar; la nota, solo fundido en 300ms.
+  - **Aparición al hacer scroll:** fundido y desplazamiento de 16px por título y por bloque (nunca por una sección entera), vinculados al scroll con `linear` y `entry 0% entry 35%`; sin respaldo temporal donde no hay `animation-timeline`.
+  - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 30%`.
+  - **Respuesta al pulsar:** fondo en 200ms y escala 0,985 en 160ms (solo con `motion-safe`).
+  - **Relevo del botón fijo:** el gesto de D-138, sin cambios.
 - **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
 - **Do** usar iconos SVG de trazo (22px, 1.8) en `currentColor`.
 
