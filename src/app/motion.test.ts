@@ -105,11 +105,11 @@ describe("scroll-linked gestures (PM-2, PM-3)", () => {
     expect(body).toMatch(/animation-range:\s*entry 0% entry 35%/);
   });
 
-  it("turns the card from the left over entry 10% to cover 30%, linear", () => {
+  it("turns the card from the left over entry 10% to cover 20%, linear", () => {
     const body = rule(supports, ".turn-card");
     expect(body).toMatch(/animation:\s*turn-card\s+linear\s+both/);
     expect(body).toMatch(/animation-timeline:\s*view\(\)/);
-    expect(body).toMatch(/animation-range:\s*entry 10% cover 30%/);
+    expect(body).toMatch(/animation-range:\s*entry 10% cover 20%/);
     expect(body).toMatch(/transform-origin:\s*left center/);
   });
 });

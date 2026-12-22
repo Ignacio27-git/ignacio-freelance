@@ -174,11 +174,9 @@ test.describe("with motion", () => {
     expect(turning.some(Boolean)).toBe(true);
   });
 
-  // Deviation from the design (asserted >= 0.99): measured on Pixel 7 the turn
-  // ends about 100px of scroll after the dock hides (opacity ~0.83 at 55% of
-  // the CTA visible, ~0.92 at 100%, 1 about 40px later). The card is still
-  // readable and clickable there; the floors below pin that behaviour.
-  test("PM-3.b the card is mostly opaque when the dock hides and settles right after", async ({
+  // With the turn ending at cover 20% (D-148) the card is already settled when
+  // the dock hides (measured on Pixel 7: opacity 1 at 55% and at 100% of the CTA).
+  test("PM-3.b the card is settled when the dock hides", async ({
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile", "the dock only exists below the desktop breakpoint");
@@ -192,8 +190,8 @@ test.describe("with motion", () => {
     }
 
     for (const [fraction, floor] of [
-      [0.55, 0.8],
-      [1, 0.9],
+      [0.55, 0.95],
+      [1, 0.99],
     ] as const) {
       await scrollButtonToFraction(page, FINAL_CTA, fraction, "bottom");
       await expectDockState(page, "hidden");

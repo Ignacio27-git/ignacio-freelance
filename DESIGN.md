@@ -256,7 +256,7 @@ El borde superior de la tarjeta que sube desde abajo cuando ningún botón de Wh
 - **Do** componer el movimiento con una gramática fija de cinco gestos y una sola curva temporal, `cubic-bezier(.16, 1, .3, 1)` (`--ease-out-expo`), y dejar la página totalmente estática con `prefers-reduced-motion` (D-144, D-146):
   - **Entrada de la tarjeta del Hero:** fundido y desplazamiento de 12px en 500ms al cargar; la nota, solo fundido en 300ms.
   - **Aparición al hacer scroll:** fundido y desplazamiento de 16px por título y por bloque (nunca por una sección entera), vinculados al scroll con `linear` y `entry 0% entry 35%`; sin respaldo temporal donde no hay `animation-timeline`.
-  - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 30%`.
+  - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 20%`.
   - **Respuesta al pulsar:** fondo en 200ms y escala 0,985 en 160ms (solo con `motion-safe`).
   - **Relevo del botón fijo:** el gesto de D-138, sin cambios.
 - **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
