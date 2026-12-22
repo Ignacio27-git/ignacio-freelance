@@ -71,19 +71,19 @@ describe("DockHandoff", () => {
     expect(className).toContain("pb-[calc(16px+env(safe-area-inset-bottom,0px))]");
   });
 
-  it("observes the marked card CTAs and the wrapper", () => {
+  it("observes only the marked cards", () => {
     document.body.innerHTML =
       '<a data-dock-handoff href="#a">a</a><a href="#b">b</a><a data-dock-handoff href="#c">c</a>';
     render(<DockHandoff>x</DockHandoff>);
     const call = observe.mock.calls[0]![0];
-    expect(call.dock).toBe(screen.getByTestId("whatsapp-dock"));
+    expect(Object.keys(call)).toEqual(["targets", "onChange"]);
     expect(call.targets.map((el) => el.getAttribute("href"))).toEqual([
       "#a",
       "#c",
     ]);
   });
 
-  it("is visible and not inert when no card CTA is on screen", () => {
+  it("is visible and not inert when no card is on screen", () => {
     render(<DockHandoff>x</DockHandoff>);
     act(() => lastOnChange()(false));
     const wrapper = screen.getByTestId("whatsapp-dock");
@@ -91,7 +91,7 @@ describe("DockHandoff", () => {
     expect(wrapper).not.toHaveAttribute("inert");
   });
 
-  it("is hidden and inert while a card CTA is on screen", () => {
+  it("is hidden and inert while a card is on screen", () => {
     render(<DockHandoff>x</DockHandoff>);
     act(() => lastOnChange()(true));
     const wrapper = screen.getByTestId("whatsapp-dock");

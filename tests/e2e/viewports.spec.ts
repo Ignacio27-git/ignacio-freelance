@@ -7,14 +7,13 @@ import {
   expectDockMatchesLayout,
   expectDockSettled,
   expectDockState,
-  recordDockStates,
-  recordedDockStates,
-  scrollButtonToFraction,
   scrollSectionToCenter,
   scrollToEnd,
   scrollToMid,
   settleScroll,
-  FINAL_CTA,
+  FINAL_CARD,
+  HERO_CARD,
+  scrollTopOfTo,
 } from "./support/dock";
 
 // Viewport matrix (launch-qa LQ-2): mobile project only, since the matrix sets
@@ -218,17 +217,16 @@ for (const { name, width, height } of MATRIX) {
       page,
     }) => {
       await page.goto("/");
-      const offsets = [0.3, 0.7];
       for (const size of [
         { width: height, height: width },
         { width, height },
       ]) {
         await page.setViewportSize(size);
         await settleAnimations(page);
-        for (const fraction of offsets) {
-          await scrollButtonToFraction(page, FINAL_CTA, fraction, "bottom");
-          await expectDockState(page, fraction > 0.5 ? "hidden" : "visible");
-        }
+        await scrollTopOfTo(page, FINAL_CARD, size.height - 4);
+        await expectDockState(page, "hidden");
+        await scrollTopOfTo(page, FINAL_CARD, size.height + 4);
+        await expectDockState(page, "visible");
         await scrollToMid(page);
         await expectDockState(page, "visible");
         await scrollToEnd(page);
@@ -236,20 +234,32 @@ for (const { name, width, height } of MATRIX) {
       }
     });
 
-    test("HO-2b.b a resize that keeps the dock height does not flicker", async ({
+    // HO-2b.b (a resize that keeps the dock height must not rebuild the
+    // observer) is gone: the observer no longer depends on the dock height.
+
+    test("HO-1.i the buttons are hidden at load, visible past the hero card, hidden when the final card enters, and the page end is reported", async ({
       page,
     }) => {
-      await recordDockStates(page);
       await page.goto("/");
-      await scrollToMid(page);
+      await expectDockState(page, "hidden");
+
+      const heroHeight = (await page.locator(HERO_CARD).boundingBox())!.height;
+      await scrollTopOfTo(page, HERO_CARD, -heroHeight - 4);
       await expectDockState(page, "visible");
 
-      await page.setViewportSize({ width: width + 10, height });
-      await page.setViewportSize({ width, height });
-      await expectDockState(page, "visible");
-      const states = await recordedDockStates(page);
-      expect(states.at(-1)).toBe("visible");
-      expect(states.slice(states.lastIndexOf("visible"))).toEqual(["visible"]);
+      await scrollTopOfTo(page, FINAL_CARD, height - 4);
+      await expectDockState(page, "hidden");
+
+      await scrollToEnd(page);
+      const end = await page.locator(FINAL_CARD).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, innerHeight: window.innerHeight };
+      });
+      // Recorded for the report: is the final card still on screen at the end?
+      test.info().annotations.push({ type: "end-of-page", description: JSON.stringify(end) });
+      expect(end.bottom).toBeGreaterThan(0);
+      expect(end.top).toBeLessThan(end.innerHeight);
+      await expectDockState(page, "hidden");
     });
   });
 }

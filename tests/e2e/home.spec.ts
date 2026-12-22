@@ -5,17 +5,17 @@ import {
   DOCK,
   DOCK_CALL,
   DOCK_WHATSAPP,
-  FINAL_CTA,
-  HERO_CTA,
-  ctaFractions,
+  FINAL_CARD,
+  HERO_CARD,
+  cardOverlaps,
   dockTopOf,
   expectDockMatchesLayout,
   expectDockSettled,
   expectDockState,
   recordDockStates,
   recordedDockStates,
-  scrollButtonToFraction,
   scrollSectionToCenter,
+  scrollTopOfTo,
   scrollToEnd,
   scrollToMid,
   scrollToTop,
@@ -708,7 +708,7 @@ test.describe("dock handoff", () => {
     expect(Math.abs(wrapper.y + wrapper.height - height)).toBeLessThanOrEqual(1);
   });
 
-  test("HO-1.c hides the dock at the end of the page and leaves exactly one usable WhatsApp button", async ({
+  test("HO-1.c hides the dock at the end of the page while the final card is in view and leaves exactly one usable WhatsApp button", async ({
     page,
   }) => {
     await page.goto("/");
@@ -717,107 +717,75 @@ test.describe("dock handoff", () => {
     await expectDockState(page, "hidden");
     await expect.poll(() => usableWhatsAppLinks(page)).toBe(1);
     expect(
-      await page.locator(FINAL_CTA).evaluate((el) => {
+      await page.locator(FINAL_CARD).evaluate((el) => {
         const r = el.getBoundingClientRect();
-        return r.top >= 0 && r.bottom <= window.innerHeight;
+        return r.top < window.innerHeight && r.bottom > 0;
       }),
     ).toBe(true);
   });
 
-  test("HO-1.d shows the dock again once the final button has scrolled out of view", async ({
+  test("HO-1.d shows the dock again once the final card has scrolled out of view at the end of the page", async ({
     page,
   }) => {
-    // Short viewport: at the very end of the page the final button is pushed
-    // out through the top, below the 50% threshold.
-    await page.setViewportSize({ width: 390, height: 230 });
+    // Short viewport: at the very end of the page the final card is pushed out
+    // through the top.
+    await page.setViewportSize({ width: 390, height: 120 });
     await page.goto("/");
     await scrollToEnd(page);
 
-    const [, finalFraction] = await ctaFractions(page);
-    expect(finalFraction, "precondition: button mostly out of view").toBeLessThan(0.5);
+    const [, finalOverlap] = await cardOverlaps(page);
+    expect(finalOverlap, "precondition: card fully out of view").toBeLessThanOrEqual(0);
     await expectDockState(page, "visible");
   });
 
-  test("HO-1.e toggles in both directions at the 50% crossing of the final button", async ({
+  test("HO-1.e hides at load, shows once the hero card is fully out of view", async ({
     page,
   }) => {
     await page.goto("/");
-
-    await scrollButtonToFraction(page, FINAL_CTA, 0.3, "bottom");
-    await expectDockState(page, "visible");
-    await scrollButtonToFraction(page, FINAL_CTA, 0.7, "bottom");
     await expectDockState(page, "hidden");
-    await scrollButtonToFraction(page, FINAL_CTA, 0.3, "bottom");
-    await expectDockState(page, "visible");
-  });
 
-  test("HO-1.e toggles in both directions at the 50% crossing of the hero button", async ({
-    page,
-  }) => {
-    await page.goto("/");
-
-    await scrollButtonToFraction(page, HERO_CTA, 0.7, "top");
+    // One pixel of the card still inside the viewport: still hidden.
+    await scrollTopOfTo(page, HERO_CARD, 1 - (await boxOf(page, HERO_CARD)).height);
     await expectDockState(page, "hidden");
-    await scrollButtonToFraction(page, HERO_CTA, 0.3, "top");
+    // The card has just left through the top: visible.
+    await scrollTopOfTo(page, HERO_CARD, -(await boxOf(page, HERO_CARD)).height - 4);
     await expectDockState(page, "visible");
     await scrollToTop(page);
     await expectDockState(page, "hidden");
   });
 
-  test("HO-1.g keeps the dock while only a sliver of the button shows, hides it from 50%", async ({
+  test("HO-1.f hides as soon as any part of the final card enters from below", async ({
     page,
   }) => {
     await page.goto("/");
+    const height = await page.evaluate(() => window.innerHeight);
 
-    await scrollButtonToFraction(page, FINAL_CTA, 0.2, "bottom");
+    await scrollTopOfTo(page, FINAL_CARD, height + 4);
     await expectDockState(page, "visible");
-    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
+    await scrollTopOfTo(page, FINAL_CARD, height - 4);
     await expectDockState(page, "hidden");
-    await scrollButtonToFraction(page, FINAL_CTA, 0.2, "bottom");
+    await scrollTopOfTo(page, FINAL_CARD, height + 4);
     await expectDockState(page, "visible");
   });
 
-  test("HO-1.h does not count the part of the button under the dock top edge", async ({
+  test("HO-1.h ignores the dock height: a taller or shorter wrapper changes nothing", async ({
     page,
   }) => {
     await page.goto("/");
-
-    // 40% above the edge, 60% in the dock zone: fully inside the viewport,
-    // yet not "on screen".
-    await scrollButtonToFraction(page, FINAL_CTA, 0.4, "bottom");
-    const inside = await page.locator(FINAL_CTA).evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top >= 0 && r.bottom <= window.innerHeight;
-    });
-    expect(inside, "precondition: button fully in the viewport").toBe(true);
-    await expectDockState(page, "visible");
-    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
-    await expectDockState(page, "hidden");
-  });
-
-  test("HO-2b.a re-measures the dock height: no stale rootMargin after it changes", async ({
-    page,
-  }) => {
-    await page.goto("/");
+    const height = await page.evaluate(() => window.innerHeight);
     const setPadding = (px: number) =>
       page
         .locator(DOCK)
         .evaluate((el, value) => ((el as HTMLElement).style.paddingBottom = `${value}px`), px);
 
-    // 60% above the edge: hidden. A taller dock moves the edge up, so the
-    // button drops below it and the dock must come back.
-    await scrollButtonToFraction(page, FINAL_CTA, 0.6, "bottom");
+    await scrollTopOfTo(page, FINAL_CARD, height - 4);
     await expectDockState(page, "hidden");
-    await setPadding(72);
-    await expectDockState(page, "visible");
-    await setPadding(12);
+    await setPadding(200);
     await expectDockState(page, "hidden");
-
-    // 40% above the edge: visible. A shorter dock moves the edge down.
-    await scrollButtonToFraction(page, FINAL_CTA, 0.4, "bottom");
+    await scrollTopOfTo(page, FINAL_CARD, height + 4);
     await expectDockState(page, "visible");
     await setPadding(0);
-    await expectDockState(page, "hidden");
+    await expectDockState(page, "visible");
   });
 
   test("HO-3.b ships the dock hidden-pending and not inert in the built HTML", () => {

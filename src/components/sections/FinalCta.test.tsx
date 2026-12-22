@@ -66,11 +66,14 @@ describe("FinalCta", () => {
     expect(screen.getAllByRole("link", { name: "o llámame" })).toHaveLength(1);
   });
 
-  it("HO-2 marks only the WhatsApp CTA for the dock handoff", () => {
+  it("HO-2 marks only the final card for the dock handoff", () => {
     const { container } = render(<FinalCta />);
     const marked = container.querySelectorAll("[data-dock-handoff]");
     expect(marked).toHaveLength(1);
-    expect(marked[0]).toHaveAttribute("href", "/whatsapp");
+    expect(marked[0]).toHaveAttribute("data-surface", "card");
+    expect(marked[0]).toContainElement(
+      screen.getByRole("link", { name: `${hero.whatsappCta}${newTabHint}` }),
+    );
   });
 
   it("FC-3.b/c / FC-4 has no form, phone, price, raw contact link or handler", () => {

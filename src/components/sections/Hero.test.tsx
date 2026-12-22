@@ -72,11 +72,12 @@ describe("Hero", () => {
     expect(cta.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("HO-2 marks only the WhatsApp CTA for the dock handoff", () => {
+  it("HO-2 marks only the business card for the dock handoff", () => {
     const { container } = render(<Hero />);
     const marked = container.querySelectorAll("[data-dock-handoff]");
     expect(marked).toHaveLength(1);
-    expect(marked[0]).toHaveAttribute("href", contact.routes.whatsapp);
+    expect(marked[0]).toBe(card(container));
+    expect(marked[0]).toHaveAttribute("data-surface", "card");
   });
 
   it("HS-4.a shows the number as plain text, not inside a link", () => {

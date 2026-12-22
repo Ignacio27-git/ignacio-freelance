@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   HANDOFF_SELECTOR,
   observeDockHandoff,
@@ -10,11 +10,9 @@ type DockState = "pending" | "hidden" | "visible";
 
 // Wrapper for the two floating contact buttons: content-sized (56px wide) and
 // tap-through (`pointer-events-none`), so the 12px gap and the 16px padding
-// never swallow taps; the links turn pointer events back on. Bottom padding
-// stays on the wrapper so `offsetHeight` (the handoff rootMargin) covers
-// 16 + 56 + 12 + 56 + 16 plus the safe area.
+// never swallow taps; the links turn pointer events back on.
 // The static HTML ships `pending`, styled as hidden. JS resolves it to
-// `hidden` (a card CTA is on screen) or `visible`. `inert` is added only in
+// `hidden` (any part of a card is in the viewport) or `visible`. `inert` is added only in
 // `hidden`: it cannot be undone from CSS, so the `<noscript>` fallback could
 // not reveal a dock that shipped inert. Visibility, opacity and translate are
 // the only animated properties (no transition-delay needed: `visibility`
@@ -29,22 +27,17 @@ const WRAPPER_CLASSES = [
 ].join(" ");
 
 export function DockHandoff({ children }: { children: ReactNode }) {
-  const wrapper = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<DockState>("pending");
 
   useEffect(() => {
-    const dock = wrapper.current;
-    if (!dock) return;
     return observeDockHandoff({
       targets: [...document.querySelectorAll(HANDOFF_SELECTOR)],
-      dock,
       onChange: (anyOnScreen) => setState(anyOnScreen ? "hidden" : "visible"),
     });
   }, []);
 
   return (
     <div
-      ref={wrapper}
       data-testid="whatsapp-dock"
       data-dock-state={state}
       inert={state === "hidden"}

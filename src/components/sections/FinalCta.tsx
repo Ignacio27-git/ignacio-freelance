@@ -19,6 +19,7 @@ export function FinalCta() {
     >
       <div
         data-surface="card"
+        data-dock-handoff
         className="turn-card mx-auto max-w-card rounded-card bg-card px-6 pt-7 pb-6 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-9"
       >
         <div className="flex items-center gap-3.5">
@@ -39,7 +40,6 @@ export function FinalCta() {
         </Text>
         <Button
           href={routes.whatsapp}
-          data-dock-handoff
           target="_blank"
           allowReferrer
           className="w-full"

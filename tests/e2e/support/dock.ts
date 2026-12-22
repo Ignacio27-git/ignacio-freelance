@@ -3,8 +3,12 @@ import { expect, type Page } from "@playwright/test";
 export const DOCK = '[data-testid="whatsapp-dock"]';
 export const DOCK_WHATSAPP = `${DOCK} a[href="/whatsapp"]`;
 export const DOCK_CALL = `${DOCK} a[href="/llamar"]`;
-export const HERO_CTA = 'article[data-surface="card"] [data-dock-handoff]';
-export const FINAL_CTA = 'section[aria-labelledby="final-cta-title"] [data-dock-handoff]';
+// The handoff marker sits on the two cards: the buttons hide while any part of
+// either card is in the viewport.
+export const HERO_CARD = 'article[data-surface="card"][data-dock-handoff]';
+export const FINAL_CARD = 'section[aria-labelledby="final-cta-title"] [data-dock-handoff]';
+export const HERO_CTA = `${HERO_CARD} a[href="/whatsapp"]`;
+export const FINAL_CTA = `${FINAL_CARD} a[href="/whatsapp"]`;
 
 export type DockState = "pending" | "hidden" | "visible";
 
@@ -81,31 +85,38 @@ export async function scrollButtonToFraction(
   );
 }
 
-/** Fraction of each card CTA visible above the dock top edge, from layout. */
-export function ctaFractions(page: Page) {
-  return page.evaluate(
-    ({ selectors, dock }) => {
-      const dockTop =
-        window.innerHeight - document.querySelector<HTMLElement>(dock)!.offsetHeight;
-      return selectors.map((selector) => {
-        const rect = document.querySelector(selector)!.getBoundingClientRect();
-        const visible = Math.min(rect.bottom, dockTop) - Math.max(rect.top, 0);
-        return Math.max(0, visible) / rect.height;
-      });
+/** Scrolls so the top edge of `selector` sits at `top` px from the viewport top. */
+export async function scrollTopOfTo(page: Page, selector: string, top: number) {
+  await page.evaluate(
+    ({ selector, top }) => {
+      const rect = document.querySelector(selector)!.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + rect.top - top, behavior: "instant" });
     },
-    { selectors: [HERO_CTA, FINAL_CTA], dock: DOCK },
+    { selector, top },
+  );
+}
+
+/** Visible pixels of each card inside the viewport, from layout (0 = off screen). */
+export function cardOverlaps(page: Page) {
+  return page.evaluate(
+    ({ selectors }) =>
+      selectors.map((selector) => {
+        const rect = document.querySelector(selector)!.getBoundingClientRect();
+        return Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      }),
+    { selectors: [HERO_CARD, FINAL_CARD] },
   );
 }
 
 /**
- * What the dock should be right now, derived from layout only. `null` when a
- * button sits within `tolerance` of the 50% crossing (the observer may
- * legitimately be on either side of it).
+ * What the buttons should be right now, derived from layout only: hidden while
+ * any part of a card is in the viewport. `null` when a card only touches a
+ * viewport edge within `tolerance` px (the observer may be on either side).
  */
-export async function expectedDockState(page: Page, tolerance = 0.05) {
-  const fractions = await ctaFractions(page);
-  if (fractions.some((f) => Math.abs(f - 0.5) < tolerance)) return null;
-  return fractions.some((f) => f > 0.5) ? "hidden" : "visible";
+export async function expectedDockState(page: Page, tolerance = 2) {
+  const overlaps = await cardOverlaps(page);
+  if (overlaps.some((px) => Math.abs(px) < tolerance)) return null;
+  return overlaps.some((px) => px > 0) ? "hidden" : "visible";
 }
 
 /** Asserts the island agrees with the layout oracle (skips ambiguous frames). */
