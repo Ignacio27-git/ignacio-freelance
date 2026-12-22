@@ -2,19 +2,19 @@
 name: Ignacio Jiménez
 description: Tarjeta de visita sobre un escritorio de pizarra; la recomendación convertida en objeto.
 colors:
-  desk: "#2c3a35"
-  desk-deep: "#222e2a"
-  desk-line: "#43534d"
-  on-desk: "#f2f5f3"
-  on-desk-muted: "#b9c6c0"
-  card: "#fbfbf8"
-  card-line: "#e2e4de"
-  ink: "#151515"
-  ink-muted: "#545e5a"
-  green: "#1f5a46"
-  green-deep: "#174536"
-  on-green: "#ffffff"
-  focus-on-desk: "#8fd1b5"
+  desk: "#212833"
+  desk-deep: "#191f28"
+  desk-line: "#38414e"
+  on-desk: "#f2f4f7"
+  on-desk-muted: "#b6bfcc"
+  card: "#fbfbf9"
+  card-line: "#e1e3e6"
+  ink: "#13161b"
+  ink-muted: "#525a65"
+  accent: "#1d3a63"
+  accent-deep: "#142b4b"
+  on-accent: "#ffffff"
+  focus-on-desk: "#9dc3f0"
 typography:
   display:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
@@ -86,17 +86,17 @@ spacing:
   card-pad-wide: "44px 44px 20px"
 components:
   button-whatsapp:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.on-green}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
     typography: "{typography.action}"
     rounded: "{rounded.button}"
     padding: "0 20px"
     height: "60px"
   button-whatsapp-hover:
-    backgroundColor: "{colors.green-deep}"
+    backgroundColor: "{colors.accent-deep}"
   button-whatsapp-dock:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.on-green}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
     rounded: "{rounded.button}"
     padding: "0 18px"
     height: "52px"
@@ -110,7 +110,7 @@ components:
     height: "56px"
     padding: "6px 0"
   monogram:
-    textColor: "{colors.green}"
+    textColor: "{colors.accent}"
     rounded: "{rounded.full}"
     size: "46px"
   dock-card:
@@ -128,23 +128,23 @@ components:
 
 El sistema es una tarjeta de visita de cartulina blanca y gruesa apoyada sobre un escritorio de pizarra oscura. La página no imita una agencia ni una plantilla de freelance: es la tarjeta que un conocido entregó («llámale de mi parte»), ampliada para que funcione. La tarjeta es el único objeto con cuerpo propio; todo lo demás es texto compuesto directamente sobre el escritorio, separado por filetes finos y no por cajas.
 
-La densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra sobre cartulina, texto claro sobre pizarra, y un único verde profundo reservado para la acción de contacto. El movimiento se limita a un gesto: el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.
+La densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra azulada sobre cartulina, texto claro sobre pizarra, y un único azul tinta reservado para la acción de contacto. El movimiento es una gramática corta, con un gesto por intención: la tarjeta del Hero entra al cargar, los bloques de las secciones aparecen al hacer scroll, la tarjeta final gira hacia su sitio, los botones responden al pulsar y el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.
 
 **Key Characteristics:**
 - Dos materiales: cartulina (`card`) y escritorio (`desk`); nada intermedio.
-- Un solo acento, el verde, y solo para contactar.
+- Un solo acento, el azul tinta, y solo para contactar.
 - Una familia tipográfica (Hanken Grotesk) con saltos de peso 400 / 500 / 700 / 800.
 - Filetes de 1px y 2px en lugar de cajas y tarjetas de servicio.
 - Esquinas redondeadas de cartulina y sombra blanda y desplazada, la de un objeto apoyado.
 
 ## Colors
 
-Paleta de dos materiales casi neutros, un verde frío y profundo, y nada más.
+Paleta de dos materiales casi neutros, un azul tinta profundo, y nada más.
 
 ### Primary
-- **Verde de contacto** (`green`): fondo del botón de WhatsApp, borde y letras del monograma y color de selección de texto. Es el único color con croma real de la página.
-- **Verde de contacto, presionado** (`green-deep`): estado hover del botón de WhatsApp.
-- **Blanco sobre verde** (`on-green`): texto e icono del botón de WhatsApp.
+- **Azul de contacto** (`accent`): fondo del botón de WhatsApp, borde y letras del monograma. Es el único color con croma real de la página.
+- **Azul de contacto, presionado** (`accent-deep`): estado hover del botón de WhatsApp.
+- **Blanco sobre azul** (`on-accent`): texto e icono del botón de WhatsApp.
 
 ### Neutral
 - **Pizarra de escritorio** (`desk`): fondo de la página y `theme-color` del navegador.
@@ -156,10 +156,10 @@ Paleta de dos materiales casi neutros, un verde frío y profundo, y nada más.
 - **Filete de cartulina** (`card-line`): filetes de 1px dentro de la tarjeta (bajo el oficio, entre filas).
 - **Tinta** (`ink`): texto principal sobre la cartulina.
 - **Tinta apagada** (`ink-muted`): oficio, etiquetas de fila y textos secundarios sobre la cartulina.
-- **Verde de foco** (`focus-on-desk`): anillo de foco de 3px sobre el escritorio. Dentro de la cartulina el anillo pasa a `green`.
+- **Azul de foco** (`focus-on-desk`): anillo de foco de 3px sobre el escritorio. Dentro de la cartulina el anillo pasa a `accent`.
 
 ### Named Rules
-**La regla del verde que llama.** El verde solo aparece en la acción de contacto y en la marca de la tarjeta (monograma). Ningún titular, enlace, icono decorativo ni fondo de sección lo usa.
+**La regla del azul que llama.** El azul solo aparece en la acción de contacto y en la marca de la tarjeta (monograma). Ningún titular, enlace, icono decorativo ni fondo de sección lo usa.
 
 **La regla de los dos materiales.** Cada elemento vive en la cartulina o en el escritorio y toma su pareja de colores (`ink`/`ink-muted`/`card-line` o `on-desk`/`on-desk-muted`/`desk-line`). No se mezclan pares entre materiales.
 
@@ -220,8 +220,8 @@ Esquinas de cartulina troquelada: 14px en tarjeta, reverso, barra fija, retrato 
 ### Buttons
 Botón de WhatsApp: firme, ancho, inequívoco.
 - **Shape:** esquinas suaves (10px).
-- **Primary:** fondo `green`, texto `on-green` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
-- **Hover / Focus:** hover pasa a `green-deep`; activo escala a 0.985 y, como estado presionado, copia el hover (verde presionado en el botón primario, subrayado en el secundario); transición de 0.2s con la curva de salida exponencial. Foco de 3px en `green` dentro de la cartulina.
+- **Primary:** fondo `accent`, texto `on-accent` 700 a 20px, icono de chat de 22px con 10px de separación, alto mínimo de 60px, ancho completo dentro de la tarjeta y del reverso.
+- **Hover / Focus:** hover pasa a `accent-deep`; activo escala a 0.985 y, como estado presionado, copia el hover (azul presionado en el botón primario, subrayado en el secundario); transición de 0.2s con la curva de salida exponencial. Foco de 3px en `accent` dentro de la cartulina.
 - **Dock:** misma pieza a 52px de alto, 18px de texto y etiqueta corta («WhatsApp»).
 - **Acción secundaria:** la llamada y el compartir son enlaces o botones de texto en 700 con icono de trazo y subrayado al pasar el cursor; nunca un segundo botón relleno.
 
@@ -242,18 +242,23 @@ Botón de WhatsApp: firme, ancho, inequívoco.
 - No hay menú. El pie lleva los enlaces legales en `on-desk-muted` a 15px con 44px de alto táctil, sobre un filete superior `desk-line`.
 
 ### Monogram
-- Círculo de 46px con borde de 2px y letras 800 a 16px en `green`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
+- Círculo de 46px con borde de 2px y letras 800 a 16px en `accent`. Aparece en el anverso y en el reverso de la tarjeta. Las letras «IJ» son una pieza tipográfica confirmada (D-58), no un logo ni un activo de marca.
 
 ### Dock (componente firma)
-El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 200ms con `cubic-bezier(.16, 1, .3, 1)`; sin transición con movimiento reducido (D-138). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
+El borde superior de la tarjeta que sube desde abajo cuando ningún botón de WhatsApp de la tarjeta (anverso o reverso) está en pantalla. Cartulina de 14px de radio, máximo 560px, margen de 12px más el área segura, nombre en 800 a 16px con oficio en 500 a 13px y botón de WhatsApp compacto. Entra con un fundido y un desplazamiento de 12px (`opacity` y `translate`) en 350ms con `ease-out`; con movimiento reducido, el mismo fundido sin desplazamiento (D-150). Un botón de la tarjeta cuenta como «en pantalla» cuando se ve al menos su mitad por encima del borde superior del dock (D-139). Mientras está oculto, su enlace sale del orden de tabulación y del árbol de accesibilidad (`visibility: hidden` e `inert`). Solo por debajo de 1024px.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** reservar `green` para la acción de contacto y el monograma.
+- **Do** reservar `accent` para la acción de contacto y el monograma.
 - **Do** componer el contenido de sección como texto directo sobre el escritorio, separado por filetes de 1px `desk-line` y cabeceras de 2px `on-desk`.
 - **Do** mantener cada elemento en un solo material con su par de colores (cartulina: `ink`/`ink-muted`; escritorio: `on-desk`/`on-desk-muted`).
-- **Do** usar un único gesto de movimiento, la subida con `cubic-bezier(.16, 1, .3, 1)`, y anularlo con `prefers-reduced-motion`.
+- **Do** componer el movimiento con una gramática fija de cinco gestos y una sola curva temporal, `cubic-bezier(.16, 1, .3, 1)` (`--ease-out-expo`), y dejar la página estática con `prefers-reduced-motion`, salvo el fundido del botón fijo (D-144, D-146, D-150):
+  - **Entrada de la tarjeta del Hero:** fundido y desplazamiento de 12px en 500ms al cargar; la nota, solo fundido en 300ms.
+  - **Aparición al hacer scroll:** fundido y desplazamiento de 16px por título y por bloque (nunca por una sección entera), vinculados al scroll con `linear` y `entry 0% entry 35%`; sin respaldo temporal donde no hay `animation-timeline`.
+  - **Giro de la tarjeta final:** `rotateY(-10deg)` con perspectiva de 1200px desde el borde izquierdo, vinculado al scroll con `linear` y `entry 10% cover 20%`.
+  - **Respuesta al pulsar:** fondo en 200ms y escala 0,985 en 160ms (solo con `motion-safe`).
+  - **Relevo del botón fijo:** fundido y desplazamiento de 12px en 350ms con `ease-out` (D-150, enmienda D-138); con movimiento reducido, el mismo fundido sin desplazamiento.
 - **Do** mantener objetivos táctiles de 44px como mínimo y el botón de WhatsApp a 60px dentro del primer viewport en móvil.
 - **Do** usar iconos SVG de trazo (22px, 1.8) en `currentColor`.
 

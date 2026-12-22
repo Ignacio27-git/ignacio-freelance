@@ -79,7 +79,7 @@ describe("RootLayout footer", () => {
 
 describe("RootLayout viewport", () => {
   it("DT-6.a sets the desk theme colour", () => {
-    expect(viewport.themeColor).toBe("#2c3a35");
+    expect(viewport.themeColor).toBe("#212833");
   });
 
   it("DT-6.b declares a dark colour scheme", () => {
@@ -90,7 +90,7 @@ describe("RootLayout viewport", () => {
 describe("RootLayout viewport and metadata for the dock", () => {
   it("LV-1.a extends the viewport into the safe area", () => {
     expect(viewport.viewportFit).toBe("cover");
-    expect(viewport.themeColor).toBe("#2c3a35");
+    expect(viewport.themeColor).toBe("#212833");
     expect(viewport.colorScheme).toBe("dark");
   });
 

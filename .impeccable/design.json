@@ -1,178 +1,178 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T16:28:58.162Z",
+  "generatedAt": "2026-12-22T11:45:37.000Z",
   "title": "Design System: Ignacio Jiménez",
   "extensions": {
     "colorMeta": {
       "desk": {
         "role": "neutral",
         "displayName": "Pizarra de escritorio",
-        "canonical": "oklch(33.4% 0.020 171)",
+        "canonical": "oklch(27.5% 0.023 259)",
         "tonalRamp": [
-          "#070d0b",
-          "#1f2724",
-          "#3a4541",
-          "#576560",
-          "#788681",
-          "#9ca8a4",
-          "#c1ccc8",
-          "#e8f1ed"
+          "#060b15",
+          "#1e2530",
+          "#3b424e",
+          "#5a626f",
+          "#7a8390",
+          "#9da6b4",
+          "#c1cad8",
+          "#e6effe"
         ]
       },
       "desk-deep": {
         "role": "neutral",
         "displayName": "Pizarra en sombra",
-        "canonical": "oklch(28.9% 0.018 172)",
+        "canonical": "oklch(23.7% 0.020 258)",
         "tonalRamp": [
-          "#080c0b",
-          "#202724",
-          "#3b4541",
-          "#586460",
-          "#798681",
-          "#9da8a4",
-          "#c2ccc8",
-          "#e9f0ee"
+          "#060b13",
+          "#1f252f",
+          "#3c424d",
+          "#5b626d",
+          "#7b838e",
+          "#9ea6b2",
+          "#c2cad6",
+          "#e7effc"
         ]
       },
       "desk-line": {
         "role": "neutral",
         "displayName": "Filete de pizarra",
-        "canonical": "oklch(42.7% 0.022 170)",
+        "canonical": "oklch(37.2% 0.025 258)",
         "tonalRamp": [
-          "#070d0a",
-          "#1e2724",
-          "#394541",
-          "#56655f",
-          "#778780",
-          "#9ba9a3",
-          "#c1ccc8",
-          "#e8f1ed"
+          "#050b16",
+          "#1d2631",
+          "#3a4350",
+          "#586270",
+          "#798392",
+          "#9ba6b5",
+          "#bfcada",
+          "#e5efff"
         ]
       },
       "on-desk": {
         "role": "neutral",
         "displayName": "Tiza",
-        "canonical": "oklch(96.7% 0.004 157)",
+        "canonical": "oklch(96.6% 0.005 258)",
         "tonalRamp": [
-          "#0a0b0b",
-          "#242524",
-          "#414241",
-          "#5f6260",
-          "#808381",
-          "#a3a6a4",
-          "#c8cac8",
-          "#edefee"
+          "#0a0b0d",
+          "#242527",
+          "#404244",
+          "#606164",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeff2"
         ]
       },
       "on-desk-muted": {
         "role": "neutral",
         "displayName": "Tiza apagada",
-        "canonical": "oklch(81.5% 0.016 166)",
+        "canonical": "oklch(80.2% 0.021 257)",
         "tonalRamp": [
-          "#080c0a",
-          "#202724",
-          "#3c4440",
-          "#59645f",
-          "#7a8580",
-          "#9ea8a3",
-          "#c3cbc8",
-          "#eaf0ed"
+          "#060b14",
+          "#1f252f",
+          "#3b434d",
+          "#5a626d",
+          "#7b838f",
+          "#9da6b2",
+          "#c1cad7",
+          "#e6effd"
         ]
       },
       "card": {
         "role": "neutral",
         "displayName": "Cartulina",
-        "canonical": "oklch(98.7% 0.004 106)",
+        "canonical": "oklch(98.8% 0.003 106)",
         "tonalRamp": [
           "#0b0b0a",
           "#252524",
           "#424240",
-          "#61615f",
-          "#828280",
+          "#616160",
+          "#828281",
           "#a5a5a3",
           "#c9c9c7",
-          "#eeeeed"
+          "#eeeeec"
         ]
       },
       "card-line": {
         "role": "neutral",
         "displayName": "Filete de cartulina",
-        "canonical": "oklch(91.6% 0.008 121)",
+        "canonical": "oklch(91.5% 0.005 258)",
         "tonalRamp": [
-          "#0b0b0a",
-          "#252523",
-          "#41433f",
-          "#60625d",
-          "#81837e",
-          "#a4a6a1",
-          "#c8cac6",
-          "#eeefec"
+          "#0a0b0d",
+          "#242527",
+          "#404244",
+          "#606164",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#eceff2"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Tinta",
-        "canonical": "oklch(19.6% 0.000 89)",
+        "canonical": "oklch(19.9% 0.011 261)",
         "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
+          "#090b10",
+          "#22252b",
+          "#3f4248",
+          "#5e6168",
+          "#7f8389",
+          "#a1a5ac",
+          "#c5c9d1",
+          "#eaeff6"
         ]
       },
       "ink-muted": {
         "role": "neutral",
         "displayName": "Tinta apagada",
-        "canonical": "oklch(47.2% 0.014 169)",
+        "canonical": "oklch(46.5% 0.021 256)",
         "tonalRamp": [
-          "#080c0b",
-          "#212624",
-          "#3d4441",
-          "#5a6460",
-          "#7b8581",
-          "#9fa7a4",
-          "#c4cbc8",
-          "#eaf0ee"
+          "#060b14",
+          "#1f262f",
+          "#3b434d",
+          "#5a626d",
+          "#7b838f",
+          "#9da6b2",
+          "#c1cad7",
+          "#e6effd"
         ]
       },
-      "green": {
+      "accent": {
         "role": "primary",
-        "displayName": "Verde de contacto",
-        "canonical": "oklch(42.3% 0.070 167)",
+        "displayName": "Azul de contacto",
+        "canonical": "oklch(34.8% 0.080 257)",
         "tonalRamp": [
-          "#001008",
-          "#0a2c21",
-          "#214b3c",
-          "#396d5a",
-          "#5b8f7a",
-          "#84b09e",
-          "#aed3c3",
-          "#daf6ea"
+          "#000a22",
+          "#07244b",
+          "#25426c",
+          "#43628e",
+          "#6484b2",
+          "#85a7d7",
+          "#a8cbfe",
+          "#e5efff"
         ]
       },
-      "green-deep": {
+      "accent-deep": {
         "role": "primary",
-        "displayName": "Verde de contacto, presionado",
-        "canonical": "oklch(35.4% 0.057 168)",
+        "displayName": "Azul de contacto, presionado",
+        "canonical": "oklch(28.9% 0.066 257)",
         "tonalRamp": [
-          "#010f09",
-          "#112b22",
-          "#294a3e",
-          "#426b5c",
-          "#638d7d",
-          "#8baea0",
-          "#b3d1c5",
-          "#ddf5eb"
+          "#000a21",
+          "#0e2544",
+          "#2b4365",
+          "#496286",
+          "#6984aa",
+          "#8ba7ce",
+          "#aecbf4",
+          "#e5efff"
         ]
       },
-      "on-green": {
+      "on-accent": {
         "role": "primary",
-        "displayName": "Blanco sobre verde",
-        "canonical": "oklch(100% 0 0)",
+        "displayName": "Blanco sobre azul",
+        "canonical": "oklch(100.0% 0.000 90)",
         "tonalRamp": [
           "#0b0b0b",
           "#252525",
@@ -186,17 +186,17 @@
       },
       "focus-on-desk": {
         "role": "neutral",
-        "displayName": "Verde de foco",
-        "canonical": "oklch(80.8% 0.078 166)",
+        "displayName": "Azul de foco",
+        "canonical": "oklch(80.6% 0.076 253)",
         "tonalRamp": [
-          "#001008",
-          "#052d1f",
-          "#1c4c3b",
-          "#336e58",
-          "#559078",
-          "#80b29c",
-          "#abd4c2",
-          "#d7f7e9"
+          "#000b1e",
+          "#032548",
+          "#224369",
+          "#41638b",
+          "#6185af",
+          "#83a8d4",
+          "#a6cdfa",
+          "#e4f0ff"
         ]
       }
     },
@@ -284,12 +284,12 @@
     "focus": [
       {
         "name": "focus-on-desk",
-        "value": "outline: 3px solid #8fd1b5; outline-offset: 3px; border-radius: 6px",
+        "value": "outline: 3px solid #9dc3f0; outline-offset: 3px; border-radius: 6px",
         "purpose": "Foco sobre el escritorio."
       },
       {
         "name": "focus-on-card",
-        "value": "outline: 3px solid #1f5a46; outline-offset: 3px; border-radius: 6px",
+        "value": "outline: 3px solid #1d3a63; outline-offset: 3px; border-radius: 6px",
         "purpose": "Foco dentro de tarjeta, reverso y barra fija."
       }
     ]
@@ -301,7 +301,7 @@
       "refersTo": "button-whatsapp",
       "description": "La única acción rellena del sistema; contacto principal en anverso, reverso y barra fija.",
       "html": "<a class=\"ds-btn-wa\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H8.5L4 20.5z\"/><path d=\"M8.5 9.5h7M8.5 12.5h4.5\"/></svg>Escríbeme por WhatsApp</a>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--green);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--green-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:10px;}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--accent);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--accent-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px;}"
     },
     {
       "name": "Card Row Action",
@@ -309,7 +309,7 @@
       "refersTo": "card-row",
       "description": "Acción secundaria (llamar, compartir) como texto en 700 con icono de trazo dentro de una fila de la tarjeta.",
       "html": "<div class=\"ds-row\"><span class=\"ds-row-label\">Teléfono</span><a href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6.6 3.5h2.6l1.6 4.2-2 1.4a11 11 0 0 0 6.1 6.1l1.4-2 4.2 1.6v2.6a2.1 2.1 0 0 1-2.2 2.1A16.3 16.3 0 0 1 4.5 5.7a2.1 2.1 0 0 1 2.1-2.2z\"/></svg>Llamar</a></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:6px 16px;background:var(--card);color:var(--ink);font-size:17px;border-bottom:1px solid var(--card-line);}.ds-row-label{color:var(--ink-muted);font-size:13px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;}.ds-row a{color:inherit;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;text-underline-offset:.2em;}.ds-row a:hover{text-decoration:underline;}.ds-row a:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:6px;}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:6px 16px;background:var(--card);color:var(--ink);font-size:17px;border-bottom:1px solid var(--card-line);}.ds-row-label{color:var(--ink-muted);font-size:13px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;}.ds-row a{color:inherit;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;text-underline-offset:.2em;}.ds-row a:hover{text-decoration:underline;}.ds-row a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px;}"
     },
     {
       "name": "Business Card",
@@ -317,7 +317,7 @@
       "refersTo": "card",
       "description": "El objeto firma: anverso de la tarjeta de visita sobre el escritorio.",
       "html": "<div class=\"ds-desk\"><article class=\"ds-card\"><div class=\"ds-mono\">IJ</div><h1>Ignacio Jiménez</h1><p class=\"ds-trade\">Webs para negocios y automatizaciones a medida</p><hr><a class=\"ds-btn-wa\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H8.5L4 20.5z\"/><path d=\"M8.5 9.5h7M8.5 12.5h4.5\"/></svg>Escríbeme por WhatsApp</a></article></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--green);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--green-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:10px;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-card{background:var(--card);color:var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 24px 24px;max-width:560px;}.ds-mono{width:46px;height:46px;border:2px solid var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-weight:800;font-size:16px;letter-spacing:.02em;}.ds-card h1{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.025em;margin:22px 0 0;}.ds-trade{font-size:19px;color:var(--ink-muted);margin:8px 0 0;line-height:1.3;}.ds-card hr{border:0;border-top:1px solid var(--card-line);margin:22px 0 20px;}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--accent);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--accent-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-card{background:var(--card);color:var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px 24px 24px;max-width:560px;}.ds-mono{width:46px;height:46px;border:2px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:16px;letter-spacing:.02em;}.ds-card h1{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.025em;margin:22px 0 0;}.ds-trade{font-size:19px;color:var(--ink-muted);margin:8px 0 0;line-height:1.3;}.ds-card hr{border:0;border-top:1px solid var(--card-line);margin:22px 0 20px;}"
     },
     {
       "name": "Ruled Task List",
@@ -325,7 +325,7 @@
       "refersTo": "",
       "description": "Lista reglada sobre el escritorio: filas con filete de 1px y guion corto, en lugar de cajas.",
       "html": "<div class=\"ds-desk\"><ul class=\"ds-tasks\"><li>Preparar el mismo informe cada lunes</li><li>Responder una y otra vez a las mismas preguntas</li></ul></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-tasks{list-style:none;margin:0;padding:0;border-top:1px solid var(--desk-line);}.ds-tasks li{display:flex;gap:14px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--desk-line);font-size:19px;line-height:1.55;}.ds-tasks li::before{content:'';width:14px;height:2px;background:var(--on-desk-muted);flex:none;transform:translateY(-5px);}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-tasks{list-style:none;margin:0;padding:0;border-top:1px solid var(--desk-line);}.ds-tasks li{display:flex;gap:14px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--desk-line);font-size:19px;line-height:1.55;}.ds-tasks li::before{content:'';width:14px;height:2px;background:var(--on-desk-muted);flex:none;transform:translateY(-5px);}"
     },
     {
       "name": "Service Column",
@@ -333,7 +333,7 @@
       "refersTo": "",
       "description": "Columna de servicio como texto compuesto, encabezada por un filete de 2px en tiza.",
       "html": "<div class=\"ds-desk\"><div class=\"ds-service\"><h3>Automatizaciones a medida</h3><p>Lo que hoy haces a mano y siempre igual, hecho solo.</p></div></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-service h3{font-size:26px;font-weight:800;letter-spacing:-.015em;line-height:1.15;padding-top:18px;margin:0;border-top:2px solid var(--on-desk);}.ds-service p{color:var(--on-desk-muted);margin:10px 0 0;max-width:40ch;font-size:18px;line-height:1.55;}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-service h3{font-size:26px;font-weight:800;letter-spacing:-.015em;line-height:1.15;padding-top:18px;margin:0;border-top:2px solid var(--on-desk);}.ds-service p{color:var(--on-desk-muted);margin:10px 0 0;max-width:40ch;font-size:18px;line-height:1.55;}"
     },
     {
       "name": "Process Step",
@@ -341,7 +341,7 @@
       "refersTo": "",
       "description": "Paso numerado: numeral 800 a 40px en tiza apagada, título y texto, separado por filete.",
       "html": "<div class=\"ds-desk\"><ol class=\"ds-steps\"><li><h3>Hablamos sin compromiso</h3><p>Me cuentas qué te quita tiempo.</p></li></ol></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-steps{list-style:none;margin:0;padding:0;counter-reset:step;}.ds-steps li{counter-increment:step;display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:22px 0;border-top:1px solid var(--desk-line);}.ds-steps li::before{content:counter(step);grid-row:span 2;font-size:40px;font-weight:800;line-height:1;color:var(--on-desk-muted);font-variant-numeric:tabular-nums;}.ds-steps h3{font-size:22px;font-weight:700;line-height:1.2;margin:0;}.ds-steps p{color:var(--on-desk-muted);margin:0;font-size:18px;line-height:1.55;}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-steps{list-style:none;margin:0;padding:0;counter-reset:step;}.ds-steps li{counter-increment:step;display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:22px 0;border-top:1px solid var(--desk-line);}.ds-steps li::before{content:counter(step);grid-row:span 2;font-size:40px;font-weight:800;line-height:1;color:var(--on-desk-muted);font-variant-numeric:tabular-nums;}.ds-steps h3{font-size:22px;font-weight:700;line-height:1.2;margin:0;}.ds-steps p{color:var(--on-desk-muted);margin:0;font-size:18px;line-height:1.55;}"
     },
     {
       "name": "Contact Dock",
@@ -349,7 +349,7 @@
       "refersTo": "dock-card",
       "description": "El borde superior de la tarjeta que sube como barra fija (solo por debajo de 1024px).",
       "html": "<div class=\"ds-desk\"><div class=\"ds-dock\"><p class=\"ds-dock-name\">Ignacio Jiménez<span>Webs y automatizaciones</span></p><a class=\"ds-btn-wa ds-btn-wa--dock\" href=\"#\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18.5V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H8.5L4 20.5z\"/><path d=\"M8.5 9.5h7M8.5 12.5h4.5\"/></svg>WhatsApp</a></div></div>",
-      "css": ":host{--desk:#2c3a35;--desk-deep:#222e2a;--desk-line:#43534d;--on-desk:#f2f5f3;--on-desk-muted:#b9c6c0;--card:#fbfbf8;--card-line:#e2e4de;--ink:#151515;--ink-muted:#545e5a;--green:#1f5a46;--green-deep:#174536;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--green);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--green-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--green);outline-offset:3px;border-radius:10px;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-dock{max-width:560px;margin:24px auto 0;background:var(--card);color:var(--ink);border-radius:var(--radius);box-shadow:0 -2px 4px rgba(0,0,0,.12),0 -12px 32px rgba(0,0,0,.28);padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;animation:ds-rise .6s var(--ease-out) both;}.ds-dock-name{flex:1;min-width:0;margin:0;font-weight:800;font-size:16px;line-height:1.15;}.ds-dock-name span{display:block;font-weight:500;font-size:13px;color:var(--ink-muted);}.ds-btn-wa--dock{min-height:52px;font-size:18px;padding:0 18px;}@keyframes ds-rise{from{transform:translateY(calc(100% + 24px));}to{transform:translateY(0);}}@media (prefers-reduced-motion:reduce){.ds-dock{animation:none;}}"
+      "css": ":host{--desk:#212833;--desk-deep:#191f28;--desk-line:#38414e;--on-desk:#f2f4f7;--on-desk-muted:#b6bfcc;--card:#fbfbf9;--card-line:#e1e3e6;--ink:#13161b;--ink-muted:#525a65;--accent:#1d3a63;--accent-deep:#142b4b;--radius:14px;--shadow:0 2px 4px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.32);--ease-out:cubic-bezier(.16,1,.3,1);font-family:'Hanken Grotesk',system-ui,sans-serif;}.ds-icon{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.ds-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;border-radius:10px;padding:0 20px;background:var(--accent);color:#fff;font-weight:700;font-size:20px;text-decoration:none;transition:background-color .2s var(--ease-out),transform .2s var(--ease-out);}.ds-btn-wa:hover{background:var(--accent-deep);}.ds-btn-wa:active{transform:scale(.985);}.ds-btn-wa:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px;}.ds-desk{background:var(--desk);color:var(--on-desk);padding:24px 16px;}.ds-dock{max-width:560px;margin:24px auto 0;background:var(--card);color:var(--ink);border-radius:var(--radius);box-shadow:0 -2px 4px rgba(0,0,0,.12),0 -12px 32px rgba(0,0,0,.28);padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;animation:ds-rise .6s var(--ease-out) both;}.ds-dock-name{flex:1;min-width:0;margin:0;font-weight:800;font-size:16px;line-height:1.15;}.ds-dock-name span{display:block;font-weight:500;font-size:13px;color:var(--ink-muted);}.ds-btn-wa--dock{min-height:52px;font-size:18px;padding:0 18px;}@keyframes ds-rise{from{transform:translateY(calc(100% + 24px));}to{transform:translateY(0);}}@media (prefers-reduced-motion:reduce){.ds-dock{animation:none;}}"
     }
   ],
   "narrative": {
@@ -357,15 +357,15 @@
     "overview": "El sistema es una tarjeta de visita de cartulina blanca y gruesa apoyada sobre un escritorio de pizarra oscura. La página no imita una agencia ni una plantilla de freelance: es la tarjeta que un conocido entregó («llámale de mi parte»), ampliada para que funcione. La tarjeta es el único objeto con cuerpo propio; todo lo demás es texto compuesto directamente sobre el escritorio, separado por filetes finos y no por cajas.\n\nLa densidad es baja y la lectura, tranquila: una sola familia grotesca en pasos de peso claros, cuerpo de 18px pensado para leer en el móvil y al sol, y mucho aire vertical entre secciones. El color está racionado: tinta casi negra sobre cartulina, texto claro sobre pizarra, y un único verde profundo reservado para la acción de contacto. El movimiento se limita a un gesto: el borde superior de la tarjeta sube desde abajo como barra fija cuando el botón de WhatsApp sale de la pantalla.",
     "keyCharacteristics": [
       "Dos materiales: cartulina (`card`) y escritorio (`desk`); nada intermedio.",
-      "Un solo acento, el verde, y solo para contactar.",
+      "Un solo acento, el azul tinta, y solo para contactar.",
       "Una familia tipográfica (Hanken Grotesk) con saltos de peso 400 / 500 / 700 / 800.",
       "Filetes de 1px y 2px en lugar de cajas y tarjetas de servicio.",
       "Esquinas redondeadas de cartulina y sombra blanda y desplazada, la de un objeto apoyado."
     ],
     "rules": [
       {
-        "name": "La regla del verde que llama",
-        "body": "El verde solo aparece en la acción de contacto y en la marca de la tarjeta (monograma). Ningún titular, enlace, icono decorativo ni fondo de sección lo usa.",
+        "name": "La regla del azul que llama",
+        "body": "El azul solo aparece en la acción de contacto y en la marca de la tarjeta (monograma). Ningún titular, enlace, icono decorativo ni fondo de sección lo usa.",
         "section": "colors"
       },
       {
@@ -390,7 +390,7 @@
       }
     ],
     "dos": [
-      "**Do** reservar `green` para la acción de contacto y el monograma.",
+      "**Do** reservar `accent` para la acción de contacto y el monograma.",
       "**Do** componer el contenido de sección como texto directo sobre el escritorio, separado por filetes de 1px `desk-line` y cabeceras de 2px `on-desk`.",
       "**Do** mantener cada elemento en un solo material con su par de colores (cartulina: `ink`/`ink-muted`; escritorio: `on-desk`/`on-desk-muted`).",
       "**Do** usar un único gesto de movimiento, la subida con `cubic-bezier(.16, 1, .3, 1)`, y anularlo con `prefers-reduced-motion`.",

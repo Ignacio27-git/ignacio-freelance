@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2c3a35",
+  themeColor: "#212833",
   colorScheme: "dark",
   // Lets the fixed dock reach the screen edge; globals.css reserves the inset.
   viewportFit: "cover",

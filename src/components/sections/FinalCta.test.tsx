@@ -102,3 +102,17 @@ describe("FinalCta", () => {
     expect(source).not.toMatch(/use client|onClick/);
   });
 });
+
+describe("FinalCta motion classes (PM-3)", () => {
+  it("PM-3.a turns the card, and only the card", () => {
+    const { container } = render(<FinalCta />);
+    const turned = container.querySelectorAll(".turn-card");
+    expect(turned).toHaveLength(1);
+    expect(turned[0]).toBe(container.querySelector('[data-surface="card"]'));
+  });
+
+  it("OQ-1 clips horizontal overflow on the section while the card turns", () => {
+    const { container } = render(<FinalCta />);
+    expect(container.querySelector("section")).toHaveClass("overflow-x-clip");
+  });
+});

@@ -90,8 +90,9 @@ describe("DockHandoff", () => {
     render(<DockHandoff>x</DockHandoff>);
     const { className } = screen.getByTestId("whatsapp-dock");
     expect(className).toContain("transition-[opacity,translate,visibility]");
-    expect(className).toContain("duration-200");
-    expect(className).toContain("ease-out-expo");
+    expect(className).toContain("duration-350");
+    expect(className).toContain("ease-[ease-out]");
+    expect(className).not.toContain("ease-out-expo");
     expect(className).not.toMatch(/transition-all|delay-/);
   });
 

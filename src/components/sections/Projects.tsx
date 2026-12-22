@@ -23,10 +23,10 @@ export function Projects() {
       className="px-gutter pt-section wide:px-gutter-wide wide:pt-section-wide"
     >
       <div className="mx-auto max-w-page">
-        <Heading as="h2" variant="headline" id="projects-title" className="mb-5">
+        <Heading as="h2" variant="headline" id="projects-title" className="reveal mb-5">
           {projects.title}
         </Heading>
-        <Text variant="lead" className="max-w-[46ch] text-on-desk-muted">
+        <Text variant="lead" className="reveal max-w-[46ch] text-on-desk-muted">
           {projects.intro}
         </Text>
         <ul className="mt-9 grid gap-14">
@@ -36,7 +36,7 @@ export function Projects() {
             return (
               <li key={item.id}>
                 <article
-                  className={`grid gap-4.5 wide:items-center wide:gap-12 ${
+                  className={`reveal grid gap-4.5 wide:items-center wide:gap-12 ${
                     flipped
                       ? "wide:grid-cols-[1fr_1.1fr]"
                       : "wide:grid-cols-[1.1fr_1fr]"

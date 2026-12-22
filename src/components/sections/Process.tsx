@@ -10,14 +10,14 @@ export function Process() {
       className="px-gutter pt-section wide:px-gutter-wide wide:pt-section-wide"
     >
       <div className="mx-auto max-w-page">
-        <Heading as="h2" variant="headline" id="process-title" className="mb-5">
+        <Heading as="h2" variant="headline" id="process-title" className="reveal mb-5">
           {howIWork.title}
         </Heading>
         <ol className="mt-9 grid wide:grid-cols-3 wide:gap-10">
           {howIWork.steps.map((step, index) => (
             <li
               key={step.title}
-              className="grid grid-cols-[56px_1fr] gap-x-4 gap-y-1 border-t border-desk-line py-5.5 wide:grid-cols-1 wide:border-t-2 wide:border-on-desk"
+              className="reveal grid grid-cols-[56px_1fr] gap-x-4 gap-y-1 border-t border-desk-line py-5.5 wide:grid-cols-1 wide:border-t-2 wide:border-on-desk"
             >
               <span
                 aria-hidden="true"

@@ -11,13 +11,13 @@
       </feMerge>
     </filter>
   </defs>
-  <!-- Colours are the design tokens: desk #2c3a35, card #fbfbf8, green #1f5a46, ink #151515, ink-muted #545e5a. -->
-  <rect width="1200" height="630" fill="#2c3a35"/>
-  <rect x="200" y="115" width="800" height="400" rx="28" fill="#fbfbf8" filter="url(#card-shadow)"/>
+  <!-- Colours are the design tokens: desk #212833, card #fbfbf9, accent #1d3a63, ink #13161b, ink-muted #525a65. -->
+  <rect width="1200" height="630" fill="#212833"/>
+  <rect x="200" y="115" width="800" height="400" rx="28" fill="#fbfbf9" filter="url(#card-shadow)"/>
   <g font-family="'Hanken Grotesk', system-ui, sans-serif" text-anchor="middle">
-    <circle cx="600" cy="215" r="46" fill="#fbfbf8" stroke="#1f5a46" stroke-width="4"/>
-    <text x="600" y="226" font-size="32" font-weight="800" fill="#1f5a46" letter-spacing="0.64">IJ</text>
-    <text x="600" y="360" font-size="80" font-weight="800" fill="#151515" letter-spacing="-2">Ignacio Jiménez</text>
-    <text x="600" y="425" font-size="40" font-weight="500" fill="#545e5a">Webs y automatizaciones</text>
+    <circle cx="600" cy="215" r="46" fill="#fbfbf9" stroke="#1d3a63" stroke-width="4"/>
+    <text x="600" y="226" font-size="32" font-weight="800" fill="#1d3a63" letter-spacing="0.64">IJ</text>
+    <text x="600" y="360" font-size="80" font-weight="800" fill="#13161b" letter-spacing="-2">Ignacio Jiménez</text>
+    <text x="600" y="425" font-size="40" font-weight="500" fill="#525a65">Webs y automatizaciones</text>
   </g>
 </svg>

@@ -5,21 +5,21 @@
  * parses this file and guards the values and the WCAG AA contrast pairs.
  */
 @theme {
-  /* Two materials (desk, card) and one green. Default palette is cleared. */
+  /* Two materials (desk, card) and one accent. Default palette is cleared. */
   --color-*: initial;
-  --color-desk: #2c3a35;
-  --color-desk-deep: #222e2a;
-  --color-desk-line: #43534d;
-  --color-on-desk: #f2f5f3;
-  --color-on-desk-muted: #b9c6c0;
-  --color-card: #fbfbf8;
-  --color-card-line: #e2e4de;
-  --color-ink: #151515;
-  --color-ink-muted: #545e5a;
-  --color-green: #1f5a46;
-  --color-green-deep: #174536;
-  --color-on-green: #ffffff;
-  --color-focus-on-desk: #8fd1b5;
+  --color-desk: #212833;
+  --color-desk-deep: #191f28;
+  --color-desk-line: #38414e;
+  --color-on-desk: #f2f4f7;
+  --color-on-desk-muted: #b6bfcc;
+  --color-card: #fbfbf9;
+  --color-card-line: #e1e3e6;
+  --color-ink: #13161b;
+  --color-ink-muted: #525a65;
+  --color-accent: #1d3a63;
+  --color-accent-deep: #142b4b;
+  --color-on-accent: #ffffff;
+  --color-focus-on-desk: #9dc3f0;
 
   /* Breakpoints: only the two the design uses (760px and 1024px). */
   --breakpoint-*: initial;
@@ -108,8 +108,8 @@
   }
 
   ::selection {
-    background: var(--color-green);
-    color: var(--color-on-green);
+    background: var(--color-focus-on-desk);
+    color: var(--color-ink);
   }
 
   a {
@@ -118,7 +118,7 @@
     text-decoration-thickness: 1px;
   }
 
-  /* Ring is focus-on-desk by default and green on card-material surfaces. */
+  /* Ring is focus-on-desk by default and accent on card-material surfaces. */
   :focus-visible {
     outline: 3px solid var(--focus-ring, var(--color-focus-on-desk));
     outline-offset: 3px;
@@ -126,7 +126,7 @@
   }
 
   [data-surface="card"] {
-    --focus-ring: var(--color-green);
+    --focus-ring: var(--color-accent);
   }
 
   /*
@@ -173,6 +173,91 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+
+    /*
+     * The dock appears and disappears while the visitor reads, so it keeps its
+     * 350ms ease-out fade instead of popping (D-150), with no movement. Only
+     * the duration is restored; properties and curve come from DockHandoff.
+     * !important reverses layer order: this must stay in the base layer and
+     * win on specificity over the `*` cut above.
+     */
+    [data-dock-state] {
+      translate: none !important;
+      transition-duration: 350ms !important;
+    }
+  }
+}
+
+/*
+ * Motion (step 5.2). Four from-only keyframes: the end state is the element's
+ * natural style, so `animation: none` leaves it visible and settled. Only
+ * opacity and transform move. Timed gestures use the one curve; scroll-linked
+ * gestures are linear because the scroll position is the clock.
+ */
+@keyframes enter-card {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes enter-note {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes turn-card {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(-10deg);
+  }
+}
+
+@layer components {
+  .enter-card {
+    animation: enter-card 500ms var(--ease-out-expo) backwards;
+  }
+
+  .enter-note {
+    animation: enter-note 300ms var(--ease-out-expo) backwards;
+  }
+
+  /* No fallback elsewhere: without view timelines the content is just there. */
+  @supports (animation-timeline: view()) {
+    /* `animation` is a shorthand and resets timeline/range: keep it first. */
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    .turn-card {
+      transform-origin: left center;
+      animation: turn-card linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 20%;
+    }
+  }
+
+  /*
+   * Scroll-driven animations ignore duration, so the global 0.01ms rule is
+   * not enough: switch them off. Same specificity, so this block stays last.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .enter-card,
+    .enter-note,
+    .reveal,
+    .turn-card {
+      animation: none;
     }
   }
 }

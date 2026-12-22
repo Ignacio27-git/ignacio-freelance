@@ -3,12 +3,12 @@ import { contrastRatio, hexToRgb, meets, relativeLuminance } from "@/lib/contras
 
 describe("contrast helpers", () => {
   it("parses 6-digit and 3-digit hex colours", () => {
-    expect(hexToRgb("#2c3a35")).toEqual([44, 58, 53]);
+    expect(hexToRgb("#212833")).toEqual([33, 40, 51]);
     expect(hexToRgb("#fff")).toEqual([255, 255, 255]);
   });
 
   it("rejects malformed hex values", () => {
-    expect(() => hexToRgb("2c3a35")).toThrow();
+    expect(() => hexToRgb("212833")).toThrow();
     expect(() => hexToRgb("#12345")).toThrow();
   });
 

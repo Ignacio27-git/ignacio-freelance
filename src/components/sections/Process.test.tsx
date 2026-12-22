@@ -64,3 +64,17 @@ describe("Process", () => {
     for (const value of values) expect(source, value).not.toContain(value);
   });
 });
+
+describe("Process motion classes (PM-2.c)", () => {
+  it("reveals the heading and each step, never the section or the list", () => {
+    const { container } = render(<Process />);
+    const revealed = [...container.querySelectorAll(".reveal")];
+    expect(revealed).toHaveLength(1 + howIWork.steps.length);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("reveal");
+    for (const li of screen.getAllByRole("listitem")) {
+      expect(li).toHaveClass("reveal");
+    }
+    expect(container.querySelector("ol")).not.toHaveClass("reveal");
+    expect(container.querySelector("section")).not.toHaveClass("reveal");
+  });
+});

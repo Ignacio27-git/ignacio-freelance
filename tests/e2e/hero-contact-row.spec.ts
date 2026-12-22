@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settleAnimations } from "./support/motion";
 
 // Hero contact row (hero-contact-row HC-1..HC-7): width x root-font matrix.
 // Mobile project only: the matrix sets its own viewport sizes.
@@ -47,6 +48,7 @@ for (const { width, height } of WIDTHS) {
         await page.goto("/");
         await page.addStyleTag({ content: `html{font-size:${root}%}` });
         await page.evaluate(() => document.fonts.ready);
+        await settleAnimations(page);
 
         const m: Measures = await page.evaluate(() => {
           const box = (r: DOMRect) => ({

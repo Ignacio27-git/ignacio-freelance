@@ -15,11 +15,11 @@ export function FinalCta() {
   return (
     <section
       aria-labelledby="final-cta-title"
-      className="px-gutter pt-section wide:px-gutter-wide wide:pt-section-wide"
+      className="overflow-x-clip px-gutter pt-section wide:px-gutter-wide wide:pt-section-wide"
     >
       <div
         data-surface="card"
-        className="mx-auto max-w-card rounded-card bg-card px-6 pt-7 pb-6 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-9"
+        className="turn-card mx-auto max-w-card rounded-card bg-card px-6 pt-7 pb-6 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-9"
       >
         <div className="flex items-center gap-3.5">
           <Monogram />

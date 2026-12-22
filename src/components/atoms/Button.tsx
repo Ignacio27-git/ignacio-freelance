@@ -29,10 +29,10 @@ type AsButton = Shared & { href?: undefined } & Omit<
 export type ButtonProps = AsLink | AsButton;
 
 const BASE =
-  "inline-flex items-center justify-center font-bold transition-[background-color,transform] duration-200 ease-out-expo motion-safe:active:scale-[0.985]";
+  "inline-flex items-center justify-center font-bold transition-[background-color,scale] duration-[200ms,160ms] ease-out-expo motion-safe:active:scale-[0.985]";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "gap-2.5 rounded-button bg-green px-5 text-on-green hover:bg-green-deep active:bg-green-deep",
+  primary: "gap-2.5 rounded-button bg-accent px-5 text-on-accent hover:bg-accent-deep active:bg-accent-deep",
   // Text action: never a second filled button (DESIGN.md, acción secundaria).
   secondary: "gap-2 text-current hover:underline active:underline",
 };

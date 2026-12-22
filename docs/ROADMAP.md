@@ -696,6 +696,80 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
+# Fase 5 — Renovación visual
+
+Rama: `feature-5-visual-refresh`. Al terminar esta fase la web transmite un servicio de nivel alto: paleta renovada y movimiento cuidado, sin perder el concepto de «La tarjeta de visita» (D-20) ni el rendimiento del lanzamiento.
+
+Alcance elegido por el usuario el 2026-12-22: **evolucionar**, no rediseñar. Se mantiene el concepto de la tarjeta, la tipografía y la estructura de las ocho secciones; cambian el color principal (el verde), la paleta que lo acompaña y se añaden movimiento y microinteracciones. Las skills ya instaladas bastan (`impeccable`, `emil-design-eng`, `apple-design`, `find-animation-opportunities`, `animate`, `review-animations`, `mobile-native`); no se instalan skills de terceros.
+
+## [x] 5.1 · Paleta evolucionada
+
+**Objetivo.** Sustituir el verde principal por un acento que transmita más nivel y ajustar la paleta que lo rodea, manteniendo la tarjeta de cartulina sobre la mesa.
+
+**Cambio SDD.** `palette-refresh`
+
+**Entregables.**
+- Dos o tres alternativas de paleta presentadas con `impeccable` sobre la página real (capturas a 412 px y 1280 px); el usuario elige.
+- Decisión nueva que sustituye la parte de color de D-20 (y, si cambia la mesa, D-61 `themeColor`).
+- `DESIGN.md`, tokens de `src/app/globals.css` y parejas del test de contraste (D-63) actualizados; contraste AA en verde.
+- Activos de marca regenerados si usan el color (`assets/brand/og-card.svg`, `src/app/icon.svg`, `pnpm assets:brand`; D-115, D-116) y monograma (D-58).
+
+**Depende de.** Fase 4.
+
+**Notas:**
+- Cambio SDD `palette-refresh`, rama `feature-5-visual-refresh`, PR único. Paleta «azul tinta» elegida por el usuario; decisión D-143 (sustituye solo el color de D-20) con notas de color en D-58, D-61, D-63, D-64, D-114 y D-132.
+- Tokens `green*` renombrados a `accent`, `accent-deep` y `on-accent`; `desk` pasa a `#212833` y `themeColor` a `#212833`. 15 parejas de contraste AA (se añade `ink` sobre `focus-on-desk` por la selección de texto, que ahora usa `focus-on-desk` con texto `ink`).
+- Nuevo guardián `SM-4.6` en `tests/architecture/brand-assets.contract.test.ts`: los colores hex de `icon.svg`, `og-card.svg` y `DESK` deben pertenecer a la paleta leída de `globals.css`. Los rasters no se inspeccionan: se regeneran con `pnpm assets:brand` en el mismo cambio y se revisan a ojo (`opengraph-image.png`, `apple-icon.png`, `favicon.ico` en azul, sin verde).
+- `DESIGN.md`, `.impeccable/design.json` (edición en el sitio, rampas OKLCH recalculadas), la ficha `.impeccable/surfaces/src-app-page-tsx.md` y `docs/ARCHITECTURE.md` actualizados. `docs/design/reference.html` queda intacto (D-56).
+- Cerrado el 2026-12-22: verificación PASS WITH WARNINGS, sin críticos; PR pendiente de abrir con permiso del usuario.
+
+**Prompt de arranque.**
+
+```text
+Paso 5.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: evolucionar la paleta. El verde principal (#1f5a46) no me convence; quiero un acento que transmita un servicio de nivel alto, manteniendo el concepto de «La tarjeta de visita» (D-20).
+Usa la skill impeccable para presentarme dos o tres alternativas sobre la página real (412 px y 1280 px) antes de proponer el cambio SDD palette-refresh.
+Mantén el contraste AA (D-63) y regenera los activos de marca si usan el color.
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [x] 5.2 · Movimiento y microinteracciones
+
+**Objetivo.** Añadir movimiento que haga la experiencia más cuidada y memorable: entrada de la tarjeta, aparición de secciones al hacer scroll, respuesta al pulsar y al pasar el ratón, sin distraer del contacto.
+
+**Cambio SDD.** `motion-polish`
+
+**Entregables.**
+- Inventario de oportunidades con `find-animation-opportunities` y propuesta con valores exactos; el usuario elige cuáles entran.
+- Implementación con CSS primero y JavaScript mínimo solo donde haga falta (sin librerías de animación salvo aprobación expresa), respetando los vetos de los tests de higiene (D-136).
+- `prefers-reduced-motion` respetado en todas las animaciones, con test.
+- Sin regresión de rendimiento: Lighthouse móvil y escritorio sin bajar de los umbrales de 4.1, CLS 0 (`pnpm lighthouse`).
+- Revisión final con `review-animations` y comprobación en el móvil real.
+
+**Depende de.** 5.1.
+
+**Notas:** 2026-12-22 · Cambio SDD `motion-polish` aplicado con Strict TDD en `feature-5-visual-refresh`. Cerrado el 2026-12-22: verificación PASS WITH WARNINGS (sin críticos), revisión con `review-animations` aprobada y comprobación en el móvil real hecha; ciclo SDD archivado. Queda pendiente en `docs/real-device-checklist.md` la fila de movimiento reducido (en el iPhone no llegó a activarse), que bloquea el lanzamiento y no el merge (D-133). PR pendiente de abrir con permiso del usuario. La revisión con `review-animations` aprueba el movimiento; su único ajuste (relleno `backwards` en las entradas del Hero) está aplicado (D-149). D-144 a D-150 tomadas. Prueba en móvil real sobre la vista previa de la rama: todo correcto salvo que el botón fijo «aparecía de golpe». Se atribuyó primero al modo reducido y tres ajustes allí no cambiaron nada; una página de diagnóstico temporal (rama `diag-dock-fade`, no se fusiona) mostró que en el iPhone `prefers-reduced-motion` no estaba activo y que el golpe era la curva del relevo normal (200 ms con `ease-out-expo`, ~0,83 de opacidad a 60 ms). Corregido a 350 ms con `ease-out` en ambos modos, sin desplazamiento con movimiento reducido (D-150). Comprobado en el iPhone: el usuario lo da por bueno. Observación: `a11y.spec.ts` sobre `/whatsapp` falla de forma intermitente con muchos workers en paralelo (contexto destruido por la redirección); pasa en serie y ocurre igual sin este cambio. Lighthouse móvil (mediana de 3): antes LCP 785 ms, rendimiento 1, CLS 0, accesibilidad 1; después LCP 773 ms, rendimiento 0,99, CLS 0, accesibilidad 1; no hizo falta la variante solo de desplazamiento.
+- Desviación 1: el e2e pedía opacidad >= 0,99 en la tarjeta final al ocultarse el botón fijo; en el Pixel 7 se mide ~0,83 (0,92 con el botón entero a la vista, 1 unos 40 px después). Resuelta por decisión del usuario: el rango del giro pasa a `entry 10% cover 20%`, la tarjeta queda a opacidad 1 en ambos puntos y los suelos del e2e suben a 0,95 y 0,99 (D-148).
+- Desviación 2: `reducedMotion: 'reduce'` por defecto hizo intermitentes `hero-contact-row` y `viewports` (HO-2b.a) porque el recorte global deja las transiciones en 0,01 ms; se añadió `settleAnimations` en `tests/e2e/support/motion.ts`.
+- Desviación 3: `Button` y su test viven en `src/components/atoms/`.
+- Entorno: el puerto 4173 estaba ocupado por un `serve` ajeno; Lighthouse se ejecutó con una copia temporal del script en el puerto 4174 (no versionada, ya borrada).
+
+**Prompt de arranque.**
+
+```text
+Paso 5.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: añadir movimiento y microinteracciones de calidad a la landing (con la paleta del paso 5.1).
+Usa find-animation-opportunities para proponerme qué animar, con valores exactos, antes de proponer el cambio SDD motion-polish. Después implementa con animate y emil-design-eng y revisa con review-animations.
+CSS primero; ninguna librería de animación sin mi aprobación. Respeta prefers-reduced-motion, los vetos de higiene (D-136) y los umbrales de Lighthouse del paso 4.1 (CLS 0).
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
 ## Candidatas
 
 Lista sin orden. Se priorizan más adelante.
@@ -767,3 +841,8 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-02 | 4.2 | Una ejecución de las cuatro del E2E final falló en axe sobre `/whatsapp` en escritorio, página sin botón fijo | No guarda relación con este cambio: la página redirige tras 1,5 s y la comprobación compite con la navegación. Pasó en las otras tres ejecuciones |
 | 2026-12-03 | 4.3 | El paso, previsto sin cambio SDD, abre `hero-contact-row` (D-142) en la rama `feature-4-launch-closeout` y lo entrega en el PR de cierre de la fase | Nota del usuario en el iPhone: el número y «Llamar ahora» se partían y la etiqueta quedaba pegada al botón. El usuario eligió hacerlo dentro del 4.3 |
 | 2026-12-03 | 4.3 | Los tests unitarios del cambio se llaman HS-8.a–d y no HC-* como la especificación | Siguen la convención de `Hero.test.tsx`; verify comprobó que todos los escenarios HC tienen cobertura |
+| 2026-12-22 | 5 | Se añade la fase 5 «Renovación visual» (pasos 5.1 paleta y 5.2 movimiento) tras el lanzamiento | El usuario ve la web demasiado básica y no le convence el verde; elige evolucionar la dirección D-20 en lugar de rediseñarla |
+| 2026-12-22 | 5.1 | La palabra «pizarra» se conserva para la mesa aunque ahora es azulada, y `pnpm assets:brand` se ejecuta en local durante el apply | Decisión del usuario sobre las dos preguntas abiertas del diseño de `palette-refresh`; no cambia el alcance del paso |
+| 2026-12-22 | 5.2 | La suite E2E corre por defecto con `reducedMotion: 'reduce'` y el movimiento se prueba en un spec propio (`tests/e2e/motion.spec.ts`); `hero-contact-row` y `viewports` esperan a que terminen las transiciones antes de medir (`tests/e2e/support/motion.ts`) | Las animaciones nuevas competían con los tests que miden geometría y con axe; el recorte global de 0,01 ms dejaba transiciones que hacían intermitentes esas medidas |
+| 2026-12-22 | 5.2 | Se cambia `DockHandoff.tsx` (solo sus clases de transición), que el diseño de `motion-polish` dejaba intacto: el relevo del botón fijo pasa a 350 ms con `ease-out` y conserva el fundido con movimiento reducido (D-150) | En el iPhone el relevo de 200 ms con `ease-out-expo` se veía como un golpe; se localizó con una rama de diagnóstico temporal (`diag-dock-fade`, borrada, nunca fusionada) |
+| 2026-12-22 | 5.2 | El paso se cierra con la fila de movimiento reducido de `docs/real-device-checklist.md` sin comprobar | Decisión del usuario: en el iPhone no llegó a activarse `prefers-reduced-motion`; bloquea el lanzamiento, no el merge (D-133) |

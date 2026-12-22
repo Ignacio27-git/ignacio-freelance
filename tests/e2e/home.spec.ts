@@ -901,41 +901,142 @@ test.describe("dock handoff", () => {
     ).toBe("/aviso-legal");
   });
 
-  test("HO-6.a animates only opacity, translate and visibility in under 300ms, with no delay", async ({
-    page,
-  }) => {
-    await page.goto("/");
+  // Default is reduced motion (playwright.config.ts): HO-6.a measures the real
+  // transition, so it opts back in or it would pass against the 0.01ms override.
+  test.describe("with motion", () => {
+    test.use({ reducedMotion: "no-preference" });
 
-    const transition = await page.locator(DOCK).evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        properties: style.transitionProperty.split(",").map((p) => p.trim()),
-        durations: style.transitionDuration
-          .split(",")
-          .map((d) => Number.parseFloat(d) * 1000),
-        delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
-      };
+    test("HO-6.a animates only opacity, translate and visibility in 350ms ease-out, with no delay", async ({
+      page,
+    }) => {
+      await page.goto("/");
+  
+      const transition = await page.locator(DOCK).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          properties: style.transitionProperty.split(",").map((p) => p.trim()),
+          durations: style.transitionDuration
+            .split(",")
+            .map((d) => Number.parseFloat(d) * 1000),
+          delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
+          easings: style.transitionTimingFunction.split(",").map((e) => e.trim()),
+        };
+      });
+      expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
+      for (const duration of transition.durations) expect(duration).toBe(350);
+      for (const easing of transition.easings) expect(easing).toBe("ease-out");
+      expect(transition.delays.every((delay) => delay === 0)).toBe(true);
     });
-    expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
-    for (const duration of transition.durations) {
-      expect(duration).toBeGreaterThan(0);
-      expect(duration).toBeLessThan(300);
-    }
-    expect(transition.delays.every((delay) => delay === 0)).toBe(true);
+
+    // Measured on a real iPhone (iOS 27.2): the 200ms ease-out-expo handoff
+    // reached 0.83 opacity at 60ms and read as a pop.
+    test("HO-6.e the handoff is still midway at 100ms", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const opacity = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 100;
+        return Number(getComputedStyle(el).opacity);
+      });
+      expect(opacity).not.toBeNull();
+      expect(opacity!).toBeGreaterThan(0.25);
+      expect(opacity!).toBeLessThan(0.75);
+    });
   });
 
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    test("HO-6.b switches instantly", async ({ page }) => {
+    // D-150: the dock keeps the same 350ms ease-out fade with no movement, so
+    // it never pops in or out abruptly.
+    test("HO-6.b keeps the 350ms ease-out fade without moving", async ({ page }) => {
       await page.goto("/");
 
-      const durations = await page.locator(DOCK).evaluate((el) =>
-        getComputedStyle(el)
-          .transitionDuration.split(",")
-          .map((d) => Number.parseFloat(d) * 1000),
-      );
-      for (const duration of durations) expect(duration).toBeLessThanOrEqual(0.01 + 1e-9);
+      const style = await page.locator(DOCK).evaluate((el) => {
+        const computed = getComputedStyle(el);
+        return {
+          properties: computed.transitionProperty.split(",").map((p) => p.trim()),
+          durations: computed.transitionDuration
+            .split(",")
+            .map((d) => Number.parseFloat(d) * 1000),
+          easing: computed.transitionTimingFunction,
+          translate: computed.translate,
+        };
+      });
+      expect(style.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
+      // One value may apply to every listed property.
+      expect(style.durations.length).toBeGreaterThan(0);
+      for (const duration of style.durations) expect(duration).toBe(350);
+      for (const easing of style.easing.split(",")) expect(easing.trim()).toBe("ease-out");
+      expect(style.translate).toBe("none");
+    });
+
+    // The fade must be perceptible, not just present: a front-loaded curve
+    // (ease-out-expo over 200ms) reached ~0.9 within 100ms and read as a pop.
+    test("HO-6.c the reduced-motion fade is still midway at 100ms", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const opacity = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 100;
+        return Number(getComputedStyle(el).opacity);
+      });
+      expect(opacity).not.toBeNull();
+      expect(opacity!).toBeGreaterThan(0.25);
+      expect(opacity!).toBeLessThan(0.75);
+    });
+
+    // Visibility must not hide the fade: visible from the first frame on show,
+    // still visible halfway through the fade-out.
+    test("HO-6.d visibility never hides the fade in either direction", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const onShow = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        fade?.pause();
+        if (fade) fade.currentTime = 50;
+        return getComputedStyle(el).visibility;
+      });
+      expect(onShow).toBe("visible");
+
+      await page.locator(DOCK).evaluate((el) => el.getAnimations().forEach((a) => a.finish()));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expectDockState(page, "hidden");
+
+      const onHide = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 175;
+        return {
+          opacity: Number(getComputedStyle(el).opacity),
+          visibility: getComputedStyle(el).visibility,
+        };
+      });
+      expect(onHide).not.toBeNull();
+      expect(onHide!.opacity).toBeGreaterThan(0);
+      expect(onHide!.visibility).toBe("visible");
     });
   });
 
