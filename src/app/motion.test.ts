@@ -68,8 +68,16 @@ describe("dock under reduced motion (D-150)", () => {
 
   it("keeps a 350ms ease-out opacity fade and drops the movement", () => {
     expect(dock).toMatch(/transition-property:\s*opacity,\s*visibility\s*!important/);
-    expect(dock).toMatch(/transition-duration:\s*350ms\s*!important/);
+    expect(dock).toMatch(/transition-duration:\s*350ms,\s*0s\s*!important/);
     expect(dock).toMatch(/transition-timing-function:\s*ease-out\s*!important/);
+  });
+
+  it("never interpolates visibility: it flips at once on show and after the fade on hide", () => {
+    // Some iOS Safari versions flip a transitioned `visibility` at 50% progress,
+    // so the dock stayed invisible while its opacity rose, then popped.
+    expect(dock).toMatch(/transition-delay:\s*0s,\s*350ms\s*!important/);
+    const shown = blockIn(baseReduced, /\[data-dock-state="visible"\]\s*\{/);
+    expect(shown).toMatch(/transition-delay:\s*0s\s*!important/);
     expect(dock).toMatch(/translate:\s*none\s*!important/);
   });
 

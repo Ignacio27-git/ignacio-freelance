@@ -952,8 +952,9 @@ test.describe("dock handoff", () => {
       expect(style.properties).toEqual(["opacity", "visibility"]);
       // One value applies to every listed property.
       expect(style.durations.length).toBeGreaterThan(0);
-      for (const duration of style.durations) expect(duration).toBe(350);
-      expect(style.easing).toBe("ease-out");
+      // Opacity fades 350ms; visibility never interpolates (0s step).
+      expect(style.durations).toEqual([350, 0]);
+      expect(style.easing.split(",").map((e) => e.trim())).toEqual(["ease-out", "ease-out"]);
       expect(style.translate).toBe("none");
     });
 
@@ -977,6 +978,45 @@ test.describe("dock handoff", () => {
       expect(opacity).not.toBeNull();
       expect(opacity!).toBeGreaterThan(0.25);
       expect(opacity!).toBeLessThan(0.75);
+    });
+
+    // Visibility must not hide the fade: visible from the first frame on show,
+    // still visible halfway through the fade-out.
+    test("HO-6.d visibility never hides the fade in either direction", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const onShow = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        fade?.pause();
+        if (fade) fade.currentTime = 50;
+        return getComputedStyle(el).visibility;
+      });
+      expect(onShow).toBe("visible");
+
+      await page.locator(DOCK).evaluate((el) => el.getAnimations().forEach((a) => a.finish()));
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expectDockState(page, "hidden");
+
+      const onHide = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 175;
+        return {
+          opacity: Number(getComputedStyle(el).opacity),
+          visibility: getComputedStyle(el).visibility,
+        };
+      });
+      expect(onHide).not.toBeNull();
+      expect(onHide!.opacity).toBeGreaterThan(0);
+      expect(onHide!.visibility).toBe("visible");
     });
   });
 
