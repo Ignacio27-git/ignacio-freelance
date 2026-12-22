@@ -717,6 +717,11 @@ Alcance elegido por el usuario el 2026-12-22: **evolucionar**, no rediseñar. Se
 **Depende de.** Fase 4.
 
 **Notas:**
+- Cambio SDD `palette-refresh`, rama `feature-5-visual-refresh`, PR único. Paleta «azul tinta» elegida por el usuario; decisión D-143 (sustituye solo el color de D-20) con notas de color en D-58, D-61, D-63, D-64, D-114 y D-132.
+- Tokens `green*` renombrados a `accent`, `accent-deep` y `on-accent`; `desk` pasa a `#212833` y `themeColor` a `#212833`. 15 parejas de contraste AA (se añade `ink` sobre `focus-on-desk` por la selección de texto, que ahora usa `focus-on-desk` con texto `ink`).
+- Nuevo guardián `SM-4.6` en `tests/architecture/brand-assets.contract.test.ts`: los colores hex de `icon.svg`, `og-card.svg` y `DESK` deben pertenecer a la paleta leída de `globals.css`. Los rasters no se inspeccionan: se regeneran con `pnpm assets:brand` en el mismo cambio y se revisan a ojo (`opengraph-image.png`, `apple-icon.png`, `favicon.ico` en azul, sin verde).
+- `DESIGN.md`, `.impeccable/design.json` (edición en el sitio, rampas OKLCH recalculadas), la ficha `.impeccable/surfaces/src-app-page-tsx.md` y `docs/ARCHITECTURE.md` actualizados. `docs/design/reference.html` queda intacto (D-56).
+- Pendiente de este paso: verify y archive del cambio SDD.
 
 **Prompt de arranque.**
 
@@ -833,3 +838,4 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-03 | 4.3 | El paso, previsto sin cambio SDD, abre `hero-contact-row` (D-142) en la rama `feature-4-launch-closeout` y lo entrega en el PR de cierre de la fase | Nota del usuario en el iPhone: el número y «Llamar ahora» se partían y la etiqueta quedaba pegada al botón. El usuario eligió hacerlo dentro del 4.3 |
 | 2026-12-03 | 4.3 | Los tests unitarios del cambio se llaman HS-8.a–d y no HC-* como la especificación | Siguen la convención de `Hero.test.tsx`; verify comprobó que todos los escenarios HC tienen cobertura |
 | 2026-12-22 | 5 | Se añade la fase 5 «Renovación visual» (pasos 5.1 paleta y 5.2 movimiento) tras el lanzamiento | El usuario ve la web demasiado básica y no le convence el verde; elige evolucionar la dirección D-20 en lugar de rediseñarla |
+| 2026-12-22 | 5.1 | La palabra «pizarra» se conserva para la mesa aunque ahora es azulada, y `pnpm assets:brand` se ejecuta en local durante el apply | Decisión del usuario sobre las dos preguntas abiertas del diseño de `palette-refresh`; no cambia el alcance del paso |
