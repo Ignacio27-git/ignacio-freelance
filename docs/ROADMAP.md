@@ -702,7 +702,7 @@ Rama: `feature-5-visual-refresh`. Al terminar esta fase la web transmite un serv
 
 Alcance elegido por el usuario el 2026-12-22: **evolucionar**, no rediseñar. Se mantiene el concepto de la tarjeta, la tipografía y la estructura de las ocho secciones; cambian el color principal (el verde), la paleta que lo acompaña y se añaden movimiento y microinteracciones. Las skills ya instaladas bastan (`impeccable`, `emil-design-eng`, `apple-design`, `find-animation-opportunities`, `animate`, `review-animations`, `mobile-native`); no se instalan skills de terceros.
 
-## [ ] 5.1 · Paleta evolucionada
+## [x] 5.1 · Paleta evolucionada
 
 **Objetivo.** Sustituir el verde principal por un acento que transmita más nivel y ajustar la paleta que lo rodea, manteniendo la tarjeta de cartulina sobre la mesa.
 
@@ -721,7 +721,7 @@ Alcance elegido por el usuario el 2026-12-22: **evolucionar**, no rediseñar. Se
 - Tokens `green*` renombrados a `accent`, `accent-deep` y `on-accent`; `desk` pasa a `#212833` y `themeColor` a `#212833`. 15 parejas de contraste AA (se añade `ink` sobre `focus-on-desk` por la selección de texto, que ahora usa `focus-on-desk` con texto `ink`).
 - Nuevo guardián `SM-4.6` en `tests/architecture/brand-assets.contract.test.ts`: los colores hex de `icon.svg`, `og-card.svg` y `DESK` deben pertenecer a la paleta leída de `globals.css`. Los rasters no se inspeccionan: se regeneran con `pnpm assets:brand` en el mismo cambio y se revisan a ojo (`opengraph-image.png`, `apple-icon.png`, `favicon.ico` en azul, sin verde).
 - `DESIGN.md`, `.impeccable/design.json` (edición en el sitio, rampas OKLCH recalculadas), la ficha `.impeccable/surfaces/src-app-page-tsx.md` y `docs/ARCHITECTURE.md` actualizados. `docs/design/reference.html` queda intacto (D-56).
-- Pendiente de este paso: verify y archive del cambio SDD.
+- Cerrado el 2026-12-22: verificación PASS WITH WARNINGS, sin críticos; PR pendiente de abrir con permiso del usuario.
 
 **Prompt de arranque.**
 
