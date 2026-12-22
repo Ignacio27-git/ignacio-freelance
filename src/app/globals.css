@@ -177,14 +177,17 @@
 
     /*
      * The dock appears and disappears while the visitor reads, so it keeps a
-     * gentle opacity fade instead of popping (D-150), with no movement.
-     * !important reverses layer order: this must stay in the base layer and
-     * win on specificity over the `*` cut above.
+     * gentle opacity fade instead of popping (D-150), with no movement. Plain
+     * ease-out over 350ms: the expo curve reaches ~0.9 within 100ms and, with
+     * no movement to carry it, reads as a pop. !important reverses layer
+     * order: this must stay in the base layer and win on specificity over the
+     * `*` cut above.
      */
     [data-dock-state] {
       translate: none !important;
       transition-property: opacity, visibility !important;
-      transition-duration: 200ms !important;
+      transition-duration: 350ms !important;
+      transition-timing-function: ease-out !important;
     }
   }
 }

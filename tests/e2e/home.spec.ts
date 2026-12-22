@@ -933,9 +933,9 @@ test.describe("dock handoff", () => {
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
-    // D-150: the dock keeps a 200ms opacity fade with no movement, so it never
-    // pops in or out abruptly.
-    test("HO-6.b fades opacity only, 200ms, without moving", async ({ page }) => {
+    // D-150: the dock keeps a 350ms ease-out opacity fade with no movement, so
+    // it never pops in or out abruptly.
+    test("HO-6.b fades opacity only, 350ms ease-out, without moving", async ({ page }) => {
       await page.goto("/");
 
       const style = await page.locator(DOCK).evaluate((el) => {
@@ -945,14 +945,38 @@ test.describe("dock handoff", () => {
           durations: computed.transitionDuration
             .split(",")
             .map((d) => Number.parseFloat(d) * 1000),
+          easing: computed.transitionTimingFunction,
           translate: computed.translate,
         };
       });
       expect(style.properties).toEqual(["opacity", "visibility"]);
       // One value applies to every listed property.
       expect(style.durations.length).toBeGreaterThan(0);
-      for (const duration of style.durations) expect(duration).toBe(200);
+      for (const duration of style.durations) expect(duration).toBe(350);
+      expect(style.easing).toBe("ease-out");
       expect(style.translate).toBe("none");
+    });
+
+    // The fade must be perceptible, not just present: a front-loaded curve
+    // (ease-out-expo over 200ms) reached ~0.9 within 100ms and read as a pop.
+    test("HO-6.c the reduced-motion fade is still midway at 100ms", async ({ page }) => {
+      await page.goto("/");
+      await expectDockState(page, "hidden");
+      await scrollToMid(page);
+      await expectDockState(page, "visible");
+
+      const opacity = await page.locator(DOCK).evaluate((el) => {
+        const fade = el
+          .getAnimations()
+          .find((a) => (a as CSSTransition).transitionProperty === "opacity");
+        if (!fade) return null;
+        fade.pause();
+        fade.currentTime = 100;
+        return Number(getComputedStyle(el).opacity);
+      });
+      expect(opacity).not.toBeNull();
+      expect(opacity!).toBeGreaterThan(0.25);
+      expect(opacity!).toBeLessThan(0.75);
     });
   });
 

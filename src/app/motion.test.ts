@@ -66,9 +66,10 @@ describe("dock under reduced motion (D-150)", () => {
   const baseReduced = blockIn(base, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{/);
   const dock = blockIn(baseReduced, /\[data-dock-state\]\s*\{/);
 
-  it("keeps a 200ms opacity fade and drops the movement", () => {
+  it("keeps a 350ms ease-out opacity fade and drops the movement", () => {
     expect(dock).toMatch(/transition-property:\s*opacity,\s*visibility\s*!important/);
-    expect(dock).toMatch(/transition-duration:\s*200ms\s*!important/);
+    expect(dock).toMatch(/transition-duration:\s*350ms\s*!important/);
+    expect(dock).toMatch(/transition-timing-function:\s*ease-out\s*!important/);
     expect(dock).toMatch(/translate:\s*none\s*!important/);
   });
 
