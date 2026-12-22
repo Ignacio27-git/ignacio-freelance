@@ -5,21 +5,21 @@
  * parses this file and guards the values and the WCAG AA contrast pairs.
  */
 @theme {
-  /* Two materials (desk, card) and one green. Default palette is cleared. */
+  /* Two materials (desk, card) and one accent. Default palette is cleared. */
   --color-*: initial;
-  --color-desk: #2c3a35;
-  --color-desk-deep: #222e2a;
-  --color-desk-line: #43534d;
-  --color-on-desk: #f2f5f3;
-  --color-on-desk-muted: #b9c6c0;
-  --color-card: #fbfbf8;
-  --color-card-line: #e2e4de;
-  --color-ink: #151515;
-  --color-ink-muted: #545e5a;
-  --color-green: #1f5a46;
-  --color-green-deep: #174536;
-  --color-on-green: #ffffff;
-  --color-focus-on-desk: #8fd1b5;
+  --color-desk: #212833;
+  --color-desk-deep: #191f28;
+  --color-desk-line: #38414e;
+  --color-on-desk: #f2f4f7;
+  --color-on-desk-muted: #b6bfcc;
+  --color-card: #fbfbf9;
+  --color-card-line: #e1e3e6;
+  --color-ink: #13161b;
+  --color-ink-muted: #525a65;
+  --color-accent: #1d3a63;
+  --color-accent-deep: #142b4b;
+  --color-on-accent: #ffffff;
+  --color-focus-on-desk: #9dc3f0;
 
   /* Breakpoints: only the two the design uses (760px and 1024px). */
   --breakpoint-*: initial;
@@ -108,8 +108,8 @@
   }
 
   ::selection {
-    background: var(--color-green);
-    color: var(--color-on-green);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   a {
@@ -118,7 +118,7 @@
     text-decoration-thickness: 1px;
   }
 
-  /* Ring is focus-on-desk by default and green on card-material surfaces. */
+  /* Ring is focus-on-desk by default and accent on card-material surfaces. */
   :focus-visible {
     outline: 3px solid var(--focus-ring, var(--color-focus-on-desk));
     outline-offset: 3px;
@@ -126,7 +126,7 @@
   }
 
   [data-surface="card"] {
-    --focus-ring: var(--color-green);
+    --focus-ring: var(--color-accent);
   }
 
   /*

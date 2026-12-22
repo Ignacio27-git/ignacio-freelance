@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { contrastRatio } from "@/lib/contrast";
 
@@ -52,19 +54,19 @@ const colors = new Map(
 );
 
 const EXPECTED_COLORS: Record<string, string> = {
-  desk: "#2c3a35",
-  "desk-deep": "#222e2a",
-  "desk-line": "#43534d",
-  "on-desk": "#f2f5f3",
-  "on-desk-muted": "#b9c6c0",
-  card: "#fbfbf8",
-  "card-line": "#e2e4de",
-  ink: "#151515",
-  "ink-muted": "#545e5a",
-  green: "#1f5a46",
-  "green-deep": "#174536",
-  "on-green": "#ffffff",
-  "focus-on-desk": "#8fd1b5",
+  desk: "#212833",
+  "desk-deep": "#191f28",
+  "desk-line": "#38414e",
+  "on-desk": "#f2f4f7",
+  "on-desk-muted": "#b6bfcc",
+  card: "#fbfbf9",
+  "card-line": "#e1e3e6",
+  ink: "#13161b",
+  "ink-muted": "#525a65",
+  accent: "#1d3a63",
+  "accent-deep": "#142b4b",
+  "on-accent": "#ffffff",
+  "focus-on-desk": "#9dc3f0",
 };
 
 function color(name: string): string {
@@ -93,8 +95,30 @@ describe("DT-1 semantic colours", () => {
 
   it("DT-1.b has no green-tint and no dark-scheme rules", () => {
     expect(css).not.toContain("green-tint");
+    expect(css).not.toContain("--color-green");
     expect(css).not.toContain("prefers-color-scheme");
     expect(css).not.toMatch(/\bdark:/);
+  });
+});
+
+describe("DT-1.c no green token or class", () => {
+  const ROOT = fileURLToPath(new URL("../", import.meta.url));
+  const SELF = "app/design-tokens.test.ts";
+
+  function walk(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      return /\.(css|tsx?)$/.test(entry.name) ? [full] : [];
+    });
+  }
+
+  it("has no green token or utility anywhere in src", () => {
+    const offenders = walk(ROOT)
+      .filter((file) => relative(ROOT, file).replaceAll("\\", "/") !== SELF)
+      .filter((file) => /green/i.test(readFileSync(file, "utf8")))
+      .map((file) => relative(ROOT, file));
+    expect(offenders).toEqual([]);
   });
 });
 
@@ -208,7 +232,7 @@ describe("DT-7 base layer", () => {
       /:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--focus-ring, var\(--color-focus-on-desk\)\)/s,
     );
     expect(css).toMatch(
-      /\[data-surface="card"\]\s*\{[^}]*--focus-ring:\s*var\(--color-green\)/s,
+      /\[data-surface="card"\]\s*\{[^}]*--focus-ring:\s*var\(--color-accent\)/s,
     );
   });
 
@@ -273,14 +297,14 @@ describe("DT-8 AA contrast guarantee", () => {
     ["on-desk-muted", "desk-deep", "text"],
     ["ink", "card", "text"],
     ["ink-muted", "card", "text"],
-    ["green", "card", "text"],
-    ["green-deep", "card", "text"],
-    ["on-green", "green", "text"],
-    ["on-green", "green-deep", "text"],
-    ["green", "card", "ui"],
+    ["accent", "card", "text"],
+    ["accent-deep", "card", "text"],
+    ["on-accent", "accent", "text"],
+    ["on-accent", "accent-deep", "text"],
+    ["accent", "card", "ui"],
     ["focus-on-desk", "desk", "focus"],
     ["focus-on-desk", "desk-deep", "focus"],
-    ["green", "card", "focus"],
+    ["accent", "card", "focus"],
   ];
 
   it("DT-8.a every pair meets its threshold", () => {

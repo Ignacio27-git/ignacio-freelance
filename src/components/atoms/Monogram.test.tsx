@@ -12,9 +12,9 @@ describe("Monogram", () => {
       "size-11.5",
       "rounded-circle",
       "border-2",
-      "border-green",
+      "border-accent",
       "bg-card",
-      "text-green",
+      "text-accent",
       "font-extrabold",
     );
   });

@@ -34,7 +34,7 @@ describe("Button", () => {
     expect(button).toBeDisabled();
   });
 
-  it("UA-1.c primary has the green background and secondary does not", () => {
+  it("UA-1.c primary has the accent background and secondary does not", () => {
     render(
       <>
         <Button>Primary</Button>
@@ -43,8 +43,8 @@ describe("Button", () => {
     );
     const primary = screen.getByRole("button", { name: "Primary" });
     const secondary = screen.getByRole("button", { name: "Secondary" });
-    expect(primary).toHaveClass("bg-green", "text-on-green");
-    expect(secondary).not.toHaveClass("bg-green");
+    expect(primary).toHaveClass("bg-accent", "text-on-accent");
+    expect(secondary).not.toHaveClass("bg-accent");
     expect(secondary.className).not.toMatch(/(^|\s)bg-/);
   });
 
@@ -153,7 +153,7 @@ describe("Button", () => {
         X
       </Button>,
     );
-    expect(screen.getByTestId("b")).toHaveClass("w-full", "bg-green");
+    expect(screen.getByTestId("b")).toHaveClass("w-full", "bg-accent");
   });
 
   it("LS-B2 target _blank appends a visually hidden hint after the label", () => {
@@ -187,7 +187,7 @@ describe("Button", () => {
   it("DS-B4 primary darkens when pressed and keeps the motion-safe scale", () => {
     render(<Button>Primary</Button>);
     expect(screen.getByRole("button")).toHaveClass(
-      "active:bg-green-deep",
+      "active:bg-accent-deep",
       "motion-safe:active:scale-[0.985]",
     );
   });
