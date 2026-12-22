@@ -212,11 +212,11 @@
 
 @layer components {
   .enter-card {
-    animation: enter-card 500ms var(--ease-out-expo) both;
+    animation: enter-card 500ms var(--ease-out-expo) backwards;
   }
 
   .enter-note {
-    animation: enter-note 300ms var(--ease-out-expo) both;
+    animation: enter-note 300ms var(--ease-out-expo) backwards;
   }
 
   /* No fallback elsewhere: without view timelines the content is just there. */

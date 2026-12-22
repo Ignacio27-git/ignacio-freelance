@@ -58,11 +58,10 @@ test.describe("with motion", () => {
 
     const card = await readStyle(page, HERO_CARD);
     expect(card.animationName).toBe("enter-card");
-    // The entrance ran (it is still listed because of fill-mode both).
-    const ran = await page
-      .locator(HERO_CARD)
-      .evaluate((el) => el.getAnimations().map((a) => (a as CSSAnimation).animationName));
-    expect(ran).toEqual(["enter-card"]);
+    // Fill-mode backwards: once finished, the entrance is released.
+    await expect
+      .poll(() => page.locator(HERO_CARD).evaluate((el) => el.getAnimations().length))
+      .toBe(0);
   });
 
   test("PM-1.c the settled hero card is in its final geometry", async ({ page }) => {

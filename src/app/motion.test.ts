@@ -64,10 +64,10 @@ describe("motion keyframes (PM-4.a)", () => {
 describe("timed gestures (PM-1, PM-4.b)", () => {
   it("runs the card entrance 500ms and the note 300ms on the single curve", () => {
     expect(rule(components, ".enter-card")).toMatch(
-      /animation:\s*enter-card\s+500ms\s+var\(--ease-out-expo\)\s+both/,
+      /animation:\s*enter-card\s+500ms\s+var\(--ease-out-expo\)\s+backwards/,
     );
     expect(rule(components, ".enter-note")).toMatch(
-      /animation:\s*enter-note\s+300ms\s+var\(--ease-out-expo\)\s+both/,
+      /animation:\s*enter-note\s+300ms\s+var\(--ease-out-expo\)\s+backwards/,
     );
   });
 
