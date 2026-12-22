@@ -696,6 +696,71 @@ Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.m
 
 ---
 
+# Fase 5 — Renovación visual
+
+Rama: `feature-5-visual-refresh`. Al terminar esta fase la web transmite un servicio de nivel alto: paleta renovada y movimiento cuidado, sin perder el concepto de «La tarjeta de visita» (D-20) ni el rendimiento del lanzamiento.
+
+Alcance elegido por el usuario el 2026-12-22: **evolucionar**, no rediseñar. Se mantiene el concepto de la tarjeta, la tipografía y la estructura de las ocho secciones; cambian el color principal (el verde), la paleta que lo acompaña y se añaden movimiento y microinteracciones. Las skills ya instaladas bastan (`impeccable`, `emil-design-eng`, `apple-design`, `find-animation-opportunities`, `animate`, `review-animations`, `mobile-native`); no se instalan skills de terceros.
+
+## [ ] 5.1 · Paleta evolucionada
+
+**Objetivo.** Sustituir el verde principal por un acento que transmita más nivel y ajustar la paleta que lo rodea, manteniendo la tarjeta de cartulina sobre la mesa.
+
+**Cambio SDD.** `palette-refresh`
+
+**Entregables.**
+- Dos o tres alternativas de paleta presentadas con `impeccable` sobre la página real (capturas a 412 px y 1280 px); el usuario elige.
+- Decisión nueva que sustituye la parte de color de D-20 (y, si cambia la mesa, D-61 `themeColor`).
+- `DESIGN.md`, tokens de `src/app/globals.css` y parejas del test de contraste (D-63) actualizados; contraste AA en verde.
+- Activos de marca regenerados si usan el color (`assets/brand/og-card.svg`, `src/app/icon.svg`, `pnpm assets:brand`; D-115, D-116) y monograma (D-58).
+
+**Depende de.** Fase 4.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 5.1 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: evolucionar la paleta. El verde principal (#1f5a46) no me convence; quiero un acento que transmita un servicio de nivel alto, manteniendo el concepto de «La tarjeta de visita» (D-20).
+Usa la skill impeccable para presentarme dos o tres alternativas sobre la página real (412 px y 1280 px) antes de proponer el cambio SDD palette-refresh.
+Mantén el contraste AA (D-63) y regenera los activos de marca si usan el color.
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
+## [ ] 5.2 · Movimiento y microinteracciones
+
+**Objetivo.** Añadir movimiento que haga la experiencia más cuidada y memorable: entrada de la tarjeta, aparición de secciones al hacer scroll, respuesta al pulsar y al pasar el ratón, sin distraer del contacto.
+
+**Cambio SDD.** `motion-polish`
+
+**Entregables.**
+- Inventario de oportunidades con `find-animation-opportunities` y propuesta con valores exactos; el usuario elige cuáles entran.
+- Implementación con CSS primero y JavaScript mínimo solo donde haga falta (sin librerías de animación salvo aprobación expresa), respetando los vetos de los tests de higiene (D-136).
+- `prefers-reduced-motion` respetado en todas las animaciones, con test.
+- Sin regresión de rendimiento: Lighthouse móvil y escritorio sin bajar de los umbrales de 4.1, CLS 0 (`pnpm lighthouse`).
+- Revisión final con `review-animations` y comprobación en el móvil real.
+
+**Depende de.** 5.1.
+
+**Notas:**
+
+**Prompt de arranque.**
+
+```text
+Paso 5.2 de docs/ROADMAP.md. Lee antes los documentos de «Antes de empezar» de CLAUDE.md.
+Objetivo: añadir movimiento y microinteracciones de calidad a la landing (con la paleta del paso 5.1).
+Usa find-animation-opportunities para proponerme qué animar, con valores exactos, antes de proponer el cambio SDD motion-polish. Después implementa con animate y emil-design-eng y revisa con review-animations.
+CSS primero; ninguna librería de animación sin mi aprobación. Respeta prefers-reduced-motion, los vetos de higiene (D-136) y los umbrales de Lighthouse del paso 4.1 (CLS 0).
+No hagas push ni fusiones sin mi permiso. Pregunta antes de decidir cualquier cosa abierta.
+Al terminar, actualiza los documentos según el registro obligatorio de CLAUDE.md.
+```
+
+---
+
 ## Candidatas
 
 Lista sin orden. Se priorizan más adelante.
@@ -767,3 +832,4 @@ Lista sin orden. Se priorizan más adelante.
 | 2026-12-02 | 4.2 | Una ejecución de las cuatro del E2E final falló en axe sobre `/whatsapp` en escritorio, página sin botón fijo | No guarda relación con este cambio: la página redirige tras 1,5 s y la comprobación compite con la navegación. Pasó en las otras tres ejecuciones |
 | 2026-12-03 | 4.3 | El paso, previsto sin cambio SDD, abre `hero-contact-row` (D-142) en la rama `feature-4-launch-closeout` y lo entrega en el PR de cierre de la fase | Nota del usuario en el iPhone: el número y «Llamar ahora» se partían y la etiqueta quedaba pegada al botón. El usuario eligió hacerlo dentro del 4.3 |
 | 2026-12-03 | 4.3 | Los tests unitarios del cambio se llaman HS-8.a–d y no HC-* como la especificación | Siguen la convención de `Hero.test.tsx`; verify comprobó que todos los escenarios HC tienen cobertura |
+| 2026-12-22 | 5 | Se añade la fase 5 «Renovación visual» (pasos 5.1 paleta y 5.2 movimiento) tras el lanzamiento | El usuario ve la web demasiado básica y no le convence el verde; elige evolucionar la dirección D-20 en lugar de rediseñarla |
