@@ -280,6 +280,14 @@ describe("DT-7 base layer", () => {
     });
   });
 
+  it("DT-7.c selects text with focus-on-desk and ink, never the accent", () => {
+    const selection = blockAt(/::selection\s*\{/);
+    const decl = declarations(selection.replace(/(background|color):/g, "--$1:"));
+    expect(decl.get("--background")).toBe("var(--color-focus-on-desk)");
+    expect(decl.get("--color")).toBe("var(--color-ink)");
+    expect(selection).not.toMatch(/accent/);
+  });
+
   it("honours reduced motion", () => {
     expect(css).toContain("prefers-reduced-motion: reduce");
   });
@@ -305,10 +313,11 @@ describe("DT-8 AA contrast guarantee", () => {
     ["focus-on-desk", "desk", "focus"],
     ["focus-on-desk", "desk-deep", "focus"],
     ["accent", "card", "focus"],
+    ["ink", "focus-on-desk", "text"],
   ];
 
   it("DT-8.a every pair meets its threshold", () => {
-    expect(PAIRS).toHaveLength(14);
+    expect(PAIRS).toHaveLength(15);
     for (const [fg, bg, kind] of PAIRS) {
       const ratio = contrastRatio(color(fg), color(bg));
       expect(ratio, `${fg} on ${bg} (${kind})`).toBeGreaterThanOrEqual(

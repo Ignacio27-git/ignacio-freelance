@@ -108,8 +108,8 @@
   }
 
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-focus-on-desk);
+    color: var(--color-ink);
   }
 
   a {
