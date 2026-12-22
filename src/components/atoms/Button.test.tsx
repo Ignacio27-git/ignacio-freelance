@@ -192,6 +192,27 @@ describe("Button", () => {
     );
   });
 
+  it("PM-6 transitions background-color at 200ms and scale at 160ms on the single curve", () => {
+    render(<Button>Primary</Button>);
+    const button = screen.getByRole("button");
+    expect(button).toHaveClass(
+      "transition-[background-color,scale]",
+      "duration-[200ms,160ms]",
+      "ease-out-expo",
+    );
+    // Tailwind compiles scale-* to the `scale` property, so `transform` would
+    // never animate the press.
+    expect(button.className).not.toMatch(/transition-\[[^\]]*transform/);
+  });
+
+  it("PM-6 keeps the press scale behind motion-safe on the link form too", () => {
+    render(<Button href="/x">Link</Button>);
+    expect(screen.getByRole("link")).toHaveClass(
+      "transition-[background-color,scale]",
+      "motion-safe:active:scale-[0.985]",
+    );
+  });
+
   it("DS-B4 secondary underlines when pressed and has no pressed background", () => {
     render(<Button variant="secondary">Secondary</Button>);
     const button = screen.getByRole("button");
