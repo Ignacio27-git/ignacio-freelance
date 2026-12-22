@@ -4,7 +4,11 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { hero } from "@/content/hero";
 import { seo } from "@/content/seo";
-import { readIcoEntries, readPngSize } from "../../scripts/generate-brand-assets";
+import {
+  DESK,
+  readIcoEntries,
+  readPngSize,
+} from "../../scripts/generate-brand-assets";
 
 const ROOT = resolve(__dirname, "..", "..");
 const APP = resolve(ROOT, "src/app");
@@ -109,4 +113,89 @@ describe("Brand assets contract (SM-4)", () => {
       expect(pkg.devDependencies).not.toHaveProperty(dep);
     }
   });
+});
+
+/** Lowercases a hex literal and expands the 3-digit form. */
+function normalizeHex(hex: string): string {
+  const lower = hex.toLowerCase();
+  return lower.length === 4
+    ? `#${lower[1]}${lower[1]}${lower[2]}${lower[2]}${lower[3]}${lower[3]}`
+    : lower;
+}
+
+/** Parses the `--color-<name>: #hex` declarations of the @theme block. */
+function paletteFromCss(css: string): Map<string, string> {
+  const palette = new Map<string, string>();
+  for (const m of css.matchAll(/--color-([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)) {
+    palette.set(m[1]!, normalizeHex(m[2]!));
+  }
+  return palette;
+}
+
+/**
+ * Hex literals (comments included) that are not in the palette. Only hex is
+ * checked: `none`, `currentColor`, named values and `rgba()` are not flagged.
+ * `#000` is the explicit allowlist entry (shadow flood in og-card.svg).
+ */
+function foreignHex(source: string, palette: ReadonlySet<string>): string[] {
+  const ALLOWED = new Set(["#000000"]);
+  return [...source.matchAll(/#[0-9a-fA-F]{6}(?![0-9a-fA-F])|#[0-9a-fA-F]{3}(?![0-9a-fA-F])/g)]
+    .map((m) => normalizeHex(m[0]))
+    .filter((hex) => !palette.has(hex) && !ALLOWED.has(hex));
+}
+
+describe("Brand palette guard (SM-4.6)", () => {
+  const css = readFileSync(resolve(APP, "globals.css"), "utf8");
+  const palette = paletteFromCss(css);
+  const paletteSet = new Set(palette.values());
+  const RETIRED = [
+    "#2c3a35", "#222e2a", "#43534d", "#f2f5f3", "#b9c6c0", "#fbfbf8",
+    "#e2e4de", "#151515", "#545e5a", "#1f5a46", "#174536", "#8fd1b5",
+  ];
+  const sources: Record<string, string> = {
+    "src/app/icon.svg": readFileSync(resolve(APP, "icon.svg"), "utf8"),
+    "assets/brand/og-card.svg": readFileSync(
+      resolve(ROOT, "assets/brand/og-card.svg"),
+      "utf8",
+    ),
+    "DESK constant": DESK,
+  };
+
+  it("BPG-1 only uses hex colours that belong to the @theme palette", () => {
+    expect(palette.size).toBe(13);
+    for (const [name, source] of Object.entries(sources)) {
+      expect(foreignHex(source, paletteSet), name).toEqual([]);
+    }
+  });
+
+  it("BPG-1 keeps DESK equal to the desk token", () => {
+    expect(normalizeHex(DESK)).toBe(palette.get("desk"));
+  });
+
+  it("BPG-2 carries none of the retired green hex values", () => {
+    for (const [name, source] of Object.entries(sources)) {
+      const found = RETIRED.filter((hex) => source.toLowerCase().includes(hex));
+      expect(found, name).toEqual([]);
+    }
+  });
+
+  it("BPG-3 bites: a hex outside the palette is reported", () => {
+    expect(foreignHex('fill="#123456" stroke="#F0A"', paletteSet)).toEqual([
+      "#123456",
+      "#ff00aa",
+    ]);
+  });
+
+  it("BPG-4 ignores non-hex colour usage", () => {
+    expect(
+      foreignHex(
+        'fill="none" stroke="currentColor" flood-color="rgba(0,0,0,.3)"',
+        paletteSet,
+      ),
+    ).toEqual([]);
+  });
+
+  // Limitation: rasters (opengraph-image.png, apple-icon.png, favicon.ico) are
+  // not inspected. Their freshness is enforced by regenerating them in the same
+  // commit as the sources and by the visual check recorded in verify.
 });

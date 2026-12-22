@@ -93,7 +93,7 @@ const OG_CARD_SVG = resolve(ROOT, "assets/brand/og-card.svg");
 const ICON_SVG = resolve(ROOT, "src/app/icon.svg");
 const APP_DIR = resolve(ROOT, "src/app");
 
-const DESK = "#2c3a35";
+export const DESK = "#212833";
 const MAX_OG_BYTES = 300 * 1024;
 const FONT_CSS_URL =
   "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;800&display=block";
