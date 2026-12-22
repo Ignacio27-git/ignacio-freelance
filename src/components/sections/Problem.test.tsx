@@ -52,3 +52,17 @@ describe("Problem", () => {
     }
   });
 });
+
+describe("Problem motion classes (PM-2.c)", () => {
+  it("reveals the heading, the lead and each task, never the section", () => {
+    const { container } = render(<Problem />);
+    const revealed = [...container.querySelectorAll(".reveal")];
+    expect(revealed).toHaveLength(2 + problem.tasks.length);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("reveal");
+    expect(container.querySelector("p")).toHaveClass("reveal");
+    for (const li of screen.getAllByRole("listitem")) {
+      expect(li).toHaveClass("reveal");
+    }
+    expect(container.querySelector("section")).not.toHaveClass("reveal");
+  });
+});

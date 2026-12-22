@@ -16,12 +16,12 @@ export function Services() {
       className="px-gutter pt-section wide:px-gutter-wide wide:pt-section-wide"
     >
       <div className="mx-auto max-w-page">
-        <Heading as="h2" variant="headline" id="services-title" className="mb-5">
+        <Heading as="h2" variant="headline" id="services-title" className="reveal mb-5">
           {services.title}
         </Heading>
         <div className="mt-9 grid gap-12 wide:grid-cols-2 wide:gap-16">
           {services.items.map((item) => (
-            <div key={item.id}>
+            <div key={item.id} className="reveal">
               <div className="flex items-center gap-3 border-t-2 border-on-desk pt-4.5">
                 <Icon
                   name={SERVICE_ICON[item.id]}

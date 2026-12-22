@@ -117,3 +117,16 @@ describe("Projects", () => {
     for (const value of values) expect(source, value).not.toContain(value);
   });
 });
+
+describe("Projects motion classes (PM-2.c)", () => {
+  it("reveals the heading, the intro and each article, never the section", () => {
+    const { container } = render(<Projects />);
+    const revealed = [...container.querySelectorAll(".reveal")];
+    expect(revealed).toHaveLength(2 + projects.items.length);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("reveal");
+    const articles = container.querySelectorAll("article");
+    expect(articles).toHaveLength(projects.items.length);
+    for (const article of articles) expect(article).toHaveClass("reveal");
+    expect(container.querySelector("section")).not.toHaveClass("reveal");
+  });
+});

@@ -96,3 +96,18 @@ describe("Services", () => {
     }
   });
 });
+
+describe("Services motion classes (PM-2.c)", () => {
+  it("reveals the heading and each service column, never the section", () => {
+    const { container } = render(<Services />);
+    const revealed = [...container.querySelectorAll(".reveal")];
+    expect(revealed).toHaveLength(1 + services.items.length);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("reveal");
+    const columns = revealed.filter((el) => el.tagName === "DIV");
+    expect(columns).toHaveLength(services.items.length);
+    for (const column of columns) {
+      expect(column.querySelector("h3")).not.toBeNull();
+    }
+    expect(container.querySelector("section")).not.toHaveClass("reveal");
+  });
+});

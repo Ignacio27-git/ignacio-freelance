@@ -178,3 +178,21 @@ describe("Hero", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 });
+
+describe("Hero motion classes (PM-1)", () => {
+  it("PM-1.a puts enter-card on the card article only", () => {
+    const { container } = render(<Hero />);
+    const targets = container.querySelectorAll(".enter-card");
+    expect(targets).toHaveLength(1);
+    expect(targets[0]).toBe(card(container));
+    expect(card(container).tagName).toBe("ARTICLE");
+  });
+
+  it("PM-1.b puts enter-note on the note paragraph only", () => {
+    const { container } = render(<Hero />);
+    const targets = container.querySelectorAll(".enter-note");
+    expect(targets).toHaveLength(1);
+    expect(targets[0]).toHaveTextContent(hero.note);
+    expect(targets[0]!.tagName).toBe("P");
+  });
+});

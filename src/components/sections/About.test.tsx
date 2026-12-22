@@ -80,3 +80,20 @@ describe("About", () => {
     }
   });
 });
+
+describe("About motion classes (PM-2.c)", () => {
+  it("reveals portrait, heading, both paragraphs and each fact, never the section", () => {
+    const { container } = render(<About />);
+    const revealed = [...container.querySelectorAll(".reveal")];
+    expect(revealed).toHaveLength(4 + about.facts.length);
+    expect(screen.getByRole("img")).toHaveClass("reveal");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("reveal");
+    for (const paragraph of container.querySelectorAll("p")) {
+      expect(paragraph).toHaveClass("reveal");
+    }
+    for (const li of screen.getAllByRole("listitem")) {
+      expect(li).toHaveClass("reveal");
+    }
+    expect(container.querySelector("section")).not.toHaveClass("reveal");
+  });
+});

@@ -23,23 +23,23 @@ export function About() {
           unoptimized
           loading="lazy"
           decoding="async"
-          className="aspect-4/5 h-auto w-full max-w-65 rounded-card bg-desk-deep object-cover shadow-desk"
+          className="reveal aspect-4/5 h-auto w-full max-w-65 rounded-card bg-desk-deep object-cover shadow-desk"
         />
         <div>
-          <Heading as="h2" variant="headline" id="about-title" className="mb-5">
+          <Heading as="h2" variant="headline" id="about-title" className="reveal mb-5">
             {about.title}
           </Heading>
-          <Text variant="lead" className="max-w-[52ch] text-on-desk-muted">
+          <Text variant="lead" className="reveal max-w-[52ch] text-on-desk-muted">
             {intro}
           </Text>
-          <Text variant="lead" className="mt-3.5 max-w-[52ch] text-on-desk-muted">
+          <Text variant="lead" className="reveal mt-3.5 max-w-[52ch] text-on-desk-muted">
             {closing}
           </Text>
           <ul className="mt-5.5 border-t border-desk-line">
             {about.facts.map((fact) => (
               <li
                 key={fact}
-                className="border-b border-desk-line py-3 text-on-desk-muted"
+                className="reveal border-b border-desk-line py-3 text-on-desk-muted"
               >
                 {fact}
               </li>

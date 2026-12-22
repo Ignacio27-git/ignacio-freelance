@@ -16,11 +16,11 @@ export function Hero() {
       className="px-gutter pt-7 wide:px-gutter-wide wide:pt-18"
     >
       <div className="mx-auto max-w-card">
-        <p className="mb-4.5 text-on-desk-muted">{hero.note}</p>
+        <p className="enter-note mb-4.5 text-on-desk-muted">{hero.note}</p>
         <article
           data-surface="card"
           aria-labelledby="hero-name"
-          className="rounded-card bg-card px-6 pt-7 pb-4.5 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-6.5"
+          className="enter-card rounded-card bg-card px-6 pt-7 pb-4.5 text-ink shadow-desk wide:px-11 wide:pt-11 wide:pb-6.5"
         >
           <Monogram className="mb-5" />
           <Heading as="h1" variant="display" id="hero-name">
