@@ -18,6 +18,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // Specs run against the settled static page; tests/e2e/motion.spec.ts opts
+    // back into motion explicitly (PM-8).
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"] } },

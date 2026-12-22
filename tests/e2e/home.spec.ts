@@ -901,27 +901,33 @@ test.describe("dock handoff", () => {
     ).toBe("/aviso-legal");
   });
 
-  test("HO-6.a animates only opacity, translate and visibility in under 300ms, with no delay", async ({
-    page,
-  }) => {
-    await page.goto("/");
+  // Default is reduced motion (playwright.config.ts): HO-6.a measures the real
+  // transition, so it opts back in or it would pass against the 0.01ms override.
+  test.describe("with motion", () => {
+    test.use({ reducedMotion: "no-preference" });
 
-    const transition = await page.locator(DOCK).evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        properties: style.transitionProperty.split(",").map((p) => p.trim()),
-        durations: style.transitionDuration
-          .split(",")
-          .map((d) => Number.parseFloat(d) * 1000),
-        delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
-      };
+    test("HO-6.a animates only opacity, translate and visibility in under 300ms, with no delay", async ({
+      page,
+    }) => {
+      await page.goto("/");
+  
+      const transition = await page.locator(DOCK).evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          properties: style.transitionProperty.split(",").map((p) => p.trim()),
+          durations: style.transitionDuration
+            .split(",")
+            .map((d) => Number.parseFloat(d) * 1000),
+          delays: style.transitionDelay.split(",").map((d) => Number.parseFloat(d)),
+        };
+      });
+      expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
+      for (const duration of transition.durations) {
+        expect(duration).toBeGreaterThan(0);
+        expect(duration).toBeLessThan(300);
+      }
+      expect(transition.delays.every((delay) => delay === 0)).toBe(true);
     });
-    expect(transition.properties.sort()).toEqual(["opacity", "translate", "visibility"]);
-    for (const duration of transition.durations) {
-      expect(duration).toBeGreaterThan(0);
-      expect(duration).toBeLessThan(300);
-    }
-    expect(transition.delays.every((delay) => delay === 0)).toBe(true);
   });
 
   test.describe("reduced motion", () => {
